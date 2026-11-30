@@ -34,6 +34,7 @@ When the app shows Update Resplash Design, or the person asks to update it: call
 ## Fixes
 
 - **Connect Resplash, the connector is missing**: add it as above, then press Try again in the app.
+- **The sign-in email didn't arrive**: it comes from signin@mail.resplash.site within a minute. Check spam, or press Send again in the app. The link works once, for 30 minutes, and opening it shows a Finish signing in button.
 - **Connect Resplash, not allowed**: the declared server name doesn't match the connector's name, or they declined the prompt. Declare again with the exact name, and ask them to choose Allow.
 - **Reconnect**: they reconnect Resplash in Settings, then Connectors.
 - **No Install as app**: it exists only in the Claude desktop app. In a browser, open the same artifact in the desktop app.
@@ -44,6 +45,6 @@ When the app shows Update Resplash Design, or the person asks to update it: call
 ## Rules
 
 - Publish only into the person's own account. Never share, send or link an artifact as a way to give someone the app: each person's Claude publishes their own copy from `shell_get`.
-- The app works with an anonymous workspace id. Don't ask for, store or pass on email addresses or account details for it.
+- The app works with an anonymous workspace id. Signing in to a Resplash account is optional and happens in the app: the person types their email there. Never sign in for them, and never pass on an email address you found or guessed.
 - Don't change the shell's code beyond the connector name. The server rejects shells it doesn't know and asks them to update.
 - Don't invent proof when fixing a frame: no made-up testimonials, logos, client names or numbers.

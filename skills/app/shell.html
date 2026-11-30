@@ -188,6 +188,7 @@ kbd{font:var(--rs-text-2xs)/1 var(--rs-font-mono-stack);padding:2px 4px;border:1
 .stage iframe.in{animation:rs-cut-wipe var(--rs-duration-slow) var(--rs-ease-cut) both}
 @keyframes rs-cut-wipe{from{clip-path:polygon(0 0,0 0,-40% 100%,-40% 100%)}to{clip-path:polygon(0 0,140% 0,100% 100%,-40% 100%)}}
 .pane{position:absolute;inset:0;z-index:2;overflow:auto;padding:32px;display:flex;justify-content:center;background:var(--surface-0)}
+[hidden]{display:none!important} /* .pane sets display, which would otherwise beat the hidden attribute and cover the frame */
 .card{width:100%;max-width:560px;display:flex;flex-direction:column;gap:12px}
 .card h1{font-size:var(--rs-text-xl);margin:0;letter-spacing:-.01em}
 .card h2{font-size:var(--rs-text-base);margin:12px 0 0}
@@ -195,7 +196,7 @@ kbd{font:var(--rs-text-2xs)/1 var(--rs-font-mono-stack);padding:2px 4px;border:1
 .card ol{margin:0;padding-left:20px;color:var(--fg-2);display:flex;flex-direction:column;gap:6px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 label{display:flex;flex-direction:column;gap:4px;color:var(--fg-3);font-size:var(--rs-text-xs)}
-input[type=text],textarea{width:100%;background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--rs-radius-sm);padding:6px 8px;color:var(--fg-1);font-size:var(--rs-text-sm)}
+input[type=text],input[type=email],textarea{width:100%;background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--rs-radius-sm);padding:6px 8px;color:var(--fg-1);font-size:var(--rs-text-sm)}
 textarea{min-height:180px;resize:vertical;font:var(--rs-text-xs)/1.5 var(--rs-font-mono-stack)}
 code.url{font:var(--rs-text-xs)/1.4 var(--rs-font-mono-stack);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--rs-radius-sm);padding:6px 8px;flex:1;min-width:0;overflow-wrap:anywhere}
 .insp{border-left:1px solid var(--line);background:var(--surface-1);overflow:auto;min-height:0}
@@ -238,9 +239,10 @@ code.url{font:var(--rs-text-xs)/1.4 var(--rs-font-mono-stack);background:var(--s
 <div id="root"></div>
 <script>
 "use strict"
-const SHELL_VERSION = "0.1.0"
+const SHELL_VERSION = "0.2.0"
 const CFG = JSON.parse(document.getElementById("resplash-config").textContent)
-const S = { view: "boot", reason: "", note: "", server: CFG.server, anon: "", keeps: true, projects: [], pid: null, system: null, frames: [], fid: null, frame: null, result: null, skipped: new Set(), busy: "", history: [], form: null, install: "unavailable", inApp: false }
+const S = { view: "boot", reason: "", note: "", server: CFG.server, anon: "", keeps: true, projects: [], pid: null, system: null, frames: [], fid: null, frame: null, result: null, skipped: new Set(), busy: "", history: [], form: null, install: "unavailable", inApp: false, account: null, signin: null }
+let pollTimer = 0
 let mcp = null, desktop = null, toastTimer = 0
 
 /* ---------- tiny DOM helper: strings always become text, never markup ---------- */
@@ -321,6 +323,50 @@ async function boot() {
   } catch {}
   try { await call("hello", {}) } catch { if (S.view === "boot") { S.view = "connect"; S.reason = "unreachable"; render() } return }
   S.view = "app"
+  await loadAccount()
+  if (S.account && S.account.available && !S.account.signedIn && !skippedSignIn()) { S.form = "account"; S.signin = { email: "", sent: false }; return render() }
+  await loadProjects()
+}
+
+/* ---------- account: optional; the app works the same without one ---------- */
+const skippedSignIn = () => { try { return localStorage.getItem("resplash.signinSkipped") === "1" } catch { return false } }
+async function loadAccount() {
+  try { S.account = await call("account_status") } catch { S.account = null }
+}
+async function sendLink(email) {
+  const r = await busy("Sending", () => call("account_sign_in", { email }))
+  if (!r) return
+  S.signin = { email: r.email, sent: true, started: Date.now() }; render()
+  waitForSignIn()
+}
+function waitForSignIn() {
+  clearTimeout(pollTimer)
+  if (S.form !== "account" || !S.signin || !S.signin.sent || Date.now() - S.signin.started > 1800000) return
+  pollTimer = setTimeout(async () => {
+    try { S.account = await mcp.callTool(S.server, "account_status", { anonId: S.anon, shellVersion: SHELL_VERSION }).then((r) => r.payload || r.structuredContent || null) } catch {}
+    if (S.account && S.account.signedIn) return signedIn()
+    waitForSignIn()
+  }, 4000)
+}
+async function signedIn() {
+  clearTimeout(pollTimer)
+  S.form = null; S.signin = null; S.pid = null
+  toast("Signed in as " + S.account.account.email)
+  await loadProjects()
+}
+async function skipSignIn() {
+  clearTimeout(pollTimer)
+  try { localStorage.setItem("resplash.signinSkipped", "1") } catch {}
+  S.form = null; S.signin = null
+  await loadProjects()
+}
+async function signOutApp() {
+  const r = await busy("Signing out", () => call("account_sign_out"))
+  if (!r) return
+  try { localStorage.setItem("resplash.signinSkipped", "1") } catch {}
+  S.pid = null; S.fid = null; S.frame = null; S.result = null
+  await loadAccount()
+  toast("Signed out. Your account keeps its projects.")
   await loadProjects()
 }
 
@@ -466,13 +512,13 @@ function render() {
     if (S.frame) showFrame(S.frame.html, false)
   }
   shell.classList.toggle("inapp", S.inApp)
-  document.getElementById("side").replaceChildren(...sidebar())
-  document.getElementById("bar").replaceChildren(...toolbar())
+  document.getElementById("side").replaceChildren(...sidebar().filter(Boolean))
+  document.getElementById("bar").replaceChildren(...toolbar().filter(Boolean))
   const pane = document.getElementById("pane")
   const form = S.form || (!S.pid ? "project" : !S.fid ? "frame" : null)
   pane.hidden = !form
   pane.replaceChildren(...(form ? [formView(form)] : []))
-  document.getElementById("insp").replaceChildren(...inspector())
+  document.getElementById("insp").replaceChildren(...inspector().filter(Boolean))
 }
 
 function sidebar() {
@@ -490,6 +536,8 @@ function sidebar() {
     h("div", { class: "foot" },
       S.install === "available" ? h("button", { class: "btn p", onclick: install }, "Install as app") : null,
       S.keeps ? null : h("div", null, "This window can't keep your workspace id, so projects won't come back next time. Use the installed app."),
+      S.account && S.account.signedIn ? h("div", { class: "row" }, h("span", { class: "grow" }, S.account.account.email), h("button", { class: "btn g sm", onclick: signOutApp }, "Sign out"))
+        : S.account && S.account.available ? h("button", { class: "btn sm", onclick: () => { S.form = "account"; S.signin = { email: "", sent: false }; render() } }, "Sign in") : null,
       h("div", null, "Shell " + SHELL_VERSION + " · connector " + S.server)),
   ]
 }
@@ -505,7 +553,32 @@ function toolbar() {
   ]
 }
 
+function accountView() {
+  const si = S.signin || { email: "", sent: false }
+  if (si.sent) {
+    return h("div", { class: "card" },
+      h("h1", null, "Check your email"),
+      h("p", null, "We sent a sign-in link to " + si.email + ". Open it, press Finish signing in, then come back here. This page notices on its own."),
+      h("p", { class: "hint" }, "The link works once, for 30 minutes. Nothing there? Check spam, or send it again."),
+      h("div", { class: "row" },
+        h("button", { class: "btn", disabled: Boolean(S.busy), onclick: () => sendLink(si.email) }, "Send again"),
+        h("button", { class: "btn g", onclick: () => { clearTimeout(pollTimer); S.signin = { email: si.email, sent: false }; render() } }, "Use another address"),
+        h("div", { class: "grow" }),
+        h("button", { class: "btn g sm", onclick: skipSignIn }, "Skip for now")))
+  }
+  const email = h("input", { type: "email", value: si.email, placeholder: "you@studio.com", autocomplete: "email", maxlength: 254, required: true })
+  return h("form", { class: "card", onsubmit: (e) => { e.preventDefault(); if (email.value.trim()) sendLink(email.value.trim()) } },
+    h("h1", null, "Sign in to Resplash"),
+    h("p", null, "Optional. With an account, your projects follow you to every Resplash app and every Mac you sign in on. Without one, they stay in this app."),
+    h("label", null, "Email", email),
+    h("div", { class: "row" },
+      h("button", { class: "btn p", type: "submit", disabled: Boolean(S.busy) }, "Email me a link"),
+      h("div", { class: "grow" }),
+      h("button", { class: "btn g sm", type: "button", onclick: skipSignIn }, "Skip for now")))
+}
+
 function formView(kind) {
+  if (kind === "account") return accountView()
   if (kind === "project") {
     const name = h("input", { type: "text", value: S.projects.length ? "" : "My first project", placeholder: "Project name", maxlength: 120 })
     return h("form", { class: "card", onsubmit: (e) => { e.preventDefault(); if (name.value.trim()) createProject(name.value.trim()) } },
