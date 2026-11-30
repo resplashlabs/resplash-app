@@ -1,0 +1,610 @@
+<!doctype html>
+<!--
+  Resplash Design: the app shell.
+
+  MIT License
+
+  Copyright (c) 2026 Resplash, Inc.
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+  This shell is thin on purpose: the rules, the scoring and your projects live
+  behind the Resplash connector. Publish it into your own Claude account;
+  don't share an artifact as a way to give someone the app.
+-->
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resplash Design</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
+<script type="application/json" id="resplash-config">{"server": "Resplash", "connectorUrl": "https://mcp.resplash.site/mcp"}</script>
+<style>
+/* tokens:start: generated from packages/tokens/tokens.css (base scale and the instrument register) by apps/mcp/scripts/bundle.mjs */
+:root {
+  /* ---------- Type ---------- */
+  /* Apps set --rs-font-sans / --rs-font-mono (e.g. with next/font). */
+  --rs-font-sans-stack: var(--rs-font-sans, "Inter"), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --rs-font-mono-stack: var(--rs-font-mono, "Geist Mono"), ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* UI runs at 13px. Marketing climbs the same scale. */
+  --rs-text-2xs: 0.6875rem; /* 11 */
+  --rs-text-xs: 0.75rem; /* 12  meta, labels */
+  --rs-text-sm: 0.8125rem; /* 13  the UI base */
+  --rs-text-base: 0.9375rem; /* 15  reading in the app */
+  --rs-text-lg: 1.0625rem; /* 17  marketing body */
+  --rs-text-xl: 1.25rem; /* 20  view titles */
+  --rs-text-2xl: 1.5rem; /* 24 */
+  --rs-text-3xl: 2rem; /* 32 */
+  --rs-text-4xl: 2.75rem; /* 44 */
+  --rs-text-5xl: 3.5rem; /* 56 */
+  --rs-text-6xl: 4.5rem; /* 72 */
+  --rs-text-7xl: 6rem; /* 96 */
+
+  /* ---------- Density ---------- */
+  --rs-row: 30px;
+  --rs-control: 28px;
+  --rs-control-sm: 24px;
+  --rs-control-lg: 34px;
+  --rs-toolbar: 40px;
+  --rs-sidebar: 240px;
+  --rs-inspector: 300px;
+
+  /* ---------- Shape ---------- */
+  /* Radius follows hierarchy: controls are tighter than panels. */
+  --rs-radius-xs: 3px;
+  --rs-radius-sm: 5px;
+  --rs-radius-md: 7px;
+  --rs-radius-lg: 10px;
+  --rs-radius-xl: 14px;
+  --rs-radius-tile: 22.5%; /* app icon squircle */
+
+  /* The brand's one diagonal. Every slash, cut and wipe uses it. */
+  --rs-angle: 21deg;
+
+  /* ---------- Motion ---------- */
+  /* Short and functional. Transform and opacity only in the product. */
+  --rs-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --rs-ease-cut: cubic-bezier(0.7, 0, 0.2, 1);
+  --rs-duration-instant: 80ms;
+  --rs-duration-fast: 120ms;
+  --rs-duration-base: 160ms;
+  --rs-duration-slow: 420ms; /* the review wipe; marketing only otherwise */
+
+  --radius: var(--rs-radius-md);
+}
+.dark {
+  --surface-0: oklch(16.5% 0.008 150.0);
+  --surface-1: oklch(19.0% 0.008 150.0);
+  --surface-2: oklch(21.2% 0.008 150.0);
+  --surface-3: oklch(24.8% 0.008 150.0);
+  --surface-4: oklch(23.2% 0.008 150.0);
+  --fg-1: oklch(96.5% 0.005 150.0);
+  --fg-2: oklch(79.5% 0.005 150.0);
+  --fg-3: oklch(65.5% 0.005 150.0);
+  --fg-4: oklch(51.5% 0.005 150.0);
+  --line: oklch(26.0% 0.008 150.0);
+  --line-strong: oklch(32.5% 0.008 150.0);
+  --slash: oklch(84.8% 0.180 124.0);
+  --slash-ink: oklch(84.8% 0.180 124.0);
+  --on-slash: oklch(20.0% 0.016 150.0);
+  --danger: oklch(68.0% 0.160 32.0);
+  --warning: oklch(81.0% 0.120 62.0);
+  --info: oklch(74.0% 0.130 248.0);
+
+  --background: var(--surface-1);
+  --foreground: var(--fg-1);
+  --card: var(--surface-2);
+  --card-foreground: var(--fg-1);
+  --popover: var(--surface-4);
+  --popover-foreground: var(--fg-1);
+  --primary: var(--fg-1);
+  --primary-foreground: var(--surface-1);
+  --secondary: var(--surface-3);
+  --secondary-foreground: var(--fg-1);
+  --muted: var(--surface-3);
+  --muted-foreground: var(--fg-3);
+  --accent: var(--surface-3);
+  --accent-foreground: var(--fg-1);
+  --slash-foreground: var(--on-slash);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--surface-0);
+  --success: var(--slash-ink);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--slash-ink);
+  --sidebar: var(--surface-0);
+  --sidebar-foreground: var(--fg-2);
+  --sidebar-primary: var(--fg-1);
+  --sidebar-primary-foreground: var(--surface-1);
+  --sidebar-accent: var(--surface-3);
+  --sidebar-accent-foreground: var(--fg-1);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--slash-ink);
+  --chart-1: var(--slash);
+  --chart-2: var(--info);
+  --chart-3: var(--warning);
+  --chart-4: var(--danger);
+  --chart-5: var(--fg-3);
+  --score-pass: var(--slash);
+  --score-near: var(--warning);
+  --score-fail: var(--danger);
+
+  --shadow-raise: inset 0 1px 0 oklch(100% 0 0 / 0.04), 0 1px 2px oklch(0% 0 0 / 0.4);
+  --shadow-float: 0 0 0 1px oklch(100% 0 0 / 0.06), 0 16px 40px -12px oklch(0% 0 0 / 0.7);
+  color-scheme: dark;
+}
+/* tokens:end */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--surface-1);color:var(--fg-1);font:var(--rs-text-sm)/1.45 var(--rs-font-sans-stack);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--slash-ink);outline-offset:1px}
+.app{display:grid;grid-template-columns:var(--rs-sidebar) minmax(0,1fr) var(--rs-inspector);height:100vh}
+.side{background:var(--surface-0);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.brand{height:var(--rs-toolbar);display:flex;align-items:center;gap:8px;padding:0 12px;font-weight:600;app-region:drag;-webkit-app-region:drag}
+.inapp .brand{padding-left:78px}
+.brand svg{flex:none}
+.sec{padding:8px 8px 4px;display:flex;align-items:center;justify-content:space-between;color:var(--fg-3);font-size:var(--rs-text-xs)}
+.list{display:flex;flex-direction:column;gap:1px;padding:0 6px;overflow:auto}
+.item{display:flex;align-items:center;gap:8px;height:var(--rs-row);padding:0 8px;border:0;border-radius:var(--rs-radius-sm);background:none;text-align:left;color:var(--fg-2);width:100%}
+.item:hover{background:var(--surface-3);color:var(--fg-1)}
+.item[aria-current=true]{background:var(--surface-3);color:var(--fg-1)}
+.item .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .s{font-variant-numeric:tabular-nums;color:var(--fg-3);font-size:var(--rs-text-xs)}
+.grow{flex:1}
+.foot{padding:10px 12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;color:var(--fg-3);font-size:var(--rs-text-xs)}
+.btn{height:var(--rs-control);padding:0 10px;border-radius:var(--rs-radius-sm);border:1px solid var(--line-strong);background:var(--surface-2);color:var(--fg-1);display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;app-region:no-drag;-webkit-app-region:no-drag}
+.btn:hover{background:var(--surface-3)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.p{background:var(--slash);color:var(--on-slash);border-color:transparent;font-weight:600}
+.btn.p:hover{filter:brightness(1.06)}
+.btn.g{border-color:transparent;background:none;color:var(--fg-2)}
+.btn.g:hover{background:var(--surface-3);color:var(--fg-1)}
+.btn.sm{height:var(--rs-control-sm);padding:0 8px;font-size:var(--rs-text-xs)}
+kbd{font:var(--rs-text-2xs)/1 var(--rs-font-mono-stack);padding:2px 4px;border:1px solid currentColor;border-radius:var(--rs-radius-xs);opacity:.7}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.bar{height:var(--rs-toolbar);display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line);app-region:drag;-webkit-app-region:drag}
+.bar .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .v{color:var(--fg-3);font-size:var(--rs-text-xs)}
+.stage{position:relative;flex:1;min-height:0;background:var(--surface-0);overflow:hidden}
+.stage iframe{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);border:1px solid var(--line);border-radius:var(--rs-radius-md);background:#fff} /* the frame's own canvas */
+.stage iframe.in{animation:rs-cut-wipe var(--rs-duration-slow) var(--rs-ease-cut) both}
+@keyframes rs-cut-wipe{from{clip-path:polygon(0 0,0 0,-40% 100%,-40% 100%)}to{clip-path:polygon(0 0,140% 0,100% 100%,-40% 100%)}}
+.pane{position:absolute;inset:0;z-index:2;overflow:auto;padding:32px;display:flex;justify-content:center;background:var(--surface-0)}
+.card{width:100%;max-width:560px;display:flex;flex-direction:column;gap:12px}
+.card h1{font-size:var(--rs-text-xl);margin:0;letter-spacing:-.01em}
+.card h2{font-size:var(--rs-text-base);margin:12px 0 0}
+.card p{margin:0;color:var(--fg-2)}
+.card ol{margin:0;padding-left:20px;color:var(--fg-2);display:flex;flex-direction:column;gap:6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+label{display:flex;flex-direction:column;gap:4px;color:var(--fg-3);font-size:var(--rs-text-xs)}
+input[type=text],textarea{width:100%;background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--rs-radius-sm);padding:6px 8px;color:var(--fg-1);font-size:var(--rs-text-sm)}
+textarea{min-height:180px;resize:vertical;font:var(--rs-text-xs)/1.5 var(--rs-font-mono-stack)}
+code.url{font:var(--rs-text-xs)/1.4 var(--rs-font-mono-stack);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--rs-radius-sm);padding:6px 8px;flex:1;min-width:0;overflow-wrap:anywhere}
+.insp{border-left:1px solid var(--line);background:var(--surface-1);overflow:auto;min-height:0}
+.blk{padding:12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.blk h3{margin:0;font-size:var(--rs-text-xs);font-weight:500;color:var(--fg-3)}
+.ring{display:flex;align-items:center;gap:12px}
+.ring svg{transform:rotate(-90deg);flex:none}
+.ring circle{fill:none;stroke-width:5}
+.ring .tr{stroke:var(--surface-3)}
+.ring .ar{stroke-linecap:round;transition:stroke-dashoffset var(--rs-duration-slow) var(--rs-ease-cut)}
+.ring .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:var(--rs-text-2xl);font-weight:600;font-variant-numeric:tabular-nums}
+.ring .lab{display:flex;flex-direction:column}
+.ring .lab b{font-weight:500}
+.ring .lab span{color:var(--fg-3);font-size:var(--rs-text-xs)}
+.pass{stroke:var(--score-pass);background:var(--score-pass)}
+.near{stroke:var(--score-near);background:var(--score-near)}
+.fail{stroke:var(--score-fail);background:var(--score-fail)}
+.gate{display:grid;grid-template-columns:1fr auto;gap:4px 12px}
+.gate span{color:var(--fg-2)}
+.gate b{font-weight:500;font-variant-numeric:tabular-nums}
+.track{grid-column:span 2;position:relative;height:4px;border-radius:2px;background:var(--surface-3);overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:2px;transition:width var(--rs-duration-slow) var(--rs-ease-cut)}
+.track u{position:absolute;top:0;bottom:0;width:1px;background:var(--fg-4)}
+.cut{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:var(--rs-radius-md);background:var(--surface-2)}
+.cut .h{display:flex;gap:8px;align-items:baseline}
+.cut .h b{flex:1;font-weight:500}
+.cut .pts{color:var(--slash-ink);font-weight:600;font-variant-numeric:tabular-nums}
+.cut p{margin:0;color:var(--fg-3);font-size:var(--rs-text-xs)}
+.cut .ev{font:var(--rs-text-2xs)/1.5 var(--rs-font-mono-stack);color:var(--fg-3);overflow-wrap:anywhere}
+.muted{color:var(--fg-3)}
+.hint{color:var(--fg-3);font-size:var(--rs-text-xs)}
+.spin{width:12px;height:12px;border:2px solid var(--fg-4);border-top-color:var(--slash);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--surface-4);border:1px solid var(--line-strong);border-radius:var(--rs-radius-md);padding:8px 12px;max-width:520px;box-shadow:var(--shadow-float);z-index:9}
+.full{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:32px;background:var(--surface-1)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;transition-duration:1ms!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+"use strict"
+const SHELL_VERSION = "0.1.0"
+const CFG = JSON.parse(document.getElementById("resplash-config").textContent)
+const S = { view: "boot", reason: "", note: "", server: CFG.server, anon: "", keeps: true, projects: [], pid: null, system: null, frames: [], fid: null, frame: null, result: null, skipped: new Set(), busy: "", history: [], form: null, install: "unavailable", inApp: false }
+let mcp = null, desktop = null, toastTimer = 0
+
+/* ---------- tiny DOM helper: strings always become text, never markup ---------- */
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag)
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v)
+    else if (k === "class") el.className = v
+    else el.setAttribute(k, v === true ? "" : String(v))
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)))
+  return el
+}
+const svg = (markup) => { const t = document.createElement("template"); t.innerHTML = markup; return t.content.firstChild }
+const MARK = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect width="18" height="18" rx="4" style="fill:var(--surface-3)"/><path d="M10.6 3 12.9 3 7.4 15 5.1 15Z" style="fill:var(--slash)"/></svg>'
+const state = (v, t = 70) => (v >= t ? "pass" : v >= t - 10 ? "near" : "fail")
+
+function toast(msg) {
+  clearTimeout(toastTimer)
+  document.querySelector(".toast")?.remove()
+  document.body.append(h("div", { class: "toast", role: "status" }, msg))
+  toastTimer = setTimeout(() => document.querySelector(".toast")?.remove(), 6000)
+}
+
+/* ---------- identity: an anonymous workspace id, kept in this window's storage ---------- */
+function anonId() {
+  const ok = (v) => typeof v === "string" && /^anon_[0-9a-f-]{36}$/.test(v)
+  try {
+    let id = localStorage.getItem("resplash.anonId")
+    if (!ok(id)) { id = "anon_" + crypto.randomUUID(); localStorage.setItem("resplash.anonId", id) }
+    if (localStorage.getItem("resplash.anonId") !== id) throw new Error("not kept")
+    return id
+  } catch {
+    S.keeps = false
+    return S.anon || "anon_" + crypto.randomUUID()
+  }
+}
+
+/* ---------- the connector ---------- */
+const CONNECT_CODES = ["server_not_connected", "not_in_manifest", "needs_reauth", "selection_required", "server_not_found", "blocked_by_policy", "not_granted", "capability_disabled", "capability_removed", "consent_required"]
+const MESSAGES = {
+  server_unavailable: "Resplash didn't answer in time. Try again in a moment.",
+  approval_required: "The app needs your approval to use the Resplash connector. Press the button again and choose Allow.",
+  cancelled: "Cancelled.",
+  rate_limited: "Too many requests at once. Try again in a few seconds.",
+}
+async function call(tool, input) {
+  try {
+    const r = await mcp.callTool(S.server, tool, Object.assign({ anonId: S.anon, shellVersion: SHELL_VERSION }, input || {}))
+    return r.payload && typeof r.payload === "object" ? r.payload : r.structuredContent || {}
+  } catch (e) {
+    const err = (e && e.result && e.result.structuredContent && e.result.structuredContent.error) || null
+    const code = (err && err.code) || (e && e.code) || "upstream_error"
+    if (code === "upgrade_required") { S.view = "upgrade"; S.note = err && err.latest ? err.latest : ""; render() }
+    else if (CONNECT_CODES.includes(code)) { S.view = "connect"; S.reason = code; render() }
+    else toast((err && err.message) || MESSAGES[code] || "Something went wrong talking to Resplash. Try again.")
+    throw e
+  }
+}
+async function busy(label, fn) {
+  S.busy = label; render()
+  try { return await fn() } catch { return null } finally { S.busy = ""; render() }
+}
+
+async function boot() {
+  S.anon = anonId()
+  S.view = "boot"; render()
+  if (!window.claude || typeof window.claude.use !== "function") { S.view = "connect"; S.reason = "no_runtime"; return render() }
+  claude.use("desktop").then(setupDesktop).catch(() => {})
+  try { mcp = await claude.use("mcp") } catch { mcp = null }
+  if (!mcp) { S.view = "connect"; S.reason = "no_mcp"; return render() }
+  try {
+    const { servers } = await mcp.listTools()
+    const mine = (servers || []).filter((s) => s.kind !== "artifact")
+    const pick = mine.find((s) => (s.tools || []).some((t) => t.name === "hello")) || mine[0]
+    if (pick) S.server = pick.server
+  } catch {}
+  try { await call("hello", {}) } catch { if (S.view === "boot") { S.view = "connect"; S.reason = "unreachable"; render() } return }
+  S.view = "app"
+  await loadProjects()
+}
+
+async function loadProjects(select) {
+  const r = await busy("Loading", () => call("project_list"))
+  if (!r) return
+  S.projects = r.projects || []
+  const pid = select || S.pid || (S.projects[0] && S.projects[0].id)
+  if (pid) await openProject(pid)
+  else { S.form = "project"; render() }
+}
+
+async function openProject(pid) {
+  S.pid = pid; S.fid = null; S.frame = null; S.result = null; S.history = []
+  const r = await busy("Loading", () => call("frame_list", { projectId: pid }))
+  if (!r) return
+  S.frames = r.frames || []
+  S.system = (r.project && r.project.system) || null
+  S.form = S.frames.length ? null : "frame"
+  if (S.frames.length) await openFrame(S.frames[S.frames.length - 1].id)
+  else render()
+}
+
+async function openFrame(fid) {
+  S.fid = fid; S.form = null; S.result = null
+  const r = await busy("Opening", () => call("frame_get", { frameId: fid }))
+  if (!r) return
+  S.frame = r.frame
+  showFrame(r.frame.html, false)
+  const listed = S.frames.find((f) => f.id === fid)
+  await score(listed && listed.lastScoredVersion === r.frame.version ? false : true, false)
+}
+
+async function score(record = true, wipe = true) {
+  if (!S.fid) return
+  const r = await busy("Scoring", () => call("gate_run", { frameId: S.fid, record }))
+  if (r) setResult(r.result, wipe)
+}
+
+function setResult(result, wipe) {
+  S.result = result; S.skipped = new Set()
+  const f = S.frames.find((x) => x.id === S.fid)
+  if (f) { f.lastScore = result.score; f.version = result.version; f.lastScoredVersion = result.version }
+  render()
+  if (wipe) document.querySelector(".insp")?.animate([{ opacity: 0.6 }, { opacity: 1 }], { duration: 420 })
+  mcp.callTool(S.server, "score_history", { anonId: S.anon, shellVersion: SHELL_VERSION, frameId: S.fid }).then((h) => { S.history = ((h.payload && h.payload.history) || []).map((x) => x.score); render() }).catch(() => {})
+}
+
+async function accept(cut) {
+  const r = await busy("Cutting", () => call("cut_apply", { frameId: S.fid, cutId: cut.id }))
+  if (!r) return
+  if (r.applied) {
+    S.frame = Object.assign({}, S.frame, r.frame)
+    showFrame(r.frame.html, true)
+    setResult(r.result, true)
+  } else {
+    S.skipped.add(cut.id); render()
+    toast(r.howTo ? "This cut needs a hand edit: " + r.howTo : "Nothing to change for this cut.")
+  }
+}
+function skip(cut) { S.skipped.add(cut.id); render() }
+
+async function createProject(name) {
+  const r = await busy("Creating", () => call("project_create", { name }))
+  if (r) { S.form = null; await loadProjects(r.project.id) }
+}
+
+async function saveFrame(name, html) {
+  const r = await busy("Saving", () => call("frame_put", { projectId: S.pid, name: name || undefined, html }))
+  if (!r) return
+  S.frames.push({ id: r.frame.id, name: r.frame.name, version: r.frame.version, lastScore: null, lastScoredVersion: null, createdAt: r.frame.updatedAt })
+  await openFrame(r.frame.id)
+}
+
+async function attachSystem(name, text) {
+  let input
+  try { input = { tokens: JSON.parse(text) } } catch { input = { css: text } }
+  const r = await busy("Attaching", () => call("system_set", Object.assign({ projectId: S.pid, name: name || undefined }, input)))
+  if (!r) return
+  S.system = r.system; S.form = null
+  toast("Design system attached: " + r.system.colors + " colours, " + r.system.fonts.length + " fonts. Frames now score drift too.")
+  if (S.fid) await score(true, true); else render()
+}
+async function detachSystem() {
+  const r = await busy("Detaching", () => call("system_set", { projectId: S.pid, clear: true }))
+  if (r) { S.system = null; if (S.fid) await score(true, true); else render() }
+}
+
+/* ---------- the frame: sandboxed, no scripts, swapped in with the 21° wipe ---------- */
+function showFrame(html, wipe) {
+  const stage = document.getElementById("stage")
+  if (!stage) return
+  const next = h("iframe", { sandbox: "", title: "Frame preview", referrerpolicy: "no-referrer", class: wipe ? "in" : "" })
+  next.srcdoc = html
+  const old = [...stage.querySelectorAll("iframe")]
+  stage.append(next)
+  const done = () => old.forEach((o) => o.remove())
+  if (wipe && !matchMedia("(prefers-reduced-motion: reduce)").matches) next.addEventListener("animationend", done, { once: true })
+  else done()
+}
+
+/* ---------- desktop app ---------- */
+async function setupDesktop(d) {
+  desktop = d
+  if (!d) return
+  if (d.app && d.app.dock) {
+    S.inApp = true
+    d.app.dock.setIcon(drawIcon()).catch(() => {})
+    d.window.getOptions().then((o) => {
+      if (!o || !o.applied || o.applied.titleBarStyle !== "hiddenInset") return d.window.setOptions({ titleBarStyle: "hiddenInset", dragHeight: 40, minWidth: 960, minHeight: 600 })
+    }).catch(() => {})
+  } else if (d.install) {
+    S.install = await d.install.state().catch(() => "unavailable")
+  }
+  render()
+}
+function drawIcon() {
+  const c = document.createElement("canvas"); c.width = c.height = 256
+  const x = c.getContext("2d"), css = getComputedStyle(document.documentElement)
+  const v = (n) => css.getPropertyValue(n).trim()
+  x.fillStyle = v("--surface-0"); x.beginPath(); x.roundRect(8, 8, 240, 240, 54); x.fill()
+  x.fillStyle = v("--slash"); x.beginPath(); x.moveTo(150, 40); x.lineTo(188, 40); x.lineTo(106, 216); x.lineTo(68, 216); x.closePath(); x.fill()
+  return c.toDataURL("image/png")
+}
+async function install() {
+  const r = await desktop.install.request().catch(() => "failed")
+  if (r === "installed") S.install = "installed"
+  else if (r === "failed") toast("The install didn't finish. Use Install as app in this artifact's menu instead.")
+  render()
+}
+
+/* ---------- views ---------- */
+function render() {
+  const root = document.getElementById("root")
+  if (S.view !== "app") {
+    root.replaceChildren(S.view === "boot" ? h("div", { class: "full" }, h("div", { class: "row muted" }, h("div", { class: "spin" }), "Connecting to Resplash")) : S.view === "upgrade" ? upgradeView() : connectView())
+    return
+  }
+  let shell = root.querySelector(".app")
+  if (!shell) {
+    shell = h("div", { class: "app" + (S.inApp ? " inapp" : "") }, h("aside", { class: "side", id: "side" }), h("main", { class: "main" }, h("div", { class: "bar", id: "bar" }), h("div", { class: "stage", id: "stage" }, h("div", { class: "pane", id: "pane" }))), h("aside", { class: "insp", id: "insp", "aria-label": "Inspector" }))
+    root.replaceChildren(shell)
+    if (S.frame) showFrame(S.frame.html, false)
+  }
+  shell.classList.toggle("inapp", S.inApp)
+  document.getElementById("side").replaceChildren(...sidebar())
+  document.getElementById("bar").replaceChildren(...toolbar())
+  const pane = document.getElementById("pane")
+  const form = S.form || (!S.pid ? "project" : !S.fid ? "frame" : null)
+  pane.hidden = !form
+  pane.replaceChildren(...(form ? [formView(form)] : []))
+  document.getElementById("insp").replaceChildren(...inspector())
+}
+
+function sidebar() {
+  const projects = S.projects.map((p) => h("button", { class: "item", "aria-current": p.id === S.pid, onclick: () => openProject(p.id) }, h("span", { class: "n" }, p.name), h("span", { class: "s" }, p.frames || "")))
+  const frames = S.pid ? S.frames.map((f) => h("button", { class: "item", "aria-current": f.id === S.fid, onclick: () => openFrame(f.id) }, h("span", { class: "n" }, f.name), h("span", { class: "s" }, f.lastScore == null ? "" : f.lastScore))) : []
+  return [
+    h("div", { class: "brand" }, svg(MARK), "Resplash Design"),
+    h("div", { class: "sec" }, "Projects", h("button", { class: "btn g sm", onclick: () => { S.form = "project"; render() } }, "New")),
+    h("div", { class: "list" }, projects.length ? projects : h("div", { class: "hint", style: "padding:4px 8px" }, "No projects yet")),
+    S.pid ? h("div", { class: "sec" }, "Frames", h("button", { class: "btn g sm", onclick: () => { S.form = "frame"; render() } }, "Add")) : null,
+    S.pid ? h("div", { class: "list" }, frames.length ? frames : h("div", { class: "hint", style: "padding:4px 8px" }, "No frames yet")) : null,
+    S.pid ? h("div", { class: "sec" }, "Design system", h("button", { class: "btn g sm", onclick: () => { S.form = "system"; render() } }, S.system ? "Change" : "Attach")) : null,
+    S.pid ? h("div", { class: "hint", style: "padding:0 14px" }, S.system ? S.system.name + ": " + S.system.colors + " colours, " + S.system.fonts.length + " fonts" : "None. Attach yours to catch drift.") : null,
+    h("div", { class: "grow" }),
+    h("div", { class: "foot" },
+      S.install === "available" ? h("button", { class: "btn p", onclick: install }, "Install as app") : null,
+      S.keeps ? null : h("div", null, "This window can't keep your workspace id, so projects won't come back next time. Use the installed app."),
+      h("div", null, "Shell " + SHELL_VERSION + " · connector " + S.server)),
+  ]
+}
+
+function toolbar() {
+  const f = S.frame
+  return [
+    f ? h("span", { class: "t" }, f.name) : h("span", { class: "t muted" }, S.pid ? "No frame open" : "Start a project"),
+    f ? h("span", { class: "v" }, "v" + f.version + (f.source === "cut" ? " · after a cut" : "")) : null,
+    h("div", { class: "grow" }),
+    S.busy ? h("span", { class: "row hint" }, h("div", { class: "spin" }), S.busy) : null,
+    f ? h("button", { class: "btn p", onclick: () => score(true, true), disabled: Boolean(S.busy) }, "Run gate.run ", h("kbd", null, "R")) : null,
+  ]
+}
+
+function formView(kind) {
+  if (kind === "project") {
+    const name = h("input", { type: "text", value: S.projects.length ? "" : "My first project", placeholder: "Project name", maxlength: 120 })
+    return h("form", { class: "card", onsubmit: (e) => { e.preventDefault(); if (name.value.trim()) createProject(name.value.trim()) } },
+      h("h1", null, "New project"),
+      h("p", null, "A project holds your frames and, if you want, your design system. Each frame is scored out of 100 against four gates: Hierarchy, Type, Originality and Proof."),
+      h("label", null, "Name", name),
+      h("div", { class: "row" }, h("button", { class: "btn p", type: "submit", disabled: Boolean(S.busy) }, "Create project"), S.pid ? h("button", { class: "btn g", type: "button", onclick: () => { S.form = null; render() } }, "Cancel") : null))
+  }
+  if (kind === "frame") {
+    const name = h("input", { type: "text", placeholder: "Frame name (optional)", maxlength: 120 })
+    const html = h("textarea", { placeholder: "<!doctype html> … paste the page's HTML, with its styles", spellcheck: "false" })
+    const file = h("input", { type: "file", accept: ".html,.htm,text/html", onchange: async () => { const f = file.files[0]; if (f) { html.value = await f.text(); if (!name.value) name.value = f.name.replace(/\.html?$/i, "") } } })
+    return h("form", { class: "card", onsubmit: (e) => { e.preventDefault(); if (html.value.trim()) saveFrame(name.value.trim(), html.value) } },
+      h("h1", null, "Add a frame"),
+      h("p", null, "Paste one screen's HTML, or choose an .html file. Scripts in it never run here; styles do."),
+      h("label", null, "Name", name), h("label", null, "HTML", html), h("label", null, "Or a file", file),
+      h("div", { class: "row" }, h("button", { class: "btn p", type: "submit", disabled: Boolean(S.busy) }, "Add and score"), S.fid ? h("button", { class: "btn g", type: "button", onclick: () => { S.form = null; render() } }, "Cancel") : null))
+  }
+  const name = h("input", { type: "text", placeholder: "System name, e.g. Acme UI", value: (S.system && S.system.name) || "", maxlength: 120 })
+  const text = h("textarea", { placeholder: ":root { --brand: #… ; --radius-md: 8px; }  or a tokens JSON", spellcheck: "false" })
+  const file = h("input", { type: "file", accept: ".css,.json,text/css,application/json", onchange: async () => { const f = file.files[0]; if (f) text.value = await f.text() } })
+  return h("form", { class: "card", onsubmit: (e) => { e.preventDefault(); if (text.value.trim()) attachSystem(name.value.trim(), text.value) } },
+    h("h1", null, "Design system"),
+    h("p", null, "Optional. Give your tokens as CSS custom properties or a tokens JSON, and every frame in this project also gets a System score: colours, fonts, spacing and radius that drift from it."),
+    h("label", null, "Name", name), h("label", null, "Tokens", text), h("label", null, "Or a file", file),
+    h("div", { class: "row" }, h("button", { class: "btn p", type: "submit", disabled: Boolean(S.busy) }, S.system ? "Replace system" : "Attach system"), S.system ? h("button", { class: "btn", type: "button", onclick: detachSystem }, "Detach") : null, h("button", { class: "btn g", type: "button", onclick: () => { S.form = null; render() } }, "Cancel")))
+}
+
+function ring(value) {
+  const r = 39, c = 2 * Math.PI * r, st = state(value)
+  const el = svg('<svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true"><circle class="tr" cx="44" cy="44" r="' + r + '"/><circle class="ar ' + st + '" cx="44" cy="44" r="' + r + '" stroke-dasharray="' + c + '" stroke-dashoffset="' + c * (1 - value / 100) + '"/></svg>')
+  return h("div", { class: "ring" }, h("div", { style: "position:relative;width:88px;height:88px" }, el, h("div", { class: "num" }, value)),
+    h("div", { class: "lab" }, h("b", null, "Overall"), h("span", null, st === "pass" ? "Passes the gate" : "Below 70, needs a cut")))
+}
+
+function inspector() {
+  const r = S.result
+  if (!r) return [h("div", { class: "blk" }, h("h3", null, "Score"), h("p", { class: "hint", style: "margin:0" }, S.fid ? "Scoring this frame…" : "Add a frame to see its score, gate by gate, and the cuts that would lift it."))]
+  const cuts = r.cuts.filter((c) => !S.skipped.has(c.id))
+  return [
+    h("div", { class: "blk" }, h("h3", null, "Score"), ring(r.score),
+      r.cutsToPass ? h("div", null, r.cutsToPass + (r.cutsToPass === 1 ? " cut would" : " cuts would") + " get this past " + r.threshold) : r.passes ? h("div", { class: "hint" }, "Past " + r.threshold + ". Every cut left still lifts it.") : h("div", { class: "hint" }, "These cuts alone won't reach " + r.threshold + "; some need a rewrite."),
+      S.history.length > 1 ? h("div", { class: "hint" }, "History: " + S.history.slice(-6).join(" → ")) : null),
+    h("div", { class: "blk" }, h("h3", null, "Gates"), ...r.gates.map((g) => h("div", { class: "gate" }, h("span", null, g.label), h("b", null, g.score),
+      h("div", { class: "track" }, h("i", { class: state(g.score), style: "width:" + g.score + "%" }), h("u", { style: "left:" + r.threshold + "%" })))),
+      r.systemAttached ? null : h("div", { class: "hint" }, "Attach a design system to add the System gate.")),
+    h("div", { class: "blk" }, h("h3", null, cuts.length ? "Cuts, best first" : "Cuts"),
+      cuts.length ? cuts.map((c, i) => cutCard(c, i === 0)) : h("div", { class: "hint" }, r.cuts.length ? "You skipped the rest. Run gate.run to see them again." : "Nothing to cut.")),
+  ]
+}
+
+function cutCard(c, first) {
+  return h("div", { class: "cut" },
+    h("div", { class: "h" }, h("b", null, c.title), h("span", { class: "pts" }, "+" + c.points)),
+    h("p", null, c.why),
+    c.evidence && c.evidence.length ? h("div", { class: "ev" }, c.evidence.slice(0, 2).join(" · ")) : null,
+    c.fixable ? null : h("p", null, "Needs a hand edit: " + (c.howTo || c.removal)),
+    h("div", { class: "row" },
+      c.fixable ? h("button", { class: "btn p sm", disabled: Boolean(S.busy), onclick: () => accept(c) }, "Accept", first ? h("kbd", null, "A") : null) : null,
+      h("button", { class: "btn sm", disabled: Boolean(S.busy), onclick: () => skip(c) }, "Skip", first ? h("kbd", null, "S") : null)))
+}
+
+function connectView() {
+  const url = CFG.connectorUrl
+  const why = {
+    no_runtime: "Open this app from Claude. It runs as an artifact in your own Claude account.",
+    needs_reauth: "Your Resplash connector needs signing in again. Reconnect it in Claude: Settings, then Connectors.",
+    not_in_manifest: "This copy of the app isn't allowed to use the connector yet. Ask Claude to set this app's connector to the one you added, then allow it when asked.",
+    selection_required: "You have more than one connector with this name. Choose one when Claude asks, or rename the extra one.",
+    blocked_by_policy: "Your organization's settings block this connector for you. Ask your admin to allow it.",
+    unreachable: "Resplash didn't answer. Check your connection, then try again.",
+  }[S.reason] || "This app needs the Resplash connector in your Claude account."
+  return h("div", { class: "full" }, h("div", { class: "card" },
+    h("div", { class: "row" }, svg(MARK), h("h1", null, "Connect Resplash")),
+    h("p", null, why),
+    h("h2", null, "Add the connector"),
+    h("ol", null, h("li", null, "In Claude, open Settings, then Connectors, and add a custom connector."), h("li", null, "Name it " + CFG.server + " and paste this URL:"), h("li", null, "Come back here and press Try again.")),
+    h("div", { class: "row" }, h("code", { class: "url" }, url), h("button", { class: "btn sm", onclick: () => navigator.clipboard.writeText(url).then(() => toast("Copied")).catch(() => toast("Select the URL and copy it.")) }, "Copy")),
+    h("p", { class: "hint" }, "Named it something else? Ask Claude to set this app's connector name to match."),
+    h("div", { class: "row" }, h("button", { class: "btn p", onclick: boot }, "Try again"))))
+}
+
+function upgradeView() {
+  return h("div", { class: "full" }, h("div", { class: "card" },
+    h("div", { class: "row" }, svg(MARK), h("h1", null, "Update Resplash Design")),
+    h("p", null, "This copy of the app (" + SHELL_VERSION + ") is older than the Resplash server" + (S.note ? " (" + S.note + ")" : "") + "."),
+    h("p", null, "In Claude, say: Update my Resplash Design app. Claude publishes the latest version to this same artifact, and your projects stay as they are."),
+    h("div", { class: "row" }, h("button", { class: "btn", onclick: boot }, "Check again"))))
+}
+
+document.addEventListener("keydown", (e) => {
+  if (S.view !== "app" || S.busy || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return
+  const top = S.result && S.result.cuts.find((c) => !S.skipped.has(c.id))
+  if (e.key === "r" && S.fid) score(true, true)
+  else if (e.key === "a" && top && top.fixable) accept(top)
+  else if (e.key === "s" && top) skip(top)
+})
+
+boot()
+</script>
+</body>
+</html>

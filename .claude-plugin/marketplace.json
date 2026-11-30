@@ -1,0 +1,20 @@
+{
+  "name": "resplash",
+  "owner": {
+    "name": "Resplash, Inc.",
+    "url": "https://www.resplash.site"
+  },
+  "metadata": {
+    "description": "Apps from Resplash for people who ship client work with Claude."
+  },
+  "plugins": [
+    {
+      "name": "resplash-design",
+      "source": "./",
+      "description": "Resplash Design: score any screen out of 100, gate by gate and against your own design system, and accept the cuts that lift it.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "homepage": "https://www.resplash.site"
+    }
+  ]
+}
