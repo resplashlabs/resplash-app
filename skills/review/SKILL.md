@@ -14,7 +14,7 @@ The scoring runs on the Resplash server. This skill gathers the screen's HTML, s
 
 - **Change nothing until the person accepts a cut.** Show the score and the cuts first, then wait.
 - **Score what the browser gets.** The gate reads rendered HTML with its CSS, not JSX or templates.
-- **Report the server's numbers as they come back.** Don't add gates, references or reasons the result doesn't contain.
+- **Report the server's numbers as they come back.** Don't add gates or reasons the result doesn't contain. References are only the ones `gate_run` returns or the person picks.
 - **Send only the screen.** Never send secrets, `.env` files or unrelated source.
 
 ## 1. Find the workspace
@@ -41,9 +41,35 @@ Take the argument:
 
 Inline the page's stylesheets: fetch each `<link rel="stylesheet">` that the dev server or site serves and put its CSS in a `<style>` block. Keep the result under 500 KB; if it's bigger, drop images' data URIs first, then unused CSS.
 
-## 3. Attach the design system (first run per project)
+## 3. Connect the design system (first run per project)
 
-Look for the project's tokens: a CSS file of custom properties (`tokens.css`, `globals.css`, `theme.css`) or a tokens JSON. If there are any, find or create the project (step 4) and call `system_set` with the CSS or the tokens. It adds the System gate. Skip this step if the project already has a system.
+Skip this step if `system_source_list` shows the project already has a source of truth.
+
+1. **Ask for the source of truth first.** "Where does your design system's source of truth live?": Figma, a tokens file (Tokens Studio, Style Dictionary or DTCG), Storybook, this repo, your own design-system MCP server, an npm package, a live site, or a docs tool (Zeroheight, Supernova, Knapsack). If they don't know, look in the repo for `tokens.css`, `globals.css`, a Tailwind config, a tokens JSON or `components/ui`, and suggest the repo.
+2. **Fetch it with their own access** and send it with `system_source_add` (role `truth`). Call it without `content` to get the steps for that kind; for Figma it returns a script to run with their Figma connector. Send several files of one source as `parts`. Pass the house rules from a design or contributing doc as `rules`. Never ask for passwords or API keys.
+3. **Say what was read**: tokens, components, themes, and anything in `notRead`.
+4. **Offer more sources**, compared with the truth: "Connect another source?" Each goes in as role `compare`. Then run `system_drift` and show where they disagree, using each item's `says` line.
+
+The System gate scores against the source of truth. If a team only has a tokens.css to paste, `system_set` still works.
+
+## 3b. Link platforms (Code Connect)
+
+When the project ships on more than one platform, or has Figma beside the code, offer to link them once the system is connected.
+
+1. Collect candidates the sources don't cover: routes (the Next.js `app` directory, React Navigation screens, Flutter routes) as `kind: page`, and components on a platform no source reads, each with its `platform` (web, react-native, flutter, ios, android) and `ref` (the path).
+2. Call `link_propose` with them. Show each proposal with its members and evidence, and ask which to confirm. Call `link_confirm` or `link_reject` only on the person's answer.
+3. Group confirmed pages into flows with `link_flow_save` when the person names one (sign-up, checkout).
+4. If their Figma plan has Code Connect (Organization or Enterprise), `link_export` gives a `*.figma.tsx` file per component; write each next to its component and tell them to run `npx figma connect publish`.
+
+When you build a screen later, use `link_list` with the component's name to pick the right one on each platform.
+
+## 3c. Build with the system
+
+When you build or change a screen in a project with a connected system:
+
+- Read it first: `system_get` with `what: overview`, then `components`, `component` (with `platform`) and `tokens` as you need them. Use only what it returns.
+- If the screen needs something the system doesn't have, don't make a look-alike. Record it with `system_gap` (`action: add`, with the need, where it's needed and the nearest component), tell the person, and use the nearest component meanwhile.
+- Before you call the work done, send every file you changed to `system_check_code` and fix each finding, or add `resplash-ignore <rule>: <reason>` where the person agrees it's an exception.
 
 ## 4. Score
 
@@ -66,7 +92,15 @@ Hierarchy 86 · Type 78 · Originality 52 · Proof 41 · System 92
 3. Three identical icon cards  +6
 ```
 
-Use the cut titles and points exactly as `gate_run` returns them. Then ask which cuts to accept.
+Use the cut titles and points exactly as `gate_run` returns them. If it returned `references`, list them under the cuts (source and title, linked) and say which cut each one bears on. Then ask which cuts to accept.
+
+## 5b. References from the person's own sources
+
+When the person asks for references, or a cut would land better next to how others solved it, look for a design-reference connector in this session: Mobbin, 21st.dev, Refero, or another one they added. Search it for screens like this one (the product type, the screen, the pattern the cut is about). Use their account and plan; never ask for a password or key.
+
+Show the best few results with their source, and attach only the ones the person picks with `reference_add`: `source`, `title`, the reference's own `url`, the preview `imageUrl` and its `expiresAt` when the source gives one (Mobbin image links last 30 days), and a one-line `note` on why it fits. Pass `frameId` for this screen, or leave it out for the whole project. Links the person pastes work the same way, with `source: "Link"`.
+
+If no such connector is there, say which ones work and that they add them in their own Claude, or offer to use links they paste.
 
 ## 6. Accept cuts
 
