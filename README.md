@@ -42,10 +42,12 @@ It reads `.resplash.json` (`{ "projectId": "p_…" }`). Ask Claude for a token w
 - uses: actions/checkout@v4
   with:
     fetch-depth: 0
-- uses: resplashlabs/resplash-app@v0.4.0
+- uses: resplashlabs/resplash-app@v0.5.0
   with:
     token: ${{ secrets.RESPLASH_TOKEN }}
 ```
+
+`npx github:resplashlabs/resplash-app design-md` writes `DESIGN.md` for the connected system: every token per theme, components, rules and patterns, each with the why from its source, or "No rationale" where the source has none. Once it's committed, `resplash check` fails when it no longer matches the system.
 
 On a pull request, only the changed lines are checked. Findings show as annotations with a job summary, and errors fail the job. `resplash-ignore <rule>: <reason>` skips a line; the reason is required. Or run `/resplash:ci` in Claude Code to set it all up.
 

@@ -39,13 +39,14 @@ Results show as annotations on those lines, with a job summary. The checks run o
          - uses: actions/checkout@v4
            with:
              fetch-depth: 0
-         - uses: resplashlabs/resplash-app@v0.4.0
+         - uses: resplashlabs/resplash-app@v0.5.0
            with:
              token: ${{ secrets.RESPLASH_TOKEN }}
    ```
 
    `fetch-depth: 0` lets the Action find the pull request's base and check only the changed lines. Pass `all: "true"` to check every file instead.
-5. **Run it locally once.** With `RESPLASH_TOKEN` set in the person's shell, run `npx github:resplashlabs/resplash-app check`. Every source file is checked; errors exit 1. Show the result. Then offer to fix the errors, one rule at a time, or to commit the setup as it is.
+5. **DESIGN.md.** Offer to add one. Run `npx github:resplashlabs/resplash-app design-md` (or call `design_md_get` and write its `markdown` to `DESIGN.md`). It holds every token, component and rule of the connected system with the why from its source, so agents and people read the same thing. Tell the person how many tokens say why, and which say "No rationale": the fix is a description at the source (a DTCG `$description`, a Figma variable description, a comment above the CSS custom property, a Storybook docs description), never an edit to the file. Once it's committed, `resplash check` fails when it goes stale.
+6. **Run it locally once.** With `RESPLASH_TOKEN` set in the person's shell, run `npx github:resplashlabs/resplash-app check`. Every source file is checked; errors exit 1. Show the result. Then offer to fix the errors, one rule at a time, or to commit the setup as it is.
 
 ## Exceptions
 

@@ -245,7 +245,7 @@ code.url{font:var(--rs-text-xs)/1.4 var(--rs-font-mono-stack);background:var(--s
 <div id="root"></div>
 <script>
 "use strict"
-const SHELL_VERSION = "0.3.0"
+const SHELL_VERSION = "0.3.1"
 const CFG = JSON.parse(document.getElementById("resplash-config").textContent)
 const S = { view: "boot", reason: "", note: "", server: CFG.server, anon: "", keeps: true, projects: [], pid: null, system: null, frames: [], fid: null, frame: null, result: null, skipped: new Set(), busy: "", history: [], refs: [], form: null, install: "unavailable", inApp: false, account: null, signin: null }
 let pollTimer = 0
@@ -539,6 +539,7 @@ function sidebar() {
     S.pid ? h("div", { class: "list" }, frames.length ? frames : h("div", { class: "hint", style: "padding:4px 8px" }, "No frames yet")) : null,
     S.pid ? h("div", { class: "sec" }, "Design system", h("button", { class: "btn g sm", onclick: () => { S.form = "system"; render() } }, S.system ? "Change" : "Attach")) : null,
     S.pid ? h("div", { class: "hint", style: "padding:0 14px" }, S.system ? S.system.name + ": " + S.system.colors + " colours, " + S.system.fonts.length + " fonts" : "None. Attach yours to catch drift.") : null,
+    S.pid && S.system && S.system.rationale && S.system.rationale.total ? h("div", { class: "hint", style: "padding:2px 14px 0", title: "Tokens with a description at the source. DESIGN.md shows the rest as “No rationale”." }, S.system.rationale.described + " of " + S.system.rationale.total + " tokens say why") : null,
     h("div", { class: "grow" }),
     h("div", { class: "foot" },
       S.install === "available" ? h("button", { class: "btn p", onclick: install }, "Install as app") : null,
