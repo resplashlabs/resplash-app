@@ -184,7 +184,7 @@ kbd{font:var(--rs-text-2xs)/1 var(--rs-font-mono-stack);padding:2px 4px;border:1
 .bar .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar .v{color:var(--fg-3);font-size:var(--rs-text-xs)}
 .stage{position:relative;flex:1;min-height:0;background:var(--surface-0);overflow:hidden}
-.stage iframe{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);border:1px solid var(--line);border-radius:var(--rs-radius-md);background:#fff} /* the frame's own canvas */
+.stage iframe{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);border:1px solid var(--line);border-radius:var(--rs-radius-md);background:#fff} /* ds-ignore raw-colour: the frame's own canvas, white like a browser tab until the page paints */
 .stage iframe.in{animation:rs-cut-wipe var(--rs-duration-slow) var(--rs-ease-cut) both}
 @keyframes rs-cut-wipe{from{clip-path:polygon(0 0,0 0,-40% 100%,-40% 100%)}to{clip-path:polygon(0 0,140% 0,100% 100%,-40% 100%)}}
 .pane{position:absolute;inset:0;z-index:2;overflow:auto;padding:32px;display:flex;justify-content:center;background:var(--surface-0)}
@@ -228,6 +228,12 @@ code.url{font:var(--rs-text-xs)/1.4 var(--rs-font-mono-stack);background:var(--s
 .cut .ev{font:var(--rs-text-2xs)/1.5 var(--rs-font-mono-stack);color:var(--fg-3);overflow-wrap:anywhere}
 .muted{color:var(--fg-3)}
 .hint{color:var(--fg-3);font-size:var(--rs-text-xs)}
+.refs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.refs li{display:flex;flex-direction:column;gap:2px}
+.refs a{color:var(--fg-1);font-weight:500;text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px}
+.refs a:hover{text-decoration-color:var(--slash)}
+.refs span{color:var(--fg-3);font-size:var(--rs-text-xs)}
+.refs p{margin:0;color:var(--fg-2);font-size:var(--rs-text-xs)}
 .spin{width:12px;height:12px;border:2px solid var(--fg-4);border-top-color:var(--slash);border-radius:50%;animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--surface-4);border:1px solid var(--line-strong);border-radius:var(--rs-radius-md);padding:8px 12px;max-width:520px;box-shadow:var(--shadow-float);z-index:9}
@@ -239,9 +245,9 @@ code.url{font:var(--rs-text-xs)/1.4 var(--rs-font-mono-stack);background:var(--s
 <div id="root"></div>
 <script>
 "use strict"
-const SHELL_VERSION = "0.2.0"
+const SHELL_VERSION = "0.3.0"
 const CFG = JSON.parse(document.getElementById("resplash-config").textContent)
-const S = { view: "boot", reason: "", note: "", server: CFG.server, anon: "", keeps: true, projects: [], pid: null, system: null, frames: [], fid: null, frame: null, result: null, skipped: new Set(), busy: "", history: [], form: null, install: "unavailable", inApp: false, account: null, signin: null }
+const S = { view: "boot", reason: "", note: "", server: CFG.server, anon: "", keeps: true, projects: [], pid: null, system: null, frames: [], fid: null, frame: null, result: null, skipped: new Set(), busy: "", history: [], refs: [], form: null, install: "unavailable", inApp: false, account: null, signin: null }
 let pollTimer = 0
 let mcp = null, desktop = null, toastTimer = 0
 
@@ -395,6 +401,7 @@ async function openFrame(fid) {
   const r = await busy("Opening", () => call("frame_get", { frameId: fid }))
   if (!r) return
   S.frame = r.frame
+  S.refs = r.references || []
   showFrame(r.frame.html, false)
   const listed = S.frames.find((f) => f.id === fid)
   await score(listed && listed.lastScoredVersion === r.frame.version ? false : true, false)
@@ -403,7 +410,7 @@ async function openFrame(fid) {
 async function score(record = true, wipe = true) {
   if (!S.fid) return
   const r = await busy("Scoring", () => call("gate_run", { frameId: S.fid, record }))
-  if (r) setResult(r.result, wipe)
+  if (r) { if (r.references) S.refs = r.references; setResult(r.result, wipe) }
 }
 
 function setResult(result, wipe) {
@@ -627,6 +634,13 @@ function inspector() {
       r.systemAttached ? null : h("div", { class: "hint" }, "Attach a design system to add the System gate.")),
     h("div", { class: "blk" }, h("h3", null, cuts.length ? "Cuts, best first" : "Cuts"),
       cuts.length ? cuts.map((c, i) => cutCard(c, i === 0)) : h("div", { class: "hint" }, r.cuts.length ? "You skipped the rest. Run gate.run to see them again." : "Nothing to cut.")),
+    h("div", { class: "blk" }, h("h3", null, "References"),
+      (S.refs || []).length
+        ? h("ul", { class: "refs" }, ...S.refs.slice(0, 12).map((x) => h("li", null,
+            h("a", { href: x.url, target: "_blank", rel: "noopener noreferrer" }, x.title),
+            h("span", null, x.source + (x.frameId ? "" : " · whole project")),
+            x.note ? h("p", null, x.note) : null)))
+        : h("div", { class: "hint" }, "Ask Claude for references from your own Mobbin, 21st.dev or Refero, or paste links. They show here, next to the cuts.")),
   ]
 }
 
