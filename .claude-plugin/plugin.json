@@ -1,6 +1,6 @@
 {
   "name": "resplash",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Resplash Design: score any screen out of 100 against four gates (Hierarchy, Type, Originality, Proof) and against your own design system, then accept the cuts that lift it. Installs the Resplash Design app into your own Claude account, and checks code against your design system in CI.",
   "author": {
     "name": "Resplash, Inc.",
