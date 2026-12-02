@@ -1,0 +1,12 @@
+{
+  "name": "resplash",
+  "version": "0.4.0",
+  "description": "Check code against your connected design system, locally or in CI. The checks run on the Resplash server.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "resplash": "cli/resplash.mjs" },
+  "files": ["cli/", "action.yml", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "homepage": "https://www.resplash.site",
+  "repository": { "type": "git", "url": "git+https://github.com/resplashlabs/resplash-app.git" }
+}

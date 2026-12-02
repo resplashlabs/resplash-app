@@ -78,6 +78,7 @@ When you build or change a screen in a project with a connected system:
 - Read it first: `system_get` with `what: overview`, then `components`, `component` (with `platform`) and `tokens` as you need them. Use only what it returns.
 - If the screen needs something the system doesn't have, don't make a look-alike. Record it with `system_gap` (`action: add`, with the need, where it's needed and the nearest component), tell the person, and use the nearest component meanwhile.
 - Before you call the work done, send every file you changed to `system_check_code` and fix each finding, or add `resplash-ignore <rule>: <reason>` where the person agrees it's an exception.
+- For an email, send the HTML to `email_check` with the project. Pass `fix: true` to move off-system colours to the nearest token, and say whether it's transactional (a sign-in link, a receipt) so it isn't asked for an unsubscribe link.
 
 ## 4. Score
 
