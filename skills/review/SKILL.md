@@ -41,6 +41,14 @@ Take the argument:
 
 Inline the page's stylesheets: fetch each `<link rel="stylesheet">` that the dev server or site serves and put its CSS in a `<style>` block. Keep the result under 500 KB; if it's bigger, drop images' data URIs first, then unused CSS.
 
+**States and widths.** When you can drive the page in a browser (Playwright, Chrome, or the dev server with a headless browser), score the screen as a set instead of one render:
+
+1. Get the script with `frame_capture_script`.
+2. For each width (375, 768 and 1280 by default) and each state the screen has (default, hover and focus on the main action, and for anything that shows data: empty, error and loading), put the page in that state, run the script, and keep what it returns.
+3. Send them together as `frame_put`'s `states`, each with its `name`, `width`, `html` and `metrics`. Add `notes` for behaviour a still can't show ("the total follows the plan you choose").
+
+`gate_run` then scores each state, names the worst one, and flags data views with no empty, error or loading state. If you can't drive a browser, send the one render as `html`, as before.
+
 ## 3. Connect the design system (first run per project)
 
 Skip this step if `system_source_list` shows the project already has a source of truth.
