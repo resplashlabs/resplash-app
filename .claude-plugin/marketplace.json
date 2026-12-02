@@ -12,7 +12,7 @@
       "name": "resplash",
       "source": "./",
       "description": "Resplash Design: score any screen out of 100, gate by gate and against your own design system, and accept the cuts that lift it.",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "license": "MIT",
       "homepage": "https://www.resplash.site"
     }

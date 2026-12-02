@@ -103,6 +103,13 @@ Hierarchy 86 · Type 78 · Originality 52 · Proof 41 · System 92
 
 Use the cut titles and points exactly as `gate_run` returns them. If it returned `references`, list them under the cuts (source and title, linked) and say which cut each one bears on. Then ask which cuts to accept.
 
+## 5a. Map the flow and compare options
+
+- **Map.** `canvas_map` returns every frame grouped by flow, step by step, each with its score, its states, drift and notes. Frames in no flow come under `unplaced`. Use it to say which step of a flow is weakest, and in which state. In the app, the person opens it with Map (M).
+- **Options.** When there are two to four real ways to solve a screen, put each up as a frame, then call `options_compare` with the question they answer and, for each one, the assumption it rests on and the tradeoff it makes. Make the options differ in the flow, not only in the layout. Each option is scored.
+- **Choosing.** The person chooses in the app or tells you. Call `options_choose` only with their choice and their reason; the other options are archived with it.
+- **Before you change a flow,** read `decisions_list` and don't bring back an option the team turned down.
+
 ## 5b. References from the person's own sources
 
 When the person asks for references, or a cut would land better next to how others solved it, look for a design-reference connector in this session: Mobbin, 21st.dev, Refero, or another one they added. Search it for screens like this one (the product type, the screen, the pattern the cut is about). Use their account and plan; never ask for a password or key.

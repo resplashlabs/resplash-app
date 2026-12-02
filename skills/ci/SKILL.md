@@ -39,7 +39,7 @@ Results show as annotations on those lines, with a job summary. The checks run o
          - uses: actions/checkout@v4
            with:
              fetch-depth: 0
-         - uses: resplashlabs/resplash-app@v0.5.0
+         - uses: resplashlabs/resplash-app@v0.6.0
            with:
              token: ${{ secrets.RESPLASH_TOKEN }}
    ```

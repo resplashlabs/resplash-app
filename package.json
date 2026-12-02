@@ -1,6 +1,6 @@
 {
   "name": "resplash",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Check code against your connected design system, locally or in CI. The checks run on the Resplash server.",
   "license": "MIT",
   "type": "module",

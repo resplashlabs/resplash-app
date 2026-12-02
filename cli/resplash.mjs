@@ -28,7 +28,7 @@ import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
 
-const VERSION = "0.5.0"
+const VERSION = "0.6.0"
 const SERVER = process.env.RESPLASH_SERVER || "https://mcp.resplash.site"
 const SOURCE = /\.(tsx|jsx|ts|js|mjs|cjs|css|scss|sass|less|vue|svelte|astro|html?|mdx|dart)$/i
 const DEFAULT_EXCLUDE = ["**/node_modules/**", "**/.next/**", "**/dist/**", "**/build/**", "**/out/**", "**/coverage/**", "**/.dart_tool/**", "**/*.min.*", "**/*.d.ts", "**/*.generated.*", "**/generated/**", "**/*.g.dart", "**/*.freezed.dart"]
