@@ -103,6 +103,20 @@ Hierarchy 86 · Type 78 · Originality 52 · Proof 41 · System 92
 
 Use the cut titles and points exactly as `gate_run` returns them. If it returned `references`, list them under the cuts (source and title, linked) and say which cut each one bears on. Then ask which cuts to accept.
 
+## 5a. Map the flow and compare options
+
+- **Map.** `canvas_map` returns every frame grouped by flow, step by step, each with its score, its states, drift and notes. Frames in no flow come under `unplaced`. Use it to say which step of a flow is weakest, and in which state. In the app, the person opens it with Map (M).
+- **Options.** When there are two to four real ways to solve a screen, put each up as a frame, then call `options_compare` with the question they answer and, for each one, the assumption it rests on and the tradeoff it makes. Make the options differ in the flow, not only in the layout. Each option is scored.
+- **Choosing.** The person chooses in the app or tells you. Call `options_choose` only with their choice and their reason; the other options are archived with it.
+- **Before you change a flow,** read `decisions_list` and don't bring back an option the team turned down.
+
+## 5c. Comments, change notes, sign-off and house rules
+
+- **Comments.** People pin comments to elements in the app. Before you change a screen, read `comments_list` for it. Make what each comment asks in the source, then answer in its thread with `comment_add` (`parentId`, and your `agentName`): say what you changed and in which version. Then close it with `comment_resolve`, with a short note. Comments that @-mention you are meant for you.
+- **Change notes.** A quick edit in the app (a text edit, a token swap, a spacing step) saves a new version and leaves a change note. `changes_list` gives each one as a markdown patch. Make the same change in the source with the system's own token or step, then call `change_applied` with where you made it.
+- **Sign-off.** Only a person signs off a frame, in the app or by telling you; then call `frame_signoff`. A new version needs a new sign-off. With `requireSignoff` in `.resplash.json`, CI fails a change to a linked page whose frame isn't signed off.
+- **House rules from repeated fixes.** When `rule_suggestions` has an entry, the team has fixed the same cut by hand three times. Offer it in their words ("You've fixed this by hand 3 times. Make it a house rule?"), and call `rule_adopt` only on a yes.
+
 ## 5b. References from the person's own sources
 
 When the person asks for references, or a cut would land better next to how others solved it, look for a design-reference connector in this session: Mobbin, 21st.dev, Refero, or another one they added. Search it for screens like this one (the product type, the screen, the pattern the cut is about). Use their account and plan; never ask for a password or key.
