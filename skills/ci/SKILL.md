@@ -25,7 +25,7 @@ Results show as annotations on those lines, with a job summary. The checks run o
    { "projectId": "p_…", "include": [], "exclude": [], "allowKits": [] }
    ```
 
-   Generated code, vendored code and native build folders go in `exclude` as globs (`"ios/**"`). A UI kit the team uses on purpose goes in `allowKits` (`"MUI"`).
+   Generated code, vendored code and native build folders go in `exclude` as globs (`"ios/**"`). A UI kit the team uses on purpose goes in `allowKits` (`"MUI"`). To make CI wait for a person's sign-off before a linked page changes, add `"requireSignoff": true`. A page counts as linked when its route or file is a confirmed page link with a frame.
 3. **Token.** Call `account_token_create` (the person must be signed in to Resplash). Show the token once and ask the person to add it to the repository's secrets as `RESPLASH_TOKEN`: Settings, then Secrets and variables, then Actions. Never write it into a file, a commit or the workflow. Making a new token replaces the old one, so a token already in use for the shadcn CLI needs updating too.
 4. **Workflow.** Write `.github/workflows/resplash.yml`:
 
@@ -39,7 +39,7 @@ Results show as annotations on those lines, with a job summary. The checks run o
          - uses: actions/checkout@v4
            with:
              fetch-depth: 0
-         - uses: resplashlabs/resplash-app@v0.5.0
+         - uses: resplashlabs/resplash-app@v0.7.0
            with:
              token: ${{ secrets.RESPLASH_TOKEN }}
    ```

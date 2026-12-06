@@ -238,6 +238,64 @@ code.url{font:var(--rs-text-xs)/1.4 var(--rs-font-mono-stack);background:var(--s
 @keyframes sp{to{transform:rotate(360deg)}}
 .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--surface-4);border:1px solid var(--line-strong);border-radius:var(--rs-radius-md);padding:8px 12px;max-width:520px;box-shadow:var(--shadow-float);z-index:9}
 .full{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:32px;background:var(--surface-1)}
+/* ---------- review canvas: the map and side-by-side options (0.4.0) ---------- */
+.canvas{position:absolute;inset:0;z-index:3;background:var(--surface-0);overflow:hidden;cursor:grab;touch-action:none}
+.canvas.drag{cursor:grabbing}
+.world{position:absolute;left:0;top:0;transform-origin:0 0;padding:24px;display:flex;flex-direction:column;gap:32px}
+.flow h2{margin:0 0 10px;font-size:var(--rs-text-base);font-weight:600}
+.steps{display:flex;gap:28px;align-items:flex-start}
+.step{width:232px;display:flex;flex-direction:column;gap:8px;position:relative}
+.step+.step::before{content:"";position:absolute;left:-22px;top:9px;width:16px;height:1px;background:var(--line-strong)}
+.step .lab{color:var(--fg-3);font-size:var(--rs-text-xs);display:flex;gap:6px;min-height:18px}
+.step .lab b{font-weight:500;color:var(--fg-2)}
+.fc{border:1px solid var(--line);border-radius:var(--rs-radius-md);background:var(--surface-2);padding:10px;display:flex;flex-direction:column;gap:8px;text-align:left;color:var(--fg-1);width:100%}
+.fc:hover{border-color:var(--line-strong)}
+.fc.picked{border-color:var(--slash)}
+.fc .top{display:flex;gap:8px;align-items:center}
+.fc .top b{flex:1;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-variant-numeric:tabular-nums}
+.sc i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.sc.none{color:var(--fg-3);font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{height:20px;padding:0 6px;border-radius:var(--rs-radius-xs);background:var(--surface-3);color:var(--fg-2);font-size:var(--rs-text-2xs);display:inline-flex;gap:4px;align-items:center;font-variant-numeric:tabular-nums}
+.meta{display:flex;gap:10px;color:var(--fg-3);font-size:var(--rs-text-2xs)}
+.fc .row{gap:6px}
+.zoom{position:absolute;right:12px;bottom:12px;z-index:4;display:flex;gap:2px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--rs-radius-sm);padding:2px;cursor:default}
+.cmp{position:absolute;inset:0;z-index:3;background:var(--surface-0);overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.cmp h1{margin:0;font-size:var(--rs-text-lg)}
+.opts{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;flex:1;min-height:460px}
+.opt{display:flex;flex-direction:column;gap:8px;min-width:0;border:1px solid var(--line);border-radius:var(--rs-radius-md);background:var(--surface-1);padding:10px}
+.opt.won{border-color:var(--slash)}
+.opt.lost{opacity:.6}
+.stage .opt iframe{position:static;inset:auto;width:100%;height:auto;flex:1;min-height:300px;border:1px solid var(--line);border-radius:var(--rs-radius-sm);background:#fff} /* ds-ignore raw-colour: the frame's own canvas, white like a browser tab until the page paints */
+.opt dl{margin:0;display:grid;gap:4px}
+.opt dt{color:var(--fg-3);font-size:var(--rs-text-2xs)}
+.opt dd{margin:0 0 4px;color:var(--fg-2);font-size:var(--rs-text-xs)}
+.opt textarea{min-height:64px;font:var(--rs-text-xs)/1.5 var(--rs-font-sans-stack)}
+.dec{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+.dec span{color:var(--fg-3);font-size:var(--rs-text-xs)}
+/* ---------- review rails: pins, point and fix, comments (0.5.0) ---------- */
+.pins{position:absolute;inset:12px;z-index:1;pointer-events:none;overflow:hidden;border-radius:var(--rs-radius-md)}
+.pins .hl{position:absolute;border:1px solid var(--slash);background:color-mix(in oklab,var(--slash) 12%,transparent);border-radius:2px}
+.pins .hl.sel{border-width:2px}
+.pin{position:absolute;pointer-events:auto;min-width:22px;height:22px;padding:0 6px;transform:translate(-50%,-50%);border-radius:11px 11px 11px 2px;border:0;background:var(--slash);color:var(--on-slash);font-size:var(--rs-text-2xs);font-weight:600;font-variant-numeric:tabular-nums;box-shadow:var(--shadow-float)}
+.pin.done{background:var(--surface-4);color:var(--fg-2)}
+.btn[aria-pressed=true]{background:var(--surface-4);border-color:var(--slash)}
+.sel-path{font:var(--rs-text-2xs)/1.5 var(--rs-font-mono-stack);color:var(--fg-3);overflow-wrap:anywhere}
+.thread{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:var(--rs-radius-md);background:var(--surface-2)}
+.thread.done{opacity:.65}
+.thread.focus{border-color:var(--slash)}
+.msg{display:flex;flex-direction:column;gap:2px}
+.msg b{font-weight:500;font-size:var(--rs-text-xs)}
+.msg p{margin:0;color:var(--fg-2);font-size:var(--rs-text-xs);white-space:pre-wrap}
+.msg.reply{padding-left:10px;border-left:2px solid var(--line-strong)}
+.insp textarea.short,.insp input.short{min-height:56px;font:var(--rs-text-xs)/1.5 var(--rs-font-sans-stack)}
+.swatches{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.sw{display:flex;align-items:center;gap:6px;height:var(--rs-control-sm);padding:0 6px;border:1px solid var(--line);border-radius:var(--rs-radius-sm);background:var(--surface-2);font-size:var(--rs-text-2xs);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sw:hover{border-color:var(--line-strong)}
+.sw i{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid var(--line-strong)}
+.sugg{border:1px solid var(--slash);border-radius:var(--rs-radius-md);padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--surface-2)}
+select{height:var(--rs-control-sm);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--rs-radius-sm);color:var(--fg-1);font:inherit;font-size:var(--rs-text-xs);padding:0 6px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;transition-duration:1ms!important}}
 </style>
 </head>
@@ -245,9 +303,9 @@ code.url{font:var(--rs-text-xs)/1.4 var(--rs-font-mono-stack);background:var(--s
 <div id="root"></div>
 <script>
 "use strict"
-const SHELL_VERSION = "0.3.1"
+const SHELL_VERSION = "0.5.0"
 const CFG = JSON.parse(document.getElementById("resplash-config").textContent)
-const S = { view: "boot", reason: "", note: "", server: CFG.server, anon: "", keeps: true, projects: [], pid: null, system: null, frames: [], fid: null, frame: null, result: null, skipped: new Set(), busy: "", history: [], refs: [], form: null, install: "unavailable", inApp: false, account: null, signin: null }
+const S = { view: "boot", reason: "", note: "", server: CFG.server, anon: "", keeps: true, projects: [], pid: null, system: null, frames: [], fid: null, frame: null, result: null, skipped: new Set(), busy: "", history: [], refs: [], form: null, install: "unavailable", inApp: false, account: null, signin: null, mode: "frame", map: null, decisions: [], pick: [], cmp: null, cmpHtml: {}, choosing: null, zoom: 1, pan: { x: 0, y: 0 }, point: false, sel: null, editing: null, comments: [], focusThread: null, suggestions: [], dismissed: [], tokens: null, pendingChanges: 0 }
 let pollTimer = 0
 let mcp = null, desktop = null, toastTimer = 0
 
@@ -386,18 +444,21 @@ async function loadProjects(select) {
 }
 
 async function openProject(pid) {
-  S.pid = pid; S.fid = null; S.frame = null; S.result = null; S.history = []
+  S.pid = pid; S.fid = null; S.frame = null; S.result = null; S.history = []; S.mode = "frame"; S.map = null; S.decisions = []; S.pick = []; S.cmp = null; S.tokens = null; S.suggestions = []
+  loadDecisions(); loadRails()
   const r = await busy("Loading", () => call("frame_list", { projectId: pid }))
   if (!r) return
   S.frames = r.frames || []
   S.system = (r.project && r.project.system) || null
-  S.form = S.frames.length ? null : "frame"
-  if (S.frames.length) await openFrame(S.frames[S.frames.length - 1].id)
+  const live = S.frames.filter((f) => !f.archived)
+  S.form = live.length ? null : "frame"
+  if (live.length) await openFrame(live[live.length - 1].id)
   else render()
 }
 
 async function openFrame(fid) {
-  S.fid = fid; S.form = null; S.result = null
+  S.fid = fid; S.form = null; S.result = null; S.mode = "frame"; S.sel = null; S.editing = null; S.focusThread = null
+  loadComments()
   const r = await busy("Opening", () => call("frame_get", { frameId: fid }))
   if (!r) return
   S.frame = r.frame
@@ -466,9 +527,11 @@ async function detachSystem() {
 function showFrame(html, wipe) {
   const stage = document.getElementById("stage")
   if (!stage) return
-  const next = h("iframe", { sandbox: "", title: "Frame preview", referrerpolicy: "no-referrer", class: wipe ? "in" : "" })
+  // allow-same-origin lets the app read the page to point at elements; without allow-scripts, nothing in it runs.
+  const next = h("iframe", { sandbox: "allow-same-origin", title: "Frame preview", referrerpolicy: "no-referrer", class: wipe ? "in" : "" })
+  next.addEventListener("load", () => wirePoint(next))
   next.srcdoc = html
-  const old = [...stage.querySelectorAll("iframe")]
+  const old = [...stage.querySelectorAll(":scope > iframe")]
   stage.append(next)
   const done = () => old.forEach((o) => o.remove())
   if (wipe && !matchMedia("(prefers-reduced-motion: reduce)").matches) next.addEventListener("animationend", done, { once: true })
@@ -506,6 +569,353 @@ async function install() {
 }
 
 /* ---------- views ---------- */
+/* ---------- review rails: comments, sign-off, point and fix, rules from repeated fixes (RES-215) ---------- */
+async function loadComments() {
+  const fid = S.fid
+  try { const r = await call("comments_list", { projectId: S.pid, frameId: fid, status: "all" }); if (S.fid === fid) { S.comments = r.threads || []; render() } } catch {}
+}
+async function loadRails() {
+  const pid = S.pid
+  try {
+    const [r, c] = await Promise.all([call("rule_suggestions", { projectId: pid }), call("changes_list", { projectId: pid })])
+    if (S.pid === pid) { S.suggestions = r.suggestions || []; S.pendingChanges = (c.changes || []).length; render() }
+  } catch {}
+}
+const frameDoc = () => { const f = [...document.querySelectorAll("#stage > iframe")].pop(); try { return f && f.contentDocument ? { f, doc: f.contentDocument } : null } catch { return null } }
+function cssPath(el) {
+  const parts = []
+  while (el && el.nodeType === 1 && el.tagName !== "HTML") {
+    if (el.id && /^[A-Za-z][\w-]*$/.test(el.id) && el.ownerDocument.querySelectorAll("#" + el.id).length === 1) { parts.unshift("#" + el.id); break }
+    let part = el.tagName.toLowerCase()
+    const sibs = el.parentElement ? [...el.parentElement.children].filter((c) => c.tagName === el.tagName) : []
+    if (sibs.length > 1) part += ":nth-of-type(" + (sibs.indexOf(el) + 1) + ")"
+    parts.unshift(part)
+    if (el.tagName === "BODY") break
+    el = el.parentElement
+  }
+  return parts.join(" > ")
+}
+const hex = (rgb) => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(rgb || ""); return m ? "#" + [m[1], m[2], m[3]].map((n) => (+n).toString(16).padStart(2, "0")).join("") : rgb }
+function wirePoint(f) {
+  let doc
+  try { doc = f.contentDocument } catch { return }
+  if (!doc) return
+  doc.addEventListener("mousemove", (e) => { if (S.point) drawBox("hover", e.target) })
+  doc.addEventListener("mouseleave", () => drawBox("hover", null))
+  doc.addEventListener("click", (e) => { if (!S.point) return; e.preventDefault(); e.stopPropagation(); pick(e.target) }, true)
+  doc.addEventListener("scroll", () => drawPins(), { passive: true })
+  drawPins()
+}
+function pick(el) {
+  if (!el || el.nodeType !== 1 || /^(HTML|BODY)$/.test(el.tagName)) return
+  const doc = el.ownerDocument, win = doc.defaultView, r = el.getBoundingClientRect(), cs = win.getComputedStyle(el)
+  S.sel = { selector: cssPath(el), tag: el.tagName.toLowerCase(), text: el.children.length === 0 ? el.textContent.trim() : null, color: hex(cs.color), background: hex(cs.backgroundColor), padding: cs.padding, margin: cs.margin, gap: cs.gap,
+    box: { x: Math.round(r.left + win.scrollX), y: Math.round(r.top + win.scrollY), w: Math.round(r.width), h: Math.round(r.height), vw: doc.documentElement.clientWidth } }
+  S.editing = "comment"
+  render()
+}
+function drawBox(kind, el) {
+  const layer = document.getElementById("pins")
+  if (!layer) return
+  layer.querySelectorAll(".hl." + kind).forEach((x) => x.remove())
+  if (!el || el.nodeType !== 1) return
+  const r = el.getBoundingClientRect()
+  layer.append(h("div", { class: "hl " + kind, style: "left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px" }))
+}
+function drawPins() {
+  const layer = document.getElementById("pins"), fd = frameDoc()
+  if (!layer) return
+  layer.querySelectorAll(".pin, .hl.sel" + (S.point ? "" : ", .hl.hover")).forEach((x) => x.remove())
+  if (!fd || S.mode !== "frame") return
+  const win = fd.doc.defaultView
+  S.comments.forEach((t, i) => {
+    if (!t.selector && !t.box) return
+    let x, y
+    try { const el = t.selector ? fd.doc.querySelector(t.selector) : null; if (el) { const r = el.getBoundingClientRect(); x = r.left; y = r.top } } catch {}
+    if (x == null && t.box) { x = t.box.x - win.scrollX; y = t.box.y - win.scrollY }
+    if (x == null) return
+    layer.append(h("button", { class: "pin" + (t.status === "resolved" ? " done" : ""), style: "left:" + Math.max(11, x) + "px;top:" + Math.max(11, y) + "px", title: t.text, "aria-label": "Comment " + (i + 1), onclick: () => { S.focusThread = t.id; render(); document.querySelector('[data-thread="' + t.id + '"]')?.scrollIntoView({ block: "nearest" }) } }, i + 1))
+  })
+  if (S.sel) { try { drawBox("sel", fd.doc.querySelector(S.sel.selector)) } catch {} }
+}
+function togglePoint() {
+  S.point = !S.point
+  if (!S.point) { drawBox("hover", null) }
+  render()
+  if (S.point) toast("Click an element in the frame to comment on it or change it.")
+}
+async function addComment(text, parentId) {
+  const input = parentId ? { frameId: S.fid, text, parentId, as: "person" } : Object.assign({ frameId: S.fid, text, as: "person" }, S.sel ? { selector: S.sel.selector, box: S.sel.box } : {})
+  const r = await busy("Commenting", () => call("comment_add", input))
+  if (!r) return
+  if (!parentId) { S.sel = null; S.editing = null; S.point = false }
+  await loadComments()
+  toast(parentId ? "Replied." : "Pinned. Your agent reads it with comments_list.")
+}
+async function resolveThread(t, reopen) {
+  const r = await busy(reopen ? "Reopening" : "Resolving", () => call("comment_resolve", { projectId: S.pid, commentId: t.id, as: "person", reopen: Boolean(reopen) }))
+  if (r) await loadComments()
+}
+async function signOff(withdraw) {
+  const r = await busy(withdraw ? "Withdrawing" : "Signing off", () => call("frame_signoff", { frameId: S.fid, withdraw: Boolean(withdraw) }))
+  if (!r) return
+  const f = S.frames.find((x) => x.id === S.fid)
+  if (f) { f.ready = r.ready; f.signoff = r.signoff }
+  toast(withdraw ? "Sign-off withdrawn." : "Signed off v" + r.signoff.version + "." + (r.note ? " " + r.note : ""))
+  render()
+}
+async function loadTokens() {
+  if (S.tokens) return S.tokens
+  try { const r = await call("system_get", { projectId: S.pid, what: "tokens", format: "list" }); S.tokens = r.tokens || [] } catch { S.tokens = [] }
+  return S.tokens
+}
+/** A quick edit: change the element in the preview, save that page as a new version, and leave a change note for the agent. */
+async function quickEdit(kind, o) {
+  const fd = frameDoc(), sel = S.sel
+  if (!fd || !sel) return
+  let el
+  try { el = fd.doc.querySelector(sel.selector) } catch {}
+  if (!el) return toast("That element isn't in the page any more. Point at it again.")
+  let change
+  if (kind === "text") {
+    change = { selector: sel.selector, kind, before: el.textContent, after: o.value }
+    el.textContent = o.value
+  } else {
+    let st = fd.doc.querySelector("style[data-resplash-edits]")
+    if (!st) { st = fd.doc.createElement("style"); st.setAttribute("data-resplash-edits", ""); fd.doc.head.append(st) }
+    // !important so the edit shows over the page's own rules in the preview; the agent makes the real change in the source.
+    st.textContent += "\n" + sel.selector + " { " + o.property + ": " + (o.token ? "var(" + o.token + ", " + o.value + ")" : o.value) + " !important }"
+    change = Object.assign({ selector: sel.selector, kind, property: o.property, before: sel[o.property === "background-color" ? "background" : o.property === "color" ? "color" : o.property] || "", after: o.value }, o.token ? { token: o.token } : {})
+  }
+  const html = "<!doctype html>\n" + fd.doc.documentElement.outerHTML
+  const r = await busy("Saving", () => call("frame_put", { projectId: S.pid, frameId: S.fid, html, change }))
+  if (!r) return
+  S.sel = null; S.editing = null; S.point = false; S.pendingChanges++
+  const f = S.frames.find((x) => x.id === S.fid)
+  if (f) { f.version = r.frame.version; f.ready = false }
+  await openFrame(S.fid)
+  toast("Saved as v" + r.frame.version + ". Ask your agent to apply your Resplash changes to the source.")
+}
+async function adoptRule(sg) {
+  const r = await busy("Adding the rule", () => call("rule_adopt", { projectId: S.pid, ruleId: sg.ruleId }))
+  if (!r) return
+  S.suggestions = S.suggestions.filter((x) => x.ruleId !== sg.ruleId)
+  toast("Added to your system's house rules: " + r.rule)
+  render()
+}
+function railBlocks() {
+  const f = S.frames.find((x) => x.id === S.fid) || {}
+  const single = !(S.frame && S.frame.states && S.frame.states.length > 1)
+  const out = []
+  const sg = S.suggestions.find((x) => !S.dismissed.includes(x.ruleId))
+  if (sg) out.push(h("div", { class: "blk" }, h("div", { class: "sugg" },
+    h("b", null, "You've fixed “" + sg.title + "” by hand " + sg.fixes + " times."),
+    h("div", { class: "hint" }, "Make it a house rule, and it's checked on every screen from now on."),
+    h("div", { class: "row" }, h("button", { class: "btn p sm", disabled: Boolean(S.busy), onclick: () => adoptRule(sg) }, "Make it a house rule"), h("button", { class: "btn g sm", onclick: () => { S.dismissed.push(sg.ruleId); render() } }, "Not now")))))
+  if (S.sel) {
+    const sel = S.sel, mode = S.editing
+    const body = []
+    if (mode === "comment") {
+      const t = h("textarea", { class: "short", placeholder: "What should change here? @claude to ask your agent", maxlength: 4000 })
+      body.push(t, h("div", { class: "row" }, h("button", { class: "btn p sm", disabled: Boolean(S.busy), onclick: () => { if (t.value.trim()) addComment(t.value.trim()) } }, "Pin comment")))
+      setTimeout(() => t.focus(), 0)
+    } else if (mode === "text") {
+      const t = h("textarea", { class: "short", maxlength: 2000 }, sel.text || "")
+      body.push(t, h("div", { class: "row" }, h("button", { class: "btn p sm", disabled: Boolean(S.busy), onclick: () => { if (t.value.trim() && t.value !== sel.text) quickEdit("text", { value: t.value }) } }, "Save as a new version")))
+    } else if (mode === "colour") {
+      const prop = h("select", { "aria-label": "Which colour" }, h("option", { value: "color" }, "Text colour (" + sel.color + ")"), h("option", { value: "background-color" }, "Background (" + sel.background + ")"))
+      const list = (S.tokens || []).filter((t) => /^(#|rgb|hsl|oklch|oklab|color\()/i.test(String(t.value)))
+      body.push(prop, list.length ? h("div", { class: "swatches" }, ...list.slice(0, 40).map((t) => h("button", { class: "sw", title: t.name + " " + t.value, disabled: Boolean(S.busy), onclick: () => quickEdit("token", { property: prop.value, value: t.value, token: t.name }) }, h("i", { style: "background:" + t.value }), t.name)))
+        : h("div", { class: "hint" }, S.tokens ? "This system has no colour tokens." : "Loading the system's colours…"))
+    } else if (mode === "spacing") {
+      const prop = h("select", { "aria-label": "Which spacing" }, h("option", { value: "padding" }, "Padding (" + sel.padding + ")"), h("option", { value: "margin" }, "Margin (" + sel.margin + ")"), h("option", { value: "gap" }, "Gap (" + sel.gap + ")"))
+      const steps = (S.system && S.system.spacing) || []
+      body.push(prop, steps.length ? h("div", { class: "row" }, ...steps.map((px) => h("button", { class: "btn sm", disabled: Boolean(S.busy), onclick: () => quickEdit("spacing", { property: prop.value, value: px + "px" }) }, px))) : h("div", { class: "hint" }, "This system has no spacing scale."))
+    }
+    const tab = (id, label, ok) => (ok ? h("button", { class: "btn g sm", "aria-pressed": mode === id ? "true" : "false", onclick: async () => { S.editing = id; render(); if (id === "colour") { await loadTokens(); render() } } }, label) : null)
+    out.push(h("div", { class: "blk" }, h("h3", null, "Selected " + sel.tag), h("div", { class: "sel-path" }, sel.selector),
+      h("div", { class: "row" }, tab("comment", "Comment", true), tab("text", "Edit text", single && sel.text != null), tab("colour", "Swap colour", single && S.system), tab("spacing", "Spacing", single && S.system && (S.system.spacing || []).length),
+        h("button", { class: "btn g sm", onclick: () => { S.sel = null; S.editing = null; render(); drawPins() } }, "Clear")),
+      single ? null : h("div", { class: "hint" }, "Quick edits work on frames with one state. Leave a comment for the agent instead."),
+      ...body))
+  }
+  const open = S.comments.filter((t) => t.status === "open"), done = S.comments.filter((t) => t.status === "resolved")
+  const thread = (t, i) => {
+    const reply = h("textarea", { class: "short", placeholder: "Reply", maxlength: 4000 })
+    return h("div", { class: "thread" + (t.status === "resolved" ? " done" : "") + (S.focusThread === t.id ? " focus" : ""), "data-thread": t.id },
+      h("div", { class: "msg" }, h("b", null, (t.selector || t.box ? i + 1 + ". " : "") + t.author.name + (t.version !== (S.frame && S.frame.version) ? " on v" + t.version : "")), h("p", null, t.text)),
+      ...t.replies.map((r) => h("div", { class: "msg reply" }, h("b", null, r.author.name), h("p", null, r.text))),
+      t.status === "resolved" ? h("div", { class: "hint" }, "Resolved" + (t.resolvedBy ? " by " + t.resolvedBy.name : "") + (t.resolution ? ": " + t.resolution : "")) : null,
+      t.status === "open" ? reply : null,
+      h("div", { class: "row" },
+        t.status === "open" ? h("button", { class: "btn sm", disabled: Boolean(S.busy), onclick: () => { if (reply.value.trim()) addComment(reply.value.trim(), t.id) } }, "Reply") : null,
+        h("button", { class: "btn g sm", disabled: Boolean(S.busy), onclick: () => resolveThread(t, t.status === "resolved") }, t.status === "resolved" ? "Reopen" : "Resolve")))
+  }
+  out.push(h("div", { class: "blk" }, h("h3", null, "Comments" + (open.length ? " (" + open.length + " open)" : "")),
+    S.comments.length ? [...open, ...done].map((t) => thread(t, S.comments.indexOf(t))) : h("div", { class: "hint" }, "Point at an element (P) to pin a comment, or to change its text, colour or spacing."),
+    S.pendingChanges ? h("div", { class: "hint" }, S.pendingChanges + (S.pendingChanges === 1 ? " change waits" : " changes wait") + " for your agent to apply to the source.") : null,
+    f.signoff ? h("div", { class: "hint" }, (f.ready ? "Signed off" : "v" + f.signoff.version + " was signed off") + " by " + f.signoff.by) : null))
+  return out
+}
+
+/* ---------- review canvas: map every flow and state, compare options (RES-214) ---------- */
+async function loadDecisions() {
+  try { const r = await call("decisions_list", { projectId: S.pid }); S.decisions = r.decisions || []; render() } catch {}
+}
+async function refreshFrames() {
+  try { const r = await call("frame_list", { projectId: S.pid }); S.frames = r.frames || [] } catch {}
+}
+async function openMap() {
+  S.mode = "map"; S.form = null; S.cmp = null
+  const first = !S.map
+  const r = await busy("Mapping", () => call("canvas_map", { projectId: S.pid }))
+  if (!r) return
+  S.map = r
+  if (first) { S.zoom = 1; S.pan = { x: 0, y: 0 } }
+  render()
+  // Fit the widest flow to the window the first time the map opens.
+  const canvas = document.querySelector(".canvas"), world = document.querySelector(".world")
+  if (first && canvas && world && world.offsetWidth > canvas.clientWidth) { S.zoom = Math.max(0.4, (canvas.clientWidth - 24) / world.offsetWidth); applyZoom(world) }
+}
+function togglePick(id) {
+  S.pick = S.pick.includes(id) ? S.pick.filter((x) => x !== id) : S.pick.length < 4 ? S.pick.concat(id) : S.pick
+  render()
+}
+async function loadHtml(fid, version) {
+  const key = fid + "@" + (version || "latest")
+  if (!S.cmpHtml[key]) { const r = await call("frame_get", Object.assign({ frameId: fid }, version ? { version } : {})); S.cmpHtml[key] = r.frame.html }
+  return S.cmpHtml[key]
+}
+async function openCompare(id) {
+  S.mode = "compare"; S.cmp = id; S.form = null; S.choosing = null
+  const d = id === "new" ? null : S.decisions.find((x) => x.id === id)
+  const list = d ? d.options.map((o) => [o.frameId, o.version]) : S.pick.map((f) => [f, null])
+  await busy("Opening", async () => { for (const [f, v] of list) await loadHtml(f, v); return true })
+  render()
+}
+async function compareNew(question, opts) {
+  const r = await busy("Comparing", () => call("options_compare", { projectId: S.pid, question, options: opts }))
+  if (!r) return
+  S.decisions = S.decisions.concat(r.decision); S.pick = []
+  await openCompare(r.decision.id)
+}
+async function choose(d, fid, reason) {
+  const r = await busy("Choosing", () => call("options_choose", { projectId: S.pid, decisionId: d.id, frameId: fid, reason }))
+  if (!r) return
+  S.decisions = S.decisions.map((x) => (x.id === d.id ? Object.assign({}, x, r.decision) : x)); S.choosing = null
+  await refreshFrames()
+  toast("Chosen. The other option" + (r.archived.length === 1 ? " is" : "s are") + " archived with your reason.")
+  render()
+}
+
+const nameOf = (fid) => (S.frames.find((f) => f.id === fid) || {}).name || "A frame"
+function scoreTag(v) {
+  return v == null ? h("span", { class: "sc none" }, "Not scored") : h("span", { class: "sc" }, h("i", { class: state(v) }), v)
+}
+function frameCard(f) {
+  const picked = S.pick.includes(f.id)
+  return h("div", { class: "fc" + (picked ? " picked" : "") },
+    h("div", { class: "top" }, h("b", { title: f.name }, f.name), scoreTag(f.score)),
+    f.states && f.states.length > 1 ? h("div", { class: "chips" }, ...f.states.map((x) => h("span", { class: "chip", title: x.name + (x.width ? " at " + x.width + "px" : "") }, x.name + (x.width ? " " + x.width : ""), x.score == null ? null : h("b", null, x.score)))) : null,
+    h("div", { class: "meta" },
+      f.drift ? h("span", { title: "System-gate cuts: values that drift from the design system" }, f.drift + " drift") : null,
+      f.notes ? h("span", null, f.notes + (f.notes === 1 ? " note" : " notes")) : null,
+      f.comments ? h("span", null, f.comments + " open " + (f.comments === 1 ? "comment" : "comments")) : null,
+      f.ready ? h("span", null, "Signed off") : null,
+      f.stale ? h("span", null, "Changed since its score") : null),
+    h("div", { class: "row" },
+      h("button", { class: "btn sm", onclick: (e) => { e.stopPropagation(); openFrame(f.id) } }, "Open"),
+      h("button", { class: "btn g sm", "aria-pressed": picked ? "true" : "false", onclick: (e) => { e.stopPropagation(); togglePick(f.id) } }, picked ? "Selected" : "Select")))
+}
+function applyZoom(world) {
+  if (world) world.style.transform = "translate(" + S.pan.x + "px," + S.pan.y + "px) scale(" + S.zoom + ")"
+}
+function mapView() {
+  const m = S.map
+  if (!m) return [h("div", { class: "pane" }, h("div", { class: "card" }, h("p", null, "Loading the map…")))]
+  const groups = m.flows.map((fl) => h("section", { class: "flow" }, h("h2", null, fl.name),
+    h("div", { class: "steps" }, ...fl.steps.map((st) => h("div", { class: "step" },
+      h("div", { class: "lab" }, h("b", null, st.name), st.platforms.length ? h("span", null, st.platforms.join(", ")) : null),
+      ...(st.frames.length ? st.frames.map(frameCard) : [h("div", { class: "hint" }, "No frame for this step yet")]))))))
+  if (m.unplaced.length) groups.push(h("section", { class: "flow" }, h("h2", null, m.flows.length ? "Not in a flow" : "Frames"), h("div", { class: "steps", style: "flex-wrap:wrap" }, ...m.unplaced.map((f) => h("div", { class: "step" }, frameCard(f))))))
+  const world = h("div", { class: "world" }, ...groups)
+  applyZoom(world)
+  let drag = null
+  const canvas = h("div", { class: "canvas", "aria-label": "Map of flows and states",
+    onwheel: (e) => {
+      e.preventDefault()
+      const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top
+      const z = Math.min(2, Math.max(0.3, S.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)))
+      S.pan = { x: x - ((x - S.pan.x) * z) / S.zoom, y: y - ((y - S.pan.y) * z) / S.zoom }; S.zoom = z
+      applyZoom(world)
+    },
+    onpointerdown: (e) => { if (e.target.closest("button, .zoom")) return; drag = { x: e.clientX - S.pan.x, y: e.clientY - S.pan.y }; canvas.classList.add("drag"); canvas.setPointerCapture(e.pointerId) },
+    onpointermove: (e) => { if (!drag) return; S.pan = { x: e.clientX - drag.x, y: e.clientY - drag.y }; applyZoom(world) },
+    onpointerup: () => { drag = null; canvas.classList.remove("drag") },
+  }, world,
+    h("div", { class: "zoom" },
+      h("button", { class: "btn g sm", "aria-label": "Zoom out", onclick: () => { S.zoom = Math.max(0.3, S.zoom / 1.25); applyZoom(world) } }, "−"),
+      h("button", { class: "btn g sm", onclick: () => { S.zoom = 1; S.pan = { x: 0, y: 0 }; applyZoom(world) } }, "Reset"),
+      h("button", { class: "btn g sm", "aria-label": "Zoom in", onclick: () => { S.zoom = Math.min(2, S.zoom * 1.25); applyZoom(world) } }, "+")))
+  return [canvas]
+}
+function preview(html) {
+  const f = h("iframe", { sandbox: "", title: "Option preview", referrerpolicy: "no-referrer" })
+  f.srcdoc = html || ""
+  return f
+}
+function compareView() {
+  if (S.cmp === "new") {
+    const q = h("input", { type: "text", placeholder: "How should checkout confirm the order?", maxlength: 300 })
+    const fields = S.pick.map((fid) => ({ fid, a: h("textarea", { placeholder: "What this option bets is true", maxlength: 400 }), t: h("textarea", { placeholder: "What it gives up for that", maxlength: 400 }) }))
+    return [h("form", { class: "cmp", onsubmit: (e) => {
+      e.preventDefault()
+      if (!q.value.trim() || fields.some((x) => !x.a.value.trim() || !x.t.value.trim())) return toast("Write the question, and an assumption and a tradeoff for each option.")
+      compareNew(q.value.trim(), fields.map((x) => ({ frameId: x.fid, assumption: x.a.value.trim(), tradeoff: x.t.value.trim() })))
+    } },
+      h("h1", null, "Compare options"),
+      h("label", null, "The question these options answer", q),
+      h("div", { class: "opts", style: "--n:" + fields.length }, ...fields.map((x) => h("div", { class: "opt" },
+        h("div", { class: "top row" }, h("b", null, nameOf(x.fid))), preview(S.cmpHtml[x.fid + "@latest"]),
+        h("label", null, "Assumption", x.a), h("label", null, "Tradeoff", x.t)))),
+      h("div", { class: "row" }, h("button", { class: "btn p", type: "submit", disabled: Boolean(S.busy) }, "Compare and score"), h("button", { class: "btn g", type: "button", onclick: openMap }, "Back to the map")))]
+  }
+  const d = S.decisions.find((x) => x.id === S.cmp)
+  if (!d) return [h("div", { class: "cmp" }, h("p", { class: "hint" }, "That comparison is gone."))]
+  const decided = d.status === "decided"
+  return [h("div", { class: "cmp" },
+    h("h1", null, d.question),
+    decided ? h("p", { class: "hint" }, "Chose " + nameOf(d.chosen) + (d.decidedBy ? ", by " + d.decidedBy : "") + ": " + d.reason) : h("p", { class: "hint" }, "Each option is scored. Choose one and say why; the others are archived with your reason, and agents read it as a decision."),
+    h("div", { class: "opts", style: "--n:" + d.options.length }, ...d.options.map((o) => {
+      const won = decided && d.chosen === o.frameId
+      const why = h("textarea", { placeholder: "Why this one?", maxlength: 600 })
+      return h("div", { class: "opt" + (won ? " won" : decided ? " lost" : "") },
+        h("div", { class: "top row" }, h("b", { class: "grow" }, nameOf(o.frameId)), scoreTag(o.score)),
+        preview(S.cmpHtml[o.frameId + "@" + o.version]),
+        h("dl", null, h("dt", null, "Assumption"), h("dd", null, o.assumption), h("dt", null, "Tradeoff"), h("dd", null, o.tradeoff)),
+        decided ? h("div", { class: "hint" }, won ? "Chosen" : "Not chosen")
+          : S.choosing === o.frameId ? h("div", { class: "row" }, why, h("button", { class: "btn p sm", disabled: Boolean(S.busy), onclick: () => { if (why.value.trim()) choose(d, o.frameId, why.value.trim()); else toast("Say why, so the decision can be read later.") } }, "Choose"), h("button", { class: "btn g sm", onclick: () => { S.choosing = null; render() } }, "Cancel"))
+          : h("button", { class: "btn sm", onclick: () => { S.choosing = o.frameId; render() } }, "Choose this"))
+    })))]
+}
+function canvasInspector() {
+  const m = S.map, open = S.decisions.filter((d) => d.status === "open"), done = S.decisions.filter((d) => d.status === "decided")
+  const dec = (d) => h("button", { class: "item dec", "aria-current": S.cmp === d.id, onclick: () => openCompare(d.id), style: "height:auto;padding:6px 8px" }, h("b", null, d.question), h("span", null, d.status === "open" ? d.options.length + " options, not chosen yet" : "Chose " + nameOf(d.chosen)))
+  return [
+    S.mode === "map" && m ? h("div", { class: "blk" }, h("h3", null, "Map"),
+      h("div", null, m.totals.frames + " frames in " + m.flows.length + (m.flows.length === 1 ? " flow" : " flows") + ", " + m.totals.passing + " of " + m.totals.scored + " scored passing"),
+      m.totals.drift ? h("div", { class: "hint" }, m.totals.drift + " drift cuts across the project") : null,
+      m.totals.archived ? h("div", { class: "hint" }, m.totals.archived + " archived options left off the map") : null,
+      m.hint ? h("div", { class: "hint" }, "No flows yet. Ask Claude to link your pages and save a flow, and the map groups frames by step.") : null,
+      h("div", { class: "hint" }, "Scroll to zoom, drag to move.")) : null,
+    S.mode === "map" ? h("div", { class: "blk" }, h("h3", null, "Compare"),
+      h("div", { class: "hint" }, S.pick.length ? S.pick.length + " selected" : "Select two to four frames to compare them as options for one question."),
+      h("button", { class: "btn p", disabled: S.pick.length < 2 || Boolean(S.busy), onclick: () => openCompare("new") }, "Compare " + (S.pick.length >= 2 ? S.pick.length + " frames" : "options"))) : null,
+    h("div", { class: "blk" }, h("h3", null, "Decisions"),
+      S.decisions.length ? h("div", { class: "list", style: "padding:0" }, ...open.map(dec), ...done.map(dec)) : h("div", { class: "hint" }, "Choices between options show here, with the reason. Agents read them before they change a flow.")),
+  ]
+}
+
 function render() {
   const root = document.getElementById("root")
   if (S.view !== "app") {
@@ -514,7 +924,7 @@ function render() {
   }
   let shell = root.querySelector(".app")
   if (!shell) {
-    shell = h("div", { class: "app" + (S.inApp ? " inapp" : "") }, h("aside", { class: "side", id: "side" }), h("main", { class: "main" }, h("div", { class: "bar", id: "bar" }), h("div", { class: "stage", id: "stage" }, h("div", { class: "pane", id: "pane" }))), h("aside", { class: "insp", id: "insp", "aria-label": "Inspector" }))
+    shell = h("div", { class: "app" + (S.inApp ? " inapp" : "") }, h("aside", { class: "side", id: "side" }), h("main", { class: "main" }, h("div", { class: "bar", id: "bar" }), h("div", { class: "stage", id: "stage" }, h("div", { class: "pins", id: "pins" }), h("div", { class: "pane", id: "pane" }))), h("aside", { class: "insp", id: "insp", "aria-label": "Inspector" }))
     root.replaceChildren(shell)
     if (S.frame) showFrame(S.frame.html, false)
   }
@@ -525,18 +935,34 @@ function render() {
   const form = S.form || (!S.pid ? "project" : !S.fid ? "frame" : null)
   pane.hidden = !form
   pane.replaceChildren(...(form ? [formView(form)] : []))
-  document.getElementById("insp").replaceChildren(...inspector().filter(Boolean))
+  const stage = document.getElementById("stage")
+  let view = document.getElementById("view")
+  if (S.mode === "frame") { if (view) view.remove() }
+  else {
+    // The compare view keeps its previews while the same comparison is open, so a busy spinner doesn't reload them.
+    const key = S.mode + ":" + (S.mode === "map" ? Math.random() : S.cmp + ":" + ((S.decisions.find((d) => d.id === S.cmp) || {}).status || "") + ":" + S.choosing + ":" + Object.keys(S.cmpHtml).length)
+    if (!view) { view = h("div", { id: "view" }); stage.append(view) }
+    if (view.dataset.k !== key) { view.dataset.k = key; view.replaceChildren(...(S.mode === "map" ? mapView() : compareView())) }
+  }
+  document.getElementById("insp").replaceChildren(...(S.mode === "frame" ? [...(S.fid ? railBlocks() : []), ...inspector()] : canvasInspector()).filter(Boolean))
+  drawPins()
 }
 
 function sidebar() {
   const projects = S.projects.map((p) => h("button", { class: "item", "aria-current": p.id === S.pid, onclick: () => openProject(p.id) }, h("span", { class: "n" }, p.name), h("span", { class: "s" }, p.frames || "")))
-  const frames = S.pid ? S.frames.map((f) => h("button", { class: "item", "aria-current": f.id === S.fid, onclick: () => openFrame(f.id) }, h("span", { class: "n" }, f.name), h("span", { class: "s" }, f.lastScore == null ? "" : f.lastScore))) : []
+  const archived = S.frames.filter((f) => f.archived).length
+  const frames = S.pid ? S.frames.filter((f) => !f.archived).map((f) => h("button", { class: "item", "aria-current": S.mode === "frame" && f.id === S.fid, onclick: () => openFrame(f.id) }, h("span", { class: "n" }, f.name), f.comments ? h("span", { class: "s", title: f.comments + " open comments" }, f.comments + " open") : null, f.ready ? h("span", { class: "s", title: "Signed off" }, "Ready") : null, h("span", { class: "s" }, f.lastScore == null ? "" : f.lastScore))) : []
   return [
     h("div", { class: "brand" }, svg(MARK), "Resplash Design"),
     h("div", { class: "sec" }, "Projects", h("button", { class: "btn g sm", onclick: () => { S.form = "project"; render() } }, "New")),
     h("div", { class: "list" }, projects.length ? projects : h("div", { class: "hint", style: "padding:4px 8px" }, "No projects yet")),
     S.pid ? h("div", { class: "sec" }, "Frames", h("button", { class: "btn g sm", onclick: () => { S.form = "frame"; render() } }, "Add")) : null,
     S.pid ? h("div", { class: "list" }, frames.length ? frames : h("div", { class: "hint", style: "padding:4px 8px" }, "No frames yet")) : null,
+    S.pid && archived ? h("div", { class: "hint", style: "padding:2px 14px 0" }, archived + (archived === 1 ? " option archived" : " options archived") + " after a decision") : null,
+    S.pid ? h("div", { class: "sec" }, "Review") : null,
+    S.pid ? h("div", { class: "list" },
+      h("button", { class: "item", "aria-current": S.mode === "map", onclick: openMap }, h("span", { class: "n" }, "Map"), h("kbd", null, "M")),
+      h("button", { class: "item", "aria-current": S.mode === "compare", onclick: () => { const d = S.decisions.find((x) => x.status === "open") || S.decisions[S.decisions.length - 1]; if (d) openCompare(d.id); else { openMap(); toast("Select two to four frames on the map to compare them.") } } }, h("span", { class: "n" }, "Options"), h("span", { class: "s" }, S.decisions.filter((d) => d.status === "open").length || ""))) : null,
     S.pid ? h("div", { class: "sec" }, "Design system", h("button", { class: "btn g sm", onclick: () => { S.form = "system"; render() } }, S.system ? "Change" : "Attach")) : null,
     S.pid ? h("div", { class: "hint", style: "padding:0 14px" }, S.system ? S.system.name + ": " + S.system.colors + " colours, " + S.system.fonts.length + " fonts" : "None. Attach yours to catch drift.") : null,
     S.pid && S.system && S.system.rationale && S.system.rationale.total ? h("div", { class: "hint", style: "padding:2px 14px 0", title: "Tokens with a description at the source. DESIGN.md shows the rest as “No rationale”." }, S.system.rationale.described + " of " + S.system.rationale.total + " tokens say why") : null,
@@ -552,11 +978,20 @@ function sidebar() {
 
 function toolbar() {
   const f = S.frame
+  if (S.mode !== "frame") return [
+    h("span", { class: "t" }, S.mode === "map" ? "Map" : "Options"),
+    S.mode === "map" && S.map ? h("span", { class: "v" }, S.map.totals.frames + " frames") : null,
+    h("div", { class: "grow" }),
+    S.busy ? h("span", { class: "row hint" }, h("div", { class: "spin" }), S.busy) : null,
+    S.mode === "map" ? h("button", { class: "btn", onclick: openMap, disabled: Boolean(S.busy) }, "Refresh") : h("button", { class: "btn", onclick: openMap }, "Map"),
+  ]
   return [
     f ? h("span", { class: "t" }, f.name) : h("span", { class: "t muted" }, S.pid ? "No frame open" : "Start a project"),
     f ? h("span", { class: "v" }, "v" + f.version + (f.source === "cut" ? " · after a cut" : "")) : null,
     h("div", { class: "grow" }),
     S.busy ? h("span", { class: "row hint" }, h("div", { class: "spin" }), S.busy) : null,
+    f ? h("button", { class: "btn", "aria-pressed": S.point ? "true" : "false", onclick: togglePoint, title: "Point at an element to comment on it or change it" }, "Point ", h("kbd", null, "P")) : null,
+    f ? (() => { const x = S.frames.find((y) => y.id === S.fid) || {}; return x.ready ? h("button", { class: "btn g", onclick: () => signOff(true), title: "Signed off by " + (x.signoff && x.signoff.by) + ". Click to withdraw." }, "Signed off") : h("button", { class: "btn", onclick: () => signOff(false), disabled: Boolean(S.busy) }, "Sign off") })() : null,
     f ? h("button", { class: "btn p", onclick: () => score(true, true), disabled: Boolean(S.busy) }, "Run gate.run ", h("kbd", null, "R")) : null,
   ]
 }
@@ -686,7 +1121,11 @@ function upgradeView() {
 
 document.addEventListener("keydown", (e) => {
   if (S.view !== "app" || S.busy || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return
+  if (e.key === "m" && S.pid) return openMap()
+  if (S.mode !== "frame") return
   const top = S.result && S.result.cuts.find((c) => !S.skipped.has(c.id))
+  if (e.key === "Escape" && (S.point || S.sel)) { S.point = false; S.sel = null; S.editing = null; drawBox("hover", null); return render() }
+  if (e.key === "p" && S.fid) return togglePoint()
   if (e.key === "r" && S.fid) score(true, true)
   else if (e.key === "a" && top && top.fixable) accept(top)
   else if (e.key === "s" && top) skip(top)
