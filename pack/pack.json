@@ -1,0 +1,306 @@
+{
+  "$comment": "The record behind /resplash:pack (RES-109). Each source is pinned to the commit whose licence was read. scripts/vendor-pack.mjs copies only what is listed here, checks each licence file against its sha256, and writes the notices; `--check` verifies the copies offline. Change a decision here, never in the copied files.",
+  "verifiedOn": "2026-12-11",
+  "rule": "Bundle a skill only where its licence at the pinned commit permits redistribution, carry every licence and notice it asks for, and leave out any file whose own terms differ or aren't recorded. Nothing here is Resplash's: each folder keeps its upstream licence, and the MIT licence of the rest of the plugin doesn't cover it.",
+  "rebuild": "Nothing needed a rebuild at these commits: the code and text of every skill may be redistributed. What was left out is fetched from its source when used (Taste Skill's Unsplash photographs and brand icons), or only costs a preview (Hallmark's theme pictures, the demos). Impeccable's unattributed copy of modern-screenshot isn't needed, because its engine embeds one. If a later version stops allowing redistribution, Resplash rebuilds the capability from the use notes here, without copying its text.",
+  "sources": [
+    {
+      "id": "mengto",
+      "name": "MengTo's skills",
+      "owner": "Meng To",
+      "repo": "https://github.com/MengTo/Skills",
+      "homepage": "https://github.com/MengTo/Skills",
+      "commit": "05c9baf082f31086c43b7d1d4824bba89c2974b4",
+      "committedAt": "2026-12-11",
+      "version": "main at the commit (no release tags)",
+      "licence": {
+        "spdx": "MIT",
+        "file": "LICENSE",
+        "sha256": "b2a071ba22fefd803f4e9d1f5c777dd79c62d191695586a1a73fd4d0ebd051c6",
+        "copyright": "Copyright (c) 2026 Meng To"
+      },
+      "status": "Redistribution verified: MIT at the pinned commit.",
+      "decision": "bundle",
+      "skills": [
+        {
+          "id": "no-ai-design-slop",
+          "from": "agent-skills/ui/no-ai-design-slop",
+          "use": "A passive quality gate while building or revising UI: removes generic generated defaults and known UI defects."
+        },
+        {
+          "id": "audit-ai-design-slop",
+          "from": "agent-skills/ui/audit-ai-design-slop",
+          "use": "An evidence-backed audit of a site, app, screenshot or design code for AI-design clichés, removal first.",
+          "requires": [
+            "no-ai-design-slop"
+          ]
+        },
+        {
+          "id": "design-first-ui-prompting",
+          "from": "agent-skills/ui/design-first-ui-prompting",
+          "use": "Writes design-first, spec-style prompts for UI generation, with variations and iteration."
+        },
+        {
+          "id": "build-awwwards-quality-sites",
+          "from": "agent-skills/web-design/build-awwwards-quality-sites",
+          "use": "Art direction and build of motion-rich marketing, editorial and portfolio sites."
+        }
+      ],
+      "exclude": [
+        {
+          "glob": "**/demo/**",
+          "reason": "Demo output with a preview screenshot whose images have no recorded source. Not needed to run the skill."
+        }
+      ],
+      "obligations": [
+        "Keep the copyright notice and the MIT licence text with every copy (LICENSE in each skill folder)."
+      ],
+      "notBundled": [
+        "The library's other skills (about 280: 3D, games, film, media, Mac and more). They are outside design quality, and some carry their own LICENSE files, including licences for sound files, which were not reviewed."
+      ],
+      "flags": [
+        "Scope: \"MengTo's skills\" is a library, not one skill. The four design-quality skills above were chosen; name any others to add."
+      ]
+    },
+    {
+      "id": "impeccable",
+      "name": "Impeccable",
+      "owner": "Paul Bakaus",
+      "repo": "https://github.com/pbakaus/impeccable",
+      "homepage": "https://impeccable.style",
+      "commit": "bc91dceb9443dfa14e8c2f4b1e50cfeb30a8d382",
+      "committedAt": "2026-12-10",
+      "version": "skill 4.13.8, engine 0.1.42",
+      "licence": {
+        "spdx": "Apache-2.0",
+        "file": "LICENSE",
+        "sha256": "02bb8c3b4e70190e3986c0404ad2fd8d639b4f534252d82379cc1b502b6d1812",
+        "copyright": "Paul Bakaus (the package author; the Apache licence file carries no copyright line)"
+      },
+      "notices": [
+        {
+          "file": "NOTICE.md",
+          "sha256": "8c71f64b2cfcfedcb927ae7e3ef2220279f5c516611d3f5487b291add8cc1308"
+        }
+      ],
+      "credits": [
+        {
+          "work": "Anthropic's frontend-design skill, which Impeccable started from",
+          "source": "https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/frontend-design",
+          "licence": "Apache-2.0 (skills/frontend-design/LICENSE.txt, sha256 0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594)"
+        },
+        {
+          "work": "ehmo's platform-design-skills, distilled into reference/ios.md and reference/android.md",
+          "source": "https://github.com/ehmo/platform-design-skills/tree/38dad6e1e3c7f0c430a87903b3237f52922e0f4c",
+          "licence": "MIT (LICENSE, sha256 1126322e2cc8d165adc4c792eeb195717de2bcc7b39be1ce77959d78e87ef685; its copyright line names no holder)",
+          "licenceText": "MIT License\n\nCopyright (c) 2026\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
+        }
+      ],
+      "status": "Redistribution verified: Apache-2.0 at the pinned commit, with NOTICE.md. One vendored file has no recorded source and is left out.",
+      "decision": "bundle",
+      "skills": [
+        {
+          "id": "impeccable",
+          "from": "plugin/skills/impeccable",
+          "use": "Design, critique, audit, polish and animate a frontend, with PRODUCT.md and DESIGN.md project memory and a rule-based detector."
+        }
+      ],
+      "exclude": [
+        {
+          "glob": "scripts/modern-screenshot.umd.js",
+          "reason": "A vendored build of modern-screenshot with no version or notice recorded upstream, and it matches no npm release, so its terms can't be confirmed. The engine embeds its own copy for live mode, so nothing is lost."
+        }
+      ],
+      "obligations": [
+        "Give recipients a copy of the Apache License 2.0 (LICENSE in the skill folder).",
+        "Carry Impeccable's NOTICE.md, which also credits ehmo's MIT work and the fonts and consent rules of its browser extension (not bundled). ehmo's MIT licence text goes with the skill as THIRD-PARTY-LICENSES.md, since reference/ios.md and reference/android.md come from that work.",
+        "Keep the attribution notices in the copied files; Resplash changes no upstream file. SOURCE.md says which file was left out.",
+        "No trademark rights: the Impeccable name only credits the work, never Resplash's own features."
+      ],
+      "notBundled": [
+        "The engine binary. The skill's launcher downloads it from Impeccable's GitHub releases on first use and checks it against engine-checksums.txt; Resplash doesn't redistribute it.",
+        "Impeccable's hooks, browser extension and editor plugins."
+      ],
+      "flags": [
+        "The impeccable.style catalog and account terms were not reviewed. Resplash doesn't bundle or proxy that service.",
+        "Runtime: the first command downloads Impeccable's engine binary. Telemetry is on by default upstream (a new design fetches directions from impeccable.style and records which one was picked); the pack skill runs Impeccable with DO_NOT_TRACK=1 unless the person turns it on."
+      ]
+    },
+    {
+      "id": "taste-skill",
+      "name": "Taste Skill",
+      "owner": "Leonxlnx",
+      "repo": "https://github.com/Leonxlnx/taste-skill",
+      "homepage": "https://tasteskill.dev",
+      "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "committedAt": "2026-11-27",
+      "version": "2.5.1 (v2.5.1 plus 7 commits)",
+      "licence": {
+        "spdx": "MIT",
+        "file": "LICENSE",
+        "sha256": "4575a543ab88dad12ccea7d97e563d0bce5b448b06072e65d3264497dad326df",
+        "copyright": "Copyright (c) 2026 Leonxlnx"
+      },
+      "status": "Redistribution verified for the code and text: MIT at the pinned commit. The 29 Commons photographs it ships as files were each checked against their Commons file page and are bundled with their credits; Unsplash photographs and brand logos are left out.",
+      "decision": "bundle",
+      "skills": [
+        {
+          "id": "taste-skill",
+          "from": "skills/taste-skill",
+          "use": "Art-directed company websites: a dealt palette, type pairing and hero layout, real photographs and product UI, checked in a real browser.",
+          "add": [
+            {
+              "name": "package.json",
+              "json": {
+                "type": "module",
+                "private": true
+              },
+              "reason": "Its scripts and helpers are ES modules with .js names; this keeps Node reading them as modules inside a CommonJS project."
+            }
+          ]
+        }
+      ],
+      "exclude": [
+        {
+          "glob": "assets/layout/img/**",
+          "reason": "Unsplash and Wikimedia Commons photographs (layout/img/credits.json). The Unsplash License doesn't clearly allow redistribution inside a bundled library."
+        },
+        {
+          "glob": "assets/objects/photo-kit/photos/**",
+          "reason": "Unsplash photographs (photo-kit/photos.json)."
+        },
+        {
+          "glob": "assets/components/fx-photo/meeting-room.jpg",
+          "reason": "An Unsplash photograph (fx-photo/meta.json)."
+        },
+        {
+          "glob": "assets/icons/demo.html",
+          "reason": "The demo page for the icon gallery below, which shows its brand logos."
+        },
+        {
+          "glob": "assets/icons/demo/**",
+          "reason": "Icon gallery for the demo, mostly third-party brand logos. icons.mjs fetches any icon a page needs from its pinned source at use time."
+        },
+        {
+          "glob": "assets/moments/_demo/**/*.jpg",
+          "reason": "Moments demo photographs from Unsplash and Commons. The demo pages and their scripts stay: the build steps copy a moment's section from them, and the client's own photographs go in their place."
+        },
+        {
+          "glob": "assets/moments/_demo/**/*.jpeg",
+          "reason": "Moments demo photographs from Unsplash and Commons. The demo pages and their scripts stay: the build steps copy a moment's section from them, and the client's own photographs go in their place."
+        },
+        {
+          "glob": "assets/moments/_demo/**/*.png",
+          "reason": "Moments demo photographs from Unsplash and Commons. The demo pages and their scripts stay: the build steps copy a moment's section from them, and the client's own photographs go in their place."
+        },
+        {
+          "glob": "assets/moments/_demo/**/*.webp",
+          "reason": "Moments demo photographs from Unsplash and Commons. The demo pages and their scripts stay: the build steps copy a moment's section from them, and the client's own photographs go in their place."
+        },
+        {
+          "glob": "assets/moments/_demo/**/*.avif",
+          "reason": "Moments demo photographs from Unsplash and Commons. The demo pages and their scripts stay: the build steps copy a moment's section from them, and the client's own photographs go in their place."
+        },
+        {
+          "glob": "assets/scenes/_demo/**/*.jpg",
+          "reason": "Scenes demo photographs from Unsplash and Commons. The demo pages and their scripts stay: the build steps copy a moment's section from them, and the client's own photographs go in their place."
+        },
+        {
+          "glob": "assets/scenes/_demo/**/*.jpeg",
+          "reason": "Scenes demo photographs from Unsplash and Commons. The demo pages and their scripts stay: the build steps copy a moment's section from them, and the client's own photographs go in their place."
+        },
+        {
+          "glob": "assets/scenes/_demo/**/*.png",
+          "reason": "Scenes demo photographs from Unsplash and Commons. The demo pages and their scripts stay: the build steps copy a moment's section from them, and the client's own photographs go in their place."
+        },
+        {
+          "glob": "assets/scenes/_demo/**/*.webp",
+          "reason": "Scenes demo photographs from Unsplash and Commons. The demo pages and their scripts stay: the build steps copy a moment's section from them, and the client's own photographs go in their place."
+        },
+        {
+          "glob": "assets/scenes/_demo/**/*.avif",
+          "reason": "Scenes demo photographs from Unsplash and Commons. The demo pages and their scripts stay: the build steps copy a moment's section from them, and the client's own photographs go in their place."
+        }
+      ],
+      "excludeListed": [
+        {
+          "list": "assets/ui/icons/icons-credits.json",
+          "where": {
+            "trademark": true
+          },
+          "reason": "Brand logos: the artwork and marks belong to their owners, and the CC0 dedication of the drawing set can't grant that. icons.mjs fetches them at use time."
+        }
+      ],
+      "obligations": [
+        "Keep the copyright notice and the MIT licence text with every copy (LICENSE in the skill folder).",
+        "Credit every bundled photograph with its author, licence and Commons page, and say it was resized and converted to WebP (PHOTO-CREDITS.md). The CC BY-SA files stay under CC BY-SA.",
+        "Pages built with library photographs keep the credit line photos.mjs writes."
+      ],
+      "notBundled": [
+        "The repo's examples, sponsor logos and TasteCode app."
+      ],
+      "flags": [
+        "Library photographs from Unsplash are fetched from Lorem Picsum when used, so a build needs the network for them.",
+        "The demo pages are bundled without their photographs, so their pictures don't load until the client's own are put in, as the build steps say."
+      ],
+      "photoCredits": {
+        "list": "assets/photos/photos.json",
+        "dir": "assets/photos/img",
+        "verified": "Each photograph's author and licence matched its Wikimedia Commons file page (Commons API, 2026-12-11): 29 of 29, under CC0, the Public Domain Mark, CC BY 2.0 and 3.0, and CC BY-SA 2.0, 3.0, 3.0 AT and 4.0."
+      }
+    },
+    {
+      "id": "hallmark",
+      "name": "Hallmark",
+      "owner": "Nutlope",
+      "repo": "https://github.com/Nutlope/hallmark",
+      "homepage": "https://www.usehallmark.com",
+      "commit": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+      "committedAt": "2026-11-11",
+      "version": "2.0.0 (no release tags)",
+      "licence": {
+        "spdx": "MIT",
+        "file": "LICENSE",
+        "sha256": "06088a8b94598626f27612dea42300154bf7be967c85d9d3eee4490cb056af7d",
+        "copyright": "Copyright (c) 2026 Hallmark contributors"
+      },
+      "status": "Redistribution verified: MIT at the pinned commit. Theme preview pictures are left out.",
+      "decision": "bundle",
+      "skills": [
+        {
+          "id": "hallmark",
+          "from": "skills/hallmark",
+          "use": "New pages that look designed: reads the project, deals material themes, builds hero first, then lints the page in a browser at several widths."
+        }
+      ],
+      "exclude": [
+        {
+          "glob": "references/themes/*.jpg",
+          "reason": "Screenshots of pages built with library photographs (Commons, often CC BY-SA), with no credit for those photographs. The skill reads each theme from its text file without the picture."
+        }
+      ],
+      "obligations": [
+        "Keep the copyright notice and the MIT licence text with every copy (the skill's own LICENSE).",
+        "Pages built with library photographs keep the credit line the skill writes."
+      ],
+      "notBundled": [
+        "The site, evals and docs."
+      ],
+      "flags": [
+        "The optional image step uses Together AI with the person's own key. Its terms were not reviewed; Resplash doesn't proxy it."
+      ]
+    }
+  ],
+  "services": [
+    {
+      "name": "Mobbin",
+      "decision": "connect",
+      "note": "Not bundled and never proxied. People search it through a connector they add with their own account and plan; Resplash keeps only the links they pick (reference_add)."
+    },
+    {
+      "name": "21st.dev",
+      "decision": "connect",
+      "note": "Not bundled and never proxied. Same as Mobbin: their own connector, account and plan."
+    }
+  ]
+}

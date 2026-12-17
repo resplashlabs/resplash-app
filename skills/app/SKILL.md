@@ -38,7 +38,7 @@ When the app shows Update Resplash Design, or the person asks to update it: call
 - **Connect Resplash, not allowed**: the declared server name doesn't match the connector's name, or they declined the prompt. Declare again with the exact name, and ask them to choose Allow.
 - **Reconnect**: they reconnect Resplash in Settings, then Connectors.
 - **No Install as app**: it exists only in the Claude desktop app. In a browser, open the same artifact in the desktop app.
-- **Projects missing**: the artifact panel and the installed app keep separate workspace ids. Use the installed app.
+- **Projects missing**: the artifact panel and the installed app keep separate workspace ids. Use the installed app. Projects from Claude Code or Codex show in the app once both are signed in to the same Resplash account. From version 0.5.2 the app also switches to the project they open; an older copy needs updating first.
 - **Images or scripts in a frame don't show**: the preview runs no scripts and loads nothing from other sites, by design. The score reads the HTML and CSS.
 - **A cut says it needs a hand edit**: it has no safe automatic fix. Make the change it describes in the source, then add the new HTML as the next version of the frame.
 

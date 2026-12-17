@@ -1,0 +1,20 @@
+{
+  "name": "resplash",
+  "interface": {
+    "displayName": "Resplash"
+  },
+  "plugins": [
+    {
+      "name": "resplash",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Design"
+    }
+  ]
+}
