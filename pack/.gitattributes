@@ -1,0 +1,4 @@
+# Bundled skills are kept byte for byte as their sources ship them: no line-ending
+# conversion on any platform (Impeccable's .cmd launcher needs CRLF, its sh launcher LF).
+# scripts/vendor-pack.mjs --check compares every file with pack.lock.json.
+* -text

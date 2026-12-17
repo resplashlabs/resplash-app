@@ -10,6 +10,17 @@
  *   npx github:resplashlabs/resplash-app design-md                writes DESIGN.md for the connected system
  *   npx github:resplashlabs/resplash-app design-md --check        exits 1 when the committed DESIGN.md is stale
  *   npx github:resplashlabs/resplash-app init --project p_…       writes .resplash.json
+ *   npx github:resplashlabs/resplash-app claude-md                shows the Resplash block for CLAUDE.md and asks before adding it
+ *   npx github:resplashlabs/resplash-app claude-md --yes          adds it without asking (for an agent the person already said yes to)
+ *   npx github:resplashlabs/resplash-app claude-md --remove       takes it out again
+ *
+ * From the installed plugin folder, the third-party design skills it bundles (/resplash:pack):
+ *
+ *   node cli/resplash.mjs pack                         lists them, with their source and licence (--json)
+ *   node cli/resplash.mjs pack path <skill>            prints a skill's folder, to use it in place
+ *   node cli/resplash.mjs pack install <skill…|all>    copies skills into .claude/skills (--dest <dir>, --force),
+ *                                                      each with its LICENSE, notices and SOURCE.md
+ *   node cli/resplash.mjs pack credits                 prints their licences and notices
  *
  * Reads .resplash.json ({ "projectId": "p_…", "include": [], "exclude": [], "allowKits": [], "designMd": "DESIGN.md", "requireSignoff": false })
  * and the token from RESPLASH_TOKEN (make one with the Resplash connector:
@@ -23,13 +34,15 @@
  * when it no longer matches the connected system. With "requireSignoff": true,
  * a change to a linked page fails until its frame is signed off in Resplash.
  *
- * MIT licence. No dependencies; Node 18 or later.
+ * MIT licence; the skills in pack/ keep their own licences. No dependencies; Node 18 or later.
  */
 import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
+import { fileURLToPath } from "node:url"
 
-const VERSION = "0.7.0"
+// The package's own version, so a release that bumps package.json can't leave this behind.
+const VERSION = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version
 const SERVER = process.env.RESPLASH_SERVER || "https://mcp.resplash.site"
 const SOURCE = /\.(tsx|jsx|ts|js|mjs|cjs|css|scss|sass|less|vue|svelte|astro|html?|mdx|dart)$/i
 const DEFAULT_EXCLUDE = ["**/node_modules/**", "**/.next/**", "**/dist/**", "**/build/**", "**/out/**", "**/coverage/**", "**/.dart_tool/**", "**/*.min.*", "**/*.d.ts", "**/*.generated.*", "**/generated/**", "**/*.g.dart", "**/*.freezed.dart"]
@@ -265,9 +278,106 @@ function init() {
   process.stdout.write(`Wrote ${file} for ${project}. Set RESPLASH_TOKEN, then run \`npx github:resplashlabs/resplash-app check\`.\n`)
 }
 
+/** The third-party skills bundled in ../pack (/resplash:pack). Only in the plugin folder, not in the npx package. */
+function packData() {
+  const dir = fileURLToPath(new URL("../pack/", import.meta.url))
+  if (!fs.existsSync(path.join(dir, "pack.json")) || !fs.existsSync(path.join(dir, "pack.lock.json"))) die("The pack isn't in this copy of resplash. Run it from the installed plugin: node <plugin folder>/cli/resplash.mjs pack.")
+  const manifest = JSON.parse(fs.readFileSync(path.join(dir, "pack.json"), "utf8"))
+  const lock = JSON.parse(fs.readFileSync(path.join(dir, "pack.lock.json"), "utf8"))
+  const skills = manifest.sources.flatMap((src) => src.skills.filter((sk) => lock.skills[sk.id]).map((sk) => ({ ...sk, src, folder: path.join(dir, sk.id) })))
+  return { dir, manifest, lock, skills }
+}
+
+function packPick(skills, ids) {
+  if (!ids.length) die(`Name a skill: ${skills.map((s) => s.id).join(", ")}, or all.`)
+  if (ids.includes("all")) return skills
+  return ids.map((id) => skills.find((s) => s.id === id) ?? die(`No skill "${id}" in the pack. It has: ${skills.map((s) => s.id).join(", ")}.`))
+}
+
+function pack() {
+  const sub = argv[0] && !argv[0].startsWith("-") ? argv.shift() : "list"
+  const { dir, lock, skills } = packData()
+  if (sub === "list") {
+    if (flag("--json")) {
+      const out = skills.map((s) => ({ id: s.id, source: s.src.name, repo: s.src.repo, commit: s.src.commit, licence: s.src.licence.spdx, copyright: s.src.licence.copyright, use: s.use, folder: s.folder, open: s.src.flags ?? [] }))
+      process.stdout.write(JSON.stringify(out, null, 2) + "\n")
+      return
+    }
+    for (const s of skills) process.stdout.write(`${s.id}  (${s.src.name}, ${s.src.licence.spdx})\n    ${s.use}\n`)
+    process.stdout.write(`\n${skills.length} skills, each under its own licence. \`pack credits\` prints the licences and notices.\n`)
+  } else if (sub === "path") {
+    for (const s of packPick(skills, argv.filter((a) => !a.startsWith("--")))) process.stdout.write(`${s.folder}\n`)
+  } else if (sub === "credits") {
+    process.stdout.write(fs.readFileSync(path.join(dir, "THIRD-PARTY-NOTICES.md"), "utf8"))
+  } else if (sub === "install") {
+    const dest = opt("--dest") ?? path.join(".claude", "skills")
+    const force = flag("--force")
+    // A skill that reads another's files (pack.json requires) gets that skill installed beside it.
+    const picked = packPick(skills, argv.filter((a) => !a.startsWith("--")))
+    const all = [...picked]
+    for (const s of picked) for (const r of s.requires ?? []) if (!all.some((x) => x.id === r)) {
+      all.push(skills.find((x) => x.id === r) ?? die(`${s.id} needs ${r}, which isn't in this pack.`))
+      process.stdout.write(`${s.id} reads ${r}'s files, so ${r} is installed too.\n`)
+    }
+    for (const s of all) {
+      const to = path.join(dest, s.id)
+      const ours = fs.readFileSync(path.join(s.folder, "SOURCE.md"), "utf8")
+      if (fs.existsSync(to) && !force) {
+        const theirs = fs.existsSync(path.join(to, "SOURCE.md")) ? fs.readFileSync(path.join(to, "SOURCE.md"), "utf8") : null
+        if (theirs === ours) {
+          process.stdout.write(`${to} is already this version.\n`)
+          continue
+        }
+        die(`${to} already exists and isn't this version of ${s.id}. Pass --force to replace it.`)
+      }
+      fs.rmSync(to, { recursive: true, force: true })
+      fs.mkdirSync(path.dirname(to), { recursive: true })
+      fs.cpSync(s.folder, to, { recursive: true })
+      const entry = lock.skills[s.id]
+      for (const rel of entry.exec) fs.chmodSync(path.join(to, rel), 0o755)
+      process.stdout.write(`Installed ${s.id} to ${to} (${s.src.name}, ${s.src.licence.spdx}). Its LICENSE${s.src.notices?.length ? ", NOTICE.md" : ""}${fs.existsSync(path.join(s.folder, "THIRD-PARTY-LICENSES.md")) ? ", THIRD-PARTY-LICENSES.md" : ""} and SOURCE.md stay with it.\n`)
+    }
+  } else die(`pack ${sub}? Use pack, pack path <skill>, pack install <skill…|all> or pack credits.`)
+}
+
+/** The Resplash block for CLAUDE.md, generated from plugin/agents (npm run agents) next to this file. */
+const BLOCK_START = "<!-- resplash:start -->"
+const BLOCK_END = "<!-- resplash:end -->"
+const BLOCK_RE = /<!-- resplash:start -->[\s\S]*?<!-- resplash:end -->/
+
+async function claudeMd() {
+  const file = opt("--file") ?? "CLAUDE.md"
+  const src = fs.readFileSync(new URL("./claude-block.md", import.meta.url), "utf8")
+  const block = src.slice(src.indexOf(BLOCK_START), src.indexOf(BLOCK_END) + BLOCK_END.length)
+  const prev = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null
+  if (flag("--remove")) {
+    if (!prev || !BLOCK_RE.test(prev)) return void process.stdout.write(`${file} has no Resplash block. Nothing to remove.\n`)
+    const next = prev.replace(BLOCK_RE, "").replace(/\n{3,}/g, "\n\n").replace(/^\n+/, "").replace(/\n*$/, "\n")
+    if (next.trim()) fs.writeFileSync(file, next)
+    else fs.rmSync(file)
+    return void process.stdout.write(`Removed the Resplash block from ${file}${next.trim() ? "" : ", and the file, which held nothing else"}.\n`)
+  }
+  const next = prev === null ? `${block}\n` : BLOCK_RE.test(prev) ? prev.replace(BLOCK_RE, () => block) : `${prev.replace(/\n*$/, "")}\n\n${block}\n`
+  if (next === prev) return void process.stdout.write(`${file} already has the current Resplash block.\n`)
+  // Added only on the person's yes: --yes is for an agent that already asked them.
+  if (!flag("--yes")) {
+    process.stdout.write(`This ${prev === null ? "creates" : "updates"} ${file} with the Resplash block, so Claude Code starts new screens from evidence and ends them with gate.run:\n\n${block}\n\n`)
+    if (!process.stdin.isTTY) die("Nothing written. Run it again with --yes once the person agrees.", 1)
+    const { createInterface } = await import("node:readline/promises")
+    const rl = createInterface({ input: process.stdin, output: process.stdout })
+    const answer = await rl.question(`Add it to ${file}? [y/N] `)
+    rl.close()
+    if (!/^y(es)?$/i.test(answer.trim())) die("Nothing written.", 1)
+  }
+  fs.writeFileSync(file, next)
+  process.stdout.write(`${prev === null ? "Created" : "Updated"} ${file} with the Resplash block. To take it out: npx github:resplashlabs/resplash-app claude-md --remove\n`)
+}
+
 if (cmd === "check") await check()
 else if (cmd === "design-md") await designMd()
 else if (cmd === "init") init()
+else if (cmd === "pack") pack()
+else if (cmd === "claude-md") await claudeMd()
 else if (cmd === "version" || flag("--version")) process.stdout.write(`${VERSION}\n`)
 else {
   process.stdout.write(fs.readFileSync(new URL(import.meta.url), "utf8").split("*/")[0].replace(/^#!.*\n\/\*\*\n/, "").replace(/^ \* ?/gm, "") + "\n")

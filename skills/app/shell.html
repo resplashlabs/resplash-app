@@ -187,7 +187,7 @@ kbd{font:var(--rs-text-2xs)/1 var(--rs-font-mono-stack);padding:2px 4px;border:1
 .stage iframe{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);border:1px solid var(--line);border-radius:var(--rs-radius-md);background:#fff} /* ds-ignore raw-colour: the frame's own canvas, white like a browser tab until the page paints */
 .stage iframe.in{animation:rs-cut-wipe var(--rs-duration-slow) var(--rs-ease-cut) both}
 @keyframes rs-cut-wipe{from{clip-path:polygon(0 0,0 0,-40% 100%,-40% 100%)}to{clip-path:polygon(0 0,140% 0,100% 100%,-40% 100%)}}
-.pane{position:absolute;inset:0;z-index:2;overflow:auto;padding:32px;display:flex;justify-content:center;background:var(--surface-0)}
+.pane{position:absolute;inset:0;z-index:5;overflow:auto;padding:32px;display:flex;justify-content:center;background:var(--surface-0)}
 [hidden]{display:none!important} /* .pane sets display, which would otherwise beat the hidden attribute and cover the frame */
 .card{width:100%;max-width:560px;display:flex;flex-direction:column;gap:12px}
 .card h1{font-size:var(--rs-text-xl);margin:0;letter-spacing:-.01em}
@@ -274,6 +274,15 @@ code.url{font:var(--rs-text-xs)/1.4 var(--rs-font-mono-stack);background:var(--s
 .opt textarea{min-height:64px;font:var(--rs-text-xs)/1.5 var(--rs-font-sans-stack)}
 .dec{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
 .dec span{color:var(--fg-3);font-size:var(--rs-text-xs)}
+/* ---------- review an agent's change: before and after, keep one (0.6.0) ---------- */
+.rv .lede{margin:0;color:var(--fg-2)}
+.rv .opts{min-height:520px}
+.dl{font-size:var(--rs-text-xs);font-weight:500;font-variant-numeric:tabular-nums;color:var(--fg-3)}
+.dl.up{color:var(--success)}
+.dl.down{color:var(--danger)}
+.vs{display:flex;gap:8px;align-items:baseline}
+.vs span{flex:1;color:var(--fg-2)}
+.vs b{font-weight:600;font-variant-numeric:tabular-nums}
 /* ---------- review rails: pins, point and fix, comments (0.5.0) ---------- */
 .pins{position:absolute;inset:12px;z-index:1;pointer-events:none;overflow:hidden;border-radius:var(--rs-radius-md)}
 .pins .hl{position:absolute;border:1px solid var(--slash);background:color-mix(in oklab,var(--slash) 12%,transparent);border-radius:2px}
@@ -281,6 +290,23 @@ code.url{font:var(--rs-text-xs)/1.4 var(--rs-font-mono-stack);background:var(--s
 .pin{position:absolute;pointer-events:auto;min-width:22px;height:22px;padding:0 6px;transform:translate(-50%,-50%);border-radius:11px 11px 11px 2px;border:0;background:var(--slash);color:var(--on-slash);font-size:var(--rs-text-2xs);font-weight:600;font-variant-numeric:tabular-nums;box-shadow:var(--shadow-float)}
 .pin.done{background:var(--surface-4);color:var(--fg-2)}
 .btn[aria-pressed=true]{background:var(--surface-4);border-color:var(--slash)}
+/* ---------- 0.6.0: frame widths, zoom and pan; versions; DESIGN.md panel; live preview ---------- */
+.stage{--fw:calc(100% - 24px);--fh:calc(100% - 24px);--fz:1;--fx:0px;--fy:0px}
+.stage>iframe,.pins{inset:auto;left:12px;top:12px;width:var(--fw);height:var(--fh);transform:translate(var(--fx),var(--fy)) scale(var(--fz));transform-origin:0 0}
+.seg{display:flex;gap:2px}
+.world{will-change:transform}
+.th{position:relative;height:140px;overflow:hidden;border:1px solid var(--line);border-radius:var(--rs-radius-sm);background:#fff} /* ds-ignore raw-colour: the frame's own canvas, white like a browser tab */
+.stage .th iframe{position:absolute;inset:auto;left:0;top:0;width:1280px;height:848px;border:0;border-radius:0;transform:scale(.165);transform-origin:0 0;pointer-events:none}
+.ver{display:flex;flex-direction:column;gap:4px;padding:8px;border:1px solid var(--line);border-radius:var(--rs-radius-md)}
+.ver.cur{border-color:var(--line-strong)}
+.vlist{display:flex;flex-direction:column;gap:6px;max-height:420px;overflow:auto}
+.card.wide{max-width:720px}
+.toks{display:flex;flex-direction:column;gap:6px}
+.toks h2{margin:8px 0 0;font-size:var(--rs-text-sm)}
+.tok{display:grid;grid-template-columns:220px 1fr;gap:2px 8px;align-items:center}
+.tok>span:first-child{display:flex;gap:6px;align-items:center;font:var(--rs-text-xs)/1.4 var(--rs-font-mono-stack);color:var(--fg-2)}
+.tok i{width:12px;height:12px;border-radius:3px;border:1px solid var(--line-strong);flex:none}
+.tok .hint{grid-column:2}
 .sel-path{font:var(--rs-text-2xs)/1.5 var(--rs-font-mono-stack);color:var(--fg-3);overflow-wrap:anywhere}
 .thread{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:var(--rs-radius-md);background:var(--surface-2)}
 .thread.done{opacity:.65}
@@ -303,9 +329,9 @@ select{height:var(--rs-control-sm);background:var(--surface-2);border:1px solid 
 <div id="root"></div>
 <script>
 "use strict"
-const SHELL_VERSION = "0.5.0"
+const SHELL_VERSION = "0.7.0"
 const CFG = JSON.parse(document.getElementById("resplash-config").textContent)
-const S = { view: "boot", reason: "", note: "", server: CFG.server, anon: "", keeps: true, projects: [], pid: null, system: null, frames: [], fid: null, frame: null, result: null, skipped: new Set(), busy: "", history: [], refs: [], form: null, install: "unavailable", inApp: false, account: null, signin: null, mode: "frame", map: null, decisions: [], pick: [], cmp: null, cmpHtml: {}, choosing: null, zoom: 1, pan: { x: 0, y: 0 }, point: false, sel: null, editing: null, comments: [], focusThread: null, suggestions: [], dismissed: [], tokens: null, pendingChanges: 0 }
+const S = { view: "boot", reason: "", note: "", server: CFG.server, anon: "", keeps: true, projects: [], pid: null, system: null, frames: [], fid: null, frame: null, result: null, skipped: new Set(), busy: "", history: [], refs: [], form: null, install: "unavailable", inApp: false, account: null, signin: null, mode: "frame", map: null, decisions: [], pick: [], cmp: null, cmpHtml: {}, choosing: null, zoom: 1, pan: { x: 0, y: 0 }, point: false, sel: null, editing: null, comments: [], focusThread: null, suggestions: [], dismissed: [], tokens: null, pendingChanges: 0, browser: false, want: null, tabWs: false, lastFocus: null, pendingFocus: null, vw: "fit", fz: 1, fpan: { x: 0, y: 0 }, versions: [], versionsTotal: 0, vpick: [], token: "", preview: null, previewOk: null, dmd: null, thumbs: false, mapSeq: 0, review: null, later: [], waiting: null }
 let pollTimer = 0
 let mcp = null, desktop = null, toastTimer = 0
 
@@ -316,7 +342,8 @@ function h(tag, attrs, ...kids) {
     if (v == null || v === false) continue
     if (k.startsWith("on")) el.addEventListener(k.slice(2), v)
     else if (k === "class") el.className = v
-    else el.setAttribute(k, v === true ? "" : String(v))
+    // aria-* states take the word: aria-current="" means nothing to assistive tech or to [aria-current=true].
+    else el.setAttribute(k, v === true ? (k.startsWith("aria-") ? "true" : "") : String(v))
   }
   for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)))
   return el
@@ -335,6 +362,10 @@ function toast(msg) {
 /* ---------- identity: an anonymous workspace id, kept in this window's storage ---------- */
 function anonId() {
   const ok = (v) => typeof v === "string" && /^anon_[0-9a-f-]{36}$/.test(v)
+  // A tab opened from an agent's link keeps the agent's workspace for this tab only (sessionStorage),
+  // so the browser's own workspace stays the default everywhere else and one click away here.
+  try { const t = sessionStorage.getItem("resplash.tabAnonId"); if (ok(t)) { S.tabWs = true; return t } } catch {}
+  S.tabWs = false
   try {
     let id = localStorage.getItem("resplash.anonId")
     if (!ok(id)) { id = "anon_" + crypto.randomUUID(); localStorage.setItem("resplash.anonId", id) }
@@ -367,25 +398,216 @@ async function call(tool, input) {
     throw e
   }
 }
+/* ---------- outside Claude (the browser canvas, RES-46): the connector over plain HTTP ---------- */
+function httpMcp(url) {
+  let n = 0
+  const fail = (code) => Object.assign(new Error(code), { code })
+  async function rpc(method, params) {
+    let res
+    try {
+      res = await fetch(new URL(url, location.href), { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: JSON.stringify({ jsonrpc: "2.0", id: ++n, method, params }) })
+    } catch { throw fail("server_unavailable") }
+    if (res.status === 429) throw fail("rate_limited")
+    const body = await res.json().catch(() => null)
+    if (!body || body.error || !body.result) throw fail("upstream_error")
+    return body.result
+  }
+  return {
+    callTool: async (_server, name, args) => {
+      const result = await rpc("tools/call", { name, arguments: args })
+      if (result.isError) throw Object.assign(new Error("tool error"), { result })
+      return { structuredContent: result.structuredContent, payload: result.structuredContent }
+    },
+  }
+}
+/** A link can open the canvas on one project: #project=<id>. */
+function wantedProject() {
+  const m = /(?:^#|&)project=(p_[A-Za-z0-9_-]{1,64})(?:&|$)/.exec(location.hash || "")
+  return m ? m[1] : null
+}
+/** A link from an agent (canvas_open, RES-45) carries #handoff=: it opens the agent's workspace here, once. */
+async function claimHandoff() {
+  const m = /(?:^#|&)handoff=([A-Za-z0-9_-]{16,200})(?:&|$)/.exec(location.hash || "")
+  if (!m) return
+  try { history.replaceState(null, "", location.pathname + location.search) } catch {}
+  let r
+  try { r = await call("canvas_claim", { handoff: m[1] }) } catch { return }
+  if (!r || !/^anon_[0-9a-f-]{36}$/.test(r.anonId || "")) return
+  let own = ""
+  try { own = localStorage.getItem("resplash.anonId") || "" } catch {}
+  try { if (r.anonId === own) sessionStorage.removeItem("resplash.tabAnonId"); else sessionStorage.setItem("resplash.tabAnonId", r.anonId) } catch {}
+  S.anon = r.anonId
+  S.tabWs = r.anonId !== own
+  S.want = r.projectId || null
+}
+/** Leave the agent's workspace in this tab and go back to this browser's own projects. */
+function backToOwn() {
+  try { sessionStorage.removeItem("resplash.tabAnonId") } catch {}
+  try { history.replaceState(null, "", location.pathname + location.search) } catch {}
+  location.reload()
+}
+/** Where this shell runs, so the connector knows whether an installed app can follow a project (canvas_open). */
+const surface = () => (S.browser ? "browser" : S.inApp ? "app" : "artifact")
+
+/* ---------- following the project an agent opened (canvas_open) ---------- */
+/** Per workspace: the newest agent request this window has applied or the person has answered. */
+const seenKey = () => "resplash.focusSeen." + S.anon
+const focusSeen = () => { try { return localStorage.getItem(seenKey()) || "" } catch { return "" } }
+function followed(focus) {
+  if (focus && focus.at && focus.at > focusSeen()) try { localStorage.setItem(seenKey(), focus.at) } catch {}
+  if (S.pendingFocus && (!focus || S.pendingFocus.at <= focus.at)) S.pendingFocus = null
+}
+/** Typed but not saved: a frame's HTML or file, a system, a comment, a question or a reason. Following waits for these. */
+function hasDraft() {
+  return [...document.querySelectorAll("#root textarea, #root input")].some((el) => {
+    if (el.type === "file") return Boolean(el.files && el.files.length)
+    if (el.type === "checkbox" || el.type === "radio") return el.checked !== el.defaultChecked
+    if (/^(hidden|button|submit|reset|range|color)$/.test(el.type)) return false
+    return el.value.trim() !== "" && el.value !== el.defaultValue
+  })
+}
+/** The sidebar holds no inputs, so redrawing only it leaves whatever the person is typing alone. */
+function renderSide() { const side = document.getElementById("side"); if (side && S.view === "app") side.replaceChildren(...sidebar().filter(Boolean)) }
+/**
+ * The form pane, the inspector and the compare view are rebuilt on redraw, and a redraw can come from a background
+ * answer (comments, review rails, score history) while the person types. redraw() carries what they typed into the
+ * matching field of the new view, as long as the view still shows the same thing and the field starts from the same
+ * value. Fields whose text was sent (a submitted form, a clicked Reply or Pin) start empty once the send succeeds.
+ */
+const DRAFT_SCOPE = "form, .thread, .opt, .blk, .card, .cmp"
+const FIELDS = "input, textarea, select"
+function draftDefault(el) {
+  if (el.tagName === "SELECT") return [...el.options].map((o) => o.value + (o.defaultSelected ? "*" : "")).join("|")
+  if (el.type === "checkbox" || el.type === "radio") return String(el.defaultChecked)
+  return el.defaultValue
+}
+function draftChanged(el) {
+  if (el.type === "file") return Boolean(el.files && el.files.length)
+  if (el.type === "checkbox" || el.type === "radio") return el.checked !== el.defaultChecked
+  if (el.tagName === "SELECT") return [...el.options].some((o) => o.selected !== o.defaultSelected)
+  if (/^(hidden|button|submit|reset|range|color)$/.test(el.type)) return false
+  return el.value !== el.defaultValue
+}
+function draftKeys(box) {
+  const seen = {}
+  return [...box.querySelectorAll(FIELDS)].map((el) => {
+    const label = el.closest("label"), thread = el.closest("[data-thread]")
+    const text = label && label.firstChild && label.firstChild.nodeType === 3 ? label.firstChild.textContent : ""
+    const base = [el.tagName, el.type || "", el.name || el.getAttribute("aria-label") || el.placeholder || text, thread ? thread.dataset.thread : ""].join("|")
+    seen[base] = (seen[base] || 0) + 1
+    return [base + "#" + seen[base], el]
+  })
+}
+function takeDrafts(box) {
+  const out = {}
+  for (const [key, el] of draftKeys(box)) {
+    if (el.dataset.sent || !draftChanged(el)) continue
+    const d = { def: draftDefault(el), value: el.value, checked: el.checked, files: el.type === "file" ? [...el.files] : null, focused: document.activeElement === el, sending: Boolean(el.dataset.sending) }
+    try { d.start = el.selectionStart; d.end = el.selectionEnd } catch {}
+    out[key] = d
+  }
+  return out
+}
+function putDrafts(box, drafts) {
+  for (const [key, el] of draftKeys(box)) {
+    const d = drafts[key]
+    if (!d || d.def !== draftDefault(el)) continue
+    if (d.files) { try { const dt = new DataTransfer(); d.files.forEach((f) => dt.items.add(f)); el.files = dt.files } catch {} }
+    else if (el.type === "checkbox" || el.type === "radio") el.checked = d.checked
+    else el.value = d.value
+    if (d.sending) el.dataset.sending = "1"
+    if (d.focused) { el.focus(); try { if (d.start != null) el.setSelectionRange(d.start, d.end) } catch {} }
+  }
+}
+/** Replaces box's contents, keeping typed input when it still shows the same thing (the same key). */
+function redraw(box, key, children) {
+  const drafts = box.dataset.draft === key ? takeDrafts(box) : {}
+  box.dataset.draft = key
+  box.replaceChildren(...children)
+  putDrafts(box, drafts)
+}
+/**
+ * Where a field stands, for an answer that lands after a redraw (a file read): the returned function gives the field
+ * that now stands there, or null once the view shows something else.
+ */
+function fieldAt(el) {
+  const box = el.closest("[data-draft]"), view = box && box.dataset.draft
+  const key = box && (draftKeys(box).find(([, x]) => x === el) || [])[0]
+  return () => {
+    if (el.isConnected) return el
+    if (!key || box.dataset.draft !== view) return null
+    const now = draftKeys(box).find(([k]) => k === key)
+    return now ? now[1] : null
+  }
+}
+/**
+ * A submitted form, or a click on a button that sends what's typed next to it (data-send), notes where the text comes
+ * from. busy() marks those fields as sending: a redraw keeps them while the call runs, and they're cleared only if it
+ * succeeds, so a failed save keeps its text for the retry. Other clicks, like a tab or Cancel, clear nothing.
+ */
+let sendFrom = null
+function noteSend(scope) { sendFrom = scope; setTimeout(() => { if (sendFrom === scope) sendFrom = null }) }
+document.addEventListener("submit", (e) => noteSend(e.target), true)
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("button[data-send]"), scope = b && b.closest(DRAFT_SCOPE)
+  if (scope) noteSend(scope)
+}, true)
+document.addEventListener("input", (e) => {
+  const scope = e.target.closest && e.target.closest(DRAFT_SCOPE)
+  if (scope) for (const el of scope.querySelectorAll(FIELDS)) { delete el.dataset.sent; delete el.dataset.sending }
+}, true)
+function applyFocus(f) {
+  if (!f) return
+  S.pendingFocus = null
+  S.want = f.projectId
+  loadProjects()
+}
+async function checkFocus() {
+  if (S.view !== "app" || !mcp) return
+  let r
+  try { r = await mcp.callTool(S.server, "project_list", { anonId: S.anon, shellVersion: SHELL_VERSION, surface: surface() }).then((x) => x.payload || x.structuredContent || null) } catch { return }
+  const f = r && r.focus
+  if (f) S.lastFocus = f
+  if (!f || f.at <= focusSeen()) return
+  const p = (r.projects || []).find((x) => x.id === f.projectId)
+  if (!p || f.projectId === S.pid) { followed(f); return renderSide() }
+  // Never throw away what the person is typing, or interrupt a sign-in or a save: ask instead, and keep the request pending.
+  if (S.busy || S.form === "account" || hasDraft()) { S.pendingFocus = { projectId: f.projectId, at: f.at, name: p.name }; return renderSide() }
+  applyFocus(f)
+}
+
 async function busy(label, fn) {
+  const from = sendFrom
+  sendFrom = null
+  if (from) for (const el of from.querySelectorAll(FIELDS)) if (el.closest(DRAFT_SCOPE) === from) el.dataset.sending = "1"
   S.busy = label; render()
-  try { return await fn() } catch { return null } finally { S.busy = ""; render() }
+  let r = null
+  try { r = await fn(); return r } catch { return null } finally {
+    for (const el of document.querySelectorAll("[data-sending]")) { if (r) el.dataset.sent = "1"; delete el.dataset.sending }
+    S.busy = ""; render()
+  }
 }
 
 async function boot() {
   S.anon = anonId()
+  S.want = S.want || wantedProject()
   S.view = "boot"; render()
-  if (!window.claude || typeof window.claude.use !== "function") { S.view = "connect"; S.reason = "no_runtime"; return render() }
-  claude.use("desktop").then(setupDesktop).catch(() => {})
-  try { mcp = await claude.use("mcp") } catch { mcp = null }
-  if (!mcp) { S.view = "connect"; S.reason = "no_mcp"; return render() }
-  try {
-    const { servers } = await mcp.listTools()
-    const mine = (servers || []).filter((s) => s.kind !== "artifact")
-    const pick = mine.find((s) => (s.tools || []).some((t) => t.name === "hello")) || mine[0]
-    if (pick) S.server = pick.server
-  } catch {}
+  if (!window.claude || typeof window.claude.use !== "function") {
+    S.browser = true
+    mcp = httpMcp(CFG.connectorUrl)
+  } else {
+    claude.use("desktop").then(setupDesktop).catch(() => {})
+    try { mcp = await claude.use("mcp") } catch { mcp = null }
+    if (!mcp) { S.view = "connect"; S.reason = "no_mcp"; return render() }
+    try {
+      const { servers } = await mcp.listTools()
+      const mine = (servers || []).filter((s) => s.kind !== "artifact")
+      const pick = mine.find((s) => (s.tools || []).some((t) => t.name === "hello")) || mine[0]
+      if (pick) S.server = pick.server
+    } catch {}
+  }
   try { await call("hello", {}) } catch { if (S.view === "boot") { S.view = "connect"; S.reason = "unreachable"; render() } return }
+  if (S.browser) await claimHandoff()
   S.view = "app"
   await loadAccount()
   if (S.account && S.account.available && !S.account.signedIn && !skippedSignIn()) { S.form = "account"; S.signin = { email: "", sent: false }; return render() }
@@ -434,20 +656,36 @@ async function signOutApp() {
   await loadProjects()
 }
 
+/* Navigation: every project, frame and score response checks it still answers the latest navigation, so a slow
+   answer for the project or frame you left can't change what you're looking at now. */
+let navSeq = 0
+const nav = () => ++navSeq
+const stale = (t, pid, fid) => t !== navSeq || S.pid !== pid || (fid !== undefined && S.fid !== fid)
+
 async function loadProjects(select) {
-  const r = await busy("Loading", () => call("project_list"))
-  if (!r) return
+  const t = nav()
+  const r = await busy("Loading", () => call("project_list", { surface: surface() }))
+  if (!r || t !== navSeq) return
   S.projects = r.projects || []
-  const pid = select || S.pid || (S.projects[0] && S.projects[0].id)
+  const f = r.focus
+  if (f) S.lastFocus = f
+  const fresh = !select && f && f.at > focusSeen() && S.projects.some((p) => p.id === f.projectId) ? f.projectId : null
+  const want = S.want || fresh
+  S.want = null
+  if (want && !S.projects.some((p) => p.id === want)) toast("That project isn't in this workspace.")
+  const pid = select || (want && S.projects.some((p) => p.id === want) ? want : null) || S.pid || (S.projects[0] && S.projects[0].id)
+  // Marked followed only once it's the project being opened, or when the person chose another one themselves.
+  if (f && (pid === f.projectId || select)) followed(f)
   if (pid) await openProject(pid)
   else { S.form = "project"; render() }
 }
 
 async function openProject(pid) {
-  S.pid = pid; S.fid = null; S.frame = null; S.result = null; S.history = []; S.mode = "frame"; S.map = null; S.decisions = []; S.pick = []; S.cmp = null; S.tokens = null; S.suggestions = []
-  loadDecisions(); loadRails()
+  S.pid = pid; S.fid = null; S.frame = null; S.result = null; S.history = []; S.mode = "frame"; S.review = null; S.map = null; S.decisions = []; S.pick = []; S.cmp = null; S.tokens = null; S.suggestions = []; S.token = ""; S.waiting = null; S.preview = null; S.dmd = null; S.thumbs = false
+  const t = nav()
+  loadDecisions(); loadRails(); loadPreview()
   const r = await busy("Loading", () => call("frame_list", { projectId: pid }))
-  if (!r) return
+  if (!r || stale(t, pid)) return
   S.frames = r.frames || []
   S.system = (r.project && r.project.system) || null
   const live = S.frames.filter((f) => !f.archived)
@@ -457,21 +695,28 @@ async function openProject(pid) {
 }
 
 async function openFrame(fid) {
-  S.fid = fid; S.form = null; S.result = null; S.mode = "frame"; S.sel = null; S.editing = null; S.focusThread = null
-  loadComments()
+  S.fid = fid; S.form = null; S.result = null; S.mode = "frame"; S.review = null; S.sel = null; S.editing = null; S.focusThread = null; S.vpick = []
+  const t = nav(), pid = S.pid
+  loadComments(); loadVersions()
   const r = await busy("Opening", () => call("frame_get", { frameId: fid }))
-  if (!r) return
+  if (!r || stale(t, pid, fid) || r.frame.id !== fid) return
   S.frame = r.frame
   S.refs = r.references || []
   showFrame(r.frame.html, false)
   const listed = S.frames.find((f) => f.id === fid)
+  // An agent's change that waits for the person opens as a review, unless they put it off this session.
+  const rv = r.frame.review
+  if (rv && rv.status === "pending" && rv.version === r.frame.version && !S.later.includes(fid + "@" + rv.version)) return openReview(fid)
   await score(listed && listed.lastScoredVersion === r.frame.version ? false : true, false)
 }
 
 async function score(record = true, wipe = true) {
   if (!S.fid) return
-  const r = await busy("Scoring", () => call("gate_run", { frameId: S.fid, record }))
-  if (r) { if (r.references) S.refs = r.references; setResult(r.result, wipe) }
+  const t = navSeq, pid = S.pid, fid = S.fid
+  const r = await busy("Scoring", () => call("gate_run", { frameId: fid, record }))
+  if (!r || stale(t, pid, fid)) return
+  if (r.references) S.refs = r.references
+  setResult(r.result, wipe)
 }
 
 function setResult(result, wipe) {
@@ -480,16 +725,19 @@ function setResult(result, wipe) {
   if (f) { f.lastScore = result.score; f.version = result.version; f.lastScoredVersion = result.version }
   render()
   if (wipe) document.querySelector(".insp")?.animate([{ opacity: 0.6 }, { opacity: 1 }], { duration: 420 })
-  mcp.callTool(S.server, "score_history", { anonId: S.anon, shellVersion: SHELL_VERSION, frameId: S.fid }).then((h) => { S.history = ((h.payload && h.payload.history) || []).map((x) => x.score); render() }).catch(() => {})
+  const fid = S.fid
+  mcp.callTool(S.server, "score_history", { anonId: S.anon, shellVersion: SHELL_VERSION, frameId: fid }).then((h) => { if (S.fid !== fid) return; S.history = ((h.payload && h.payload.history) || []).map((x) => x.score); render() }).catch(() => {})
 }
 
 async function accept(cut) {
-  const r = await busy("Cutting", () => call("cut_apply", { frameId: S.fid, cutId: cut.id }))
-  if (!r) return
+  const t = navSeq, pid = S.pid, fid = S.fid
+  const r = await busy("Cutting", () => call("cut_apply", { frameId: fid, cutId: cut.id }))
+  if (!r || stale(t, pid, fid)) return
   if (r.applied) {
     S.frame = Object.assign({}, S.frame, r.frame)
     showFrame(r.frame.html, true)
     setResult(r.result, true)
+    loadVersions()
   } else {
     S.skipped.add(cut.id); render()
     toast(r.howTo ? "This cut needs a hand edit: " + r.howTo : "Nothing to change for this cut.")
@@ -503,8 +751,9 @@ async function createProject(name) {
 }
 
 async function saveFrame(name, html) {
-  const r = await busy("Saving", () => call("frame_put", { projectId: S.pid, name: name || undefined, html }))
-  if (!r) return
+  const pid = S.pid
+  const r = await busy("Saving", () => call("frame_put", { projectId: pid, name: name || undefined, html }))
+  if (!r || S.pid !== pid) return
   S.frames.push({ id: r.frame.id, name: r.frame.name, version: r.frame.version, lastScore: null, lastScoredVersion: null, createdAt: r.frame.updatedAt })
   await openFrame(r.frame.id)
 }
@@ -512,15 +761,17 @@ async function saveFrame(name, html) {
 async function attachSystem(name, text) {
   let input
   try { input = { tokens: JSON.parse(text) } } catch { input = { css: text } }
-  const r = await busy("Attaching", () => call("system_set", Object.assign({ projectId: S.pid, name: name || undefined }, input)))
-  if (!r) return
+  const pid = S.pid
+  const r = await busy("Attaching", () => call("system_set", Object.assign({ projectId: pid, name: name || undefined }, input)))
+  if (!r || S.pid !== pid) return
   S.system = r.system; S.form = null
   toast("Design system attached: " + r.system.colors + " colours, " + r.system.fonts.length + " fonts. Frames now score drift too.")
   if (S.fid) await score(true, true); else render()
 }
 async function detachSystem() {
-  const r = await busy("Detaching", () => call("system_set", { projectId: S.pid, clear: true }))
-  if (r) { S.system = null; if (S.fid) await score(true, true); else render() }
+  const pid = S.pid
+  const r = await busy("Detaching", () => call("system_set", { projectId: pid, clear: true }))
+  if (r && S.pid === pid) { S.system = null; if (S.fid) await score(true, true); else render() }
 }
 
 /* ---------- the frame: sandboxed, no scripts, swapped in with the 21° wipe ---------- */
@@ -528,9 +779,10 @@ function showFrame(html, wipe) {
   const stage = document.getElementById("stage")
   if (!stage) return
   // allow-same-origin lets the app read the page to point at elements; without allow-scripts, nothing in it runs.
-  const next = h("iframe", { sandbox: "allow-same-origin", title: "Frame preview", referrerpolicy: "no-referrer", class: wipe ? "in" : "" })
+  // The preview carries the project and frame it shows, so edits only ever save it into that frame.
+  const next = h("iframe", { sandbox: "allow-same-origin", title: "Frame preview", referrerpolicy: "no-referrer", class: wipe ? "in" : "", "data-pid": S.frame && S.frame.projectId, "data-fid": S.frame && S.frame.id })
   next.addEventListener("load", () => wirePoint(next))
-  next.srcdoc = html
+  next.srcdoc = framed(html)
   const old = [...stage.querySelectorAll(":scope > iframe")]
   stage.append(next)
   const done = () => old.forEach((o) => o.remove())
@@ -538,12 +790,292 @@ function showFrame(html, wipe) {
   else done()
 }
 
+/* ---------- frames load nothing from the network (RES-153): a policy inside every preview, kept out of saved HTML ---------- */
+const HOSTS = (CFG.assetHosts || []).filter((x) => /^https:\/\/[a-z0-9.-]+$/i.test(x)).join(" ")
+const FRAME_CSP = "default-src 'none'; style-src 'unsafe-inline' " + HOSTS + "; img-src data: blob: " + HOSTS + "; font-src data: " + HOSTS + "; media-src data: blob: " + HOSTS + "; frame-src 'none'; form-action 'none'"
+/**
+ * The page with the policy as the first element of its real <head>. It's parsed, not matched with a pattern: a <head>
+ * inside a comment, a script or an attribute isn't the document's head, and a policy put there would never apply.
+ */
+function framed(html) {
+  const doc = new DOMParser().parseFromString(String(html || ""), "text/html")
+  const meta = doc.createElement("meta")
+  meta.setAttribute("http-equiv", "Content-Security-Policy"); meta.setAttribute("content", FRAME_CSP); meta.setAttribute("data-resplash-csp", "")
+  doc.head.prepend(meta)
+  return "<!doctype html>\n" + doc.documentElement.outerHTML
+}
+const unframed = (html) => html.replace(/<meta[^>]*data-resplash-csp[^>]*>/gi, "")
+/** A call whose failure the person needn't hear about: background reads. */
+const quiet = (tool, input) => mcp.callTool(S.server, tool, Object.assign({ anonId: S.anon, shellVersion: SHELL_VERSION }, input)).then((x) => x.payload || x.structuredContent || null).catch(() => null)
+
+/* ---------- the stage: a width, zoom and pan for the frame (RES-153) ---------- */
+const WIDTHS = [["fit", "Fit"], [375, "Mobile"], [768, "Tablet"], [1280, "Desktop"]]
+function applyStage() {
+  const st = document.getElementById("stage")
+  if (!st) return
+  st.style.setProperty("--fw", S.vw === "fit" ? "calc(100% - 24px)" : S.vw + "px")
+  st.style.setProperty("--fh", "calc((100% - 24px) / " + S.fz + ")")
+  st.style.setProperty("--fz", S.fz)
+  st.style.setProperty("--fx", S.fpan.x + "px")
+  st.style.setProperty("--fy", S.fpan.y + "px")
+  const z = document.getElementById("fz")
+  if (z) z.textContent = Math.round(S.fz * 100) + "%"
+}
+function setWidth(w) {
+  const st = document.getElementById("stage"), room = st ? st.clientWidth - 24 : 1000
+  S.vw = w; S.fz = w === "fit" ? 1 : Math.min(1, room / w); S.fpan = { x: w === "fit" ? 0 : Math.max(0, (room - w * S.fz) / 2), y: 0 }
+  render(); applyStage(); drawPins()
+}
+function zoomBy(f, cx = 0, cy = 0) {
+  const z = Math.min(3, Math.max(0.2, S.fz * f))
+  S.fpan = { x: cx - ((cx - S.fpan.x) * z) / S.fz, y: cy - ((cy - S.fpan.y) * z) / S.fz }; S.fz = z
+  applyStage(); drawPins()
+}
+function wireStage(stage) {
+  let drag = null
+  stage.addEventListener("wheel", (e) => { if (S.mode !== "frame" || !(e.ctrlKey || e.metaKey)) return; e.preventDefault(); const r = stage.getBoundingClientRect(); zoomBy(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX - r.left - 12, e.clientY - r.top - 12) }, { passive: false })
+  stage.addEventListener("pointerdown", (e) => { if (S.mode !== "frame" || e.target !== stage) return; drag = { x: e.clientX - S.fpan.x, y: e.clientY - S.fpan.y }; stage.setPointerCapture(e.pointerId) })
+  stage.addEventListener("pointermove", (e) => { if (!drag) return; S.fpan = { x: e.clientX - drag.x, y: e.clientY - drag.y }; applyStage(); drawPins() })
+  stage.addEventListener("pointerup", () => { drag = null })
+}
+
+/* ---------- versions and export (RES-160, RES-167, RES-161) ---------- */
+const vlabel = (x) => (x.source === "steer" ? " · " + x.steer : x.source === "restore" ? " · restored v" + x.parent : x.source === "review" ? " · v" + (x.restores || x.parent) + " brought back" : x.source === "cut" ? " · after a cut" : "")
+async function loadVersions() {
+  const fid = S.fid, r = await quiet("frame_versions", { frameId: fid })
+  if (r && S.fid === fid) { S.versions = r.versions || []; S.versionsTotal = r.total || S.versions.length; render() }
+}
+async function restore(v) {
+  const fid = S.fid
+  const r = await busy("Restoring", () => call("frame_restore", { frameId: fid, version: v }))
+  if (!r || S.fid !== fid) return
+  const f = S.frames.find((x) => x.id === fid)
+  if (f) { f.version = r.frame.version; f.ready = false }
+  S.mode = "frame"
+  await openFrame(fid)
+  toast("Restored v" + v + " as v" + r.frame.version + ".")
+}
+async function compareVersions() {
+  const [a, b] = S.vpick.slice().sort((x, y) => x - y)
+  S.mode = "versions"; S.form = null
+  await busy("Opening", async () => { await loadHtml(S.fid, a); await loadHtml(S.fid, b); return true })
+  render()
+}
+async function exportFrame(claude) {
+  const r = await busy("Exporting", () => call("frame_export", { frameId: S.fid, version: S.frame && S.frame.version }))
+  if (!r) return
+  const go = (href, download) => { const a = h("a", { href, download }); document.body.append(a); a.click(); a.remove() }
+  if (claude) {
+    try { await navigator.clipboard.writeText(r.claudeCode.prompt) } catch {}
+    go(r.claudeCode.url)
+    return toast("Opening Claude Code. If it doesn't open, paste the prompt into it: it's copied.")
+  }
+  const bin = atob(r.zip.base64), bytes = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+  const url = URL.createObjectURL(new Blob([bytes], { type: "application/zip" }))
+  go(url, r.zip.name)
+  setTimeout(() => URL.revokeObjectURL(url), 10000)
+  toast("Downloaded " + r.zip.name + ".")
+}
+function versionBlocks() {
+  // The newest saved version is the latest, whatever is on screen: an agent may have saved one while you looked at another.
+  const latest = S.versions.length ? Math.max(...S.versions.map((x) => x.v)) : S.frame ? S.frame.version : 0
+  const showing = S.frame ? S.frame.version : 0, [a, b] = S.vpick.slice().sort((x, y) => x - y)
+  const total = S.versionsTotal || S.versions.length
+  const rows = S.versions.slice().reverse().map((x) => h("div", { class: "ver" + (x.v === showing ? " cur" : "") },
+    h("div", { class: "row" }, h("b", { class: "grow" }, "v" + x.v + vlabel(x)), scoreTag(x.score)),
+    x.rationale ? h("div", { class: "hint" }, x.rationale) : null,
+    h("div", { class: "row" },
+      h("button", { class: "btn g sm", "aria-pressed": S.vpick.includes(x.v) ? "true" : "false", onclick: () => { S.vpick = S.vpick.includes(x.v) ? S.vpick.filter((y) => y !== x.v) : S.vpick.slice(-1).concat(x.v); render() } }, "Compare"),
+      x.v === latest ? h("span", { class: "hint" }, x.v === showing ? "Latest" : "Latest, not the one showing") : h("button", { class: "btn g sm", disabled: Boolean(S.busy), onclick: () => restore(x.v) }, "Restore"))))
+  return [
+    h("div", { class: "blk" }, h("h3", null, "Versions" + (total ? " (" + total + ")" : "")), h("div", { class: "vlist" }, ...rows),
+      total > S.versions.length ? h("div", { class: "hint" }, "The newest " + S.versions.length + " of " + total + " versions. frame_get reads any of them.") : null,
+      b ? h("button", { class: "btn p sm", onclick: compareVersions }, "Compare v" + a + " and v" + b) : h("div", { class: "hint" }, "Pick two to see them side by side. Restore saves an old version as the newest, so nothing is lost.")),
+    h("div", { class: "blk" }, h("h3", null, "Export"),
+      h("div", { class: "row" }, h("button", { class: "btn sm", disabled: Boolean(S.busy), onclick: () => exportFrame(false) }, "Download zip"), h("button", { class: "btn sm", disabled: Boolean(S.busy), onclick: () => exportFrame(true) }, "Open in Claude Code")),
+      h("div", { class: "hint" }, "The HTML, plus your system as a Tailwind theme and DESIGN.md when the project has them.")),
+    previewBlock(),
+  ]
+}
+function versionsView() {
+  const [a, b] = S.vpick.slice().sort((x, y) => x - y), latest = S.frame ? S.frame.version : 0
+  const col = (v) => { const x = S.versions.find((y) => y.v === v) || { v }; return h("div", { class: "opt" }, h("div", { class: "top row" }, h("b", { class: "grow" }, "v" + v + vlabel(x)), scoreTag(x.score)), x.rationale ? h("div", { class: "hint" }, x.rationale) : null, preview(S.cmpHtml[S.fid + "@" + v]),
+    v === latest ? h("div", { class: "hint" }, "Latest") : h("button", { class: "btn sm", disabled: Boolean(S.busy), onclick: () => restore(v) }, "Restore v" + v)) }
+  return [h("div", { class: "cmp" }, h("h1", null, (S.frame ? S.frame.name : "Frame") + ": v" + a + " and v" + b), h("div", { class: "opts", style: "--n:2" }, col(a), col(b)))]
+}
+
+/* ---------- the live preview (RES-122): one loopback address, asked for at first use, kept per address in this window ---------- */
+const grantKey = (o) => "resplash.preview." + S.anon + "." + o
+const granted = (o) => { if (S.previewOk === o) return true; try { return localStorage.getItem(grantKey(o)) === "1" } catch { return false } }
+async function loadPreview() { const pid = S.pid, r = await quiet("preview_get", { projectId: pid }); if (r && S.pid === pid) { S.preview = r.preview; render() } }
+function openPreview() {
+  const p = S.preview
+  if (!p) return
+  if (p.origin === location.origin) return toast("That address is this app's own, so it can't show as a preview.")
+  S.form = granted(p.origin) ? null : "preview"
+  if (!S.form) S.mode = "preview"
+  render()
+}
+function allowPreview(allow) {
+  const p = S.preview
+  S.form = null
+  if (allow && p) { S.previewOk = p.origin; try { localStorage.setItem(grantKey(p.origin), "1") } catch {} S.mode = "preview" }
+  render()
+}
+function stopPreview() {
+  const p = S.preview
+  S.previewOk = null
+  try { localStorage.removeItem(grantKey(p.origin)) } catch {}
+  if (S.mode === "preview") S.mode = "frame"
+  render()
+  toast("Stopped. The app asks again before it shows " + p.origin + ".")
+}
+function previewBlock() {
+  const p = S.preview
+  if (!p) return null
+  return h("div", { class: "blk" }, h("h3", null, "Live preview"), h("div", { class: "sel-path" }, p.url), p.label ? h("div", { class: "hint" }, p.label) : null,
+    h("div", { class: "row" }, h("button", { class: "btn sm", onclick: openPreview }, "Show beside the frame"), granted(p.origin) ? h("button", { class: "btn g sm", onclick: stopPreview }, "Stop allowing") : null))
+}
+function consentView() {
+  const p = S.preview || { url: "", origin: "" }
+  return h("div", { class: "card" }, h("h1", null, "Show your local preview?"),
+    h("p", null, "Your agent asked to show " + p.url + (p.label ? " (" + p.label + ")" : "") + " beside your frames."),
+    h("p", null, "The app loads only " + p.origin + ", in a separate frame that can't read this app or its storage. It asks for no other access to your computer. Stop allowing it any time under Live preview."),
+    h("div", { class: "row" }, h("button", { class: "btn p", onclick: () => allowPreview(true) }, "Allow " + p.origin.replace(/^https?:\/\//, "")), h("button", { class: "btn g", onclick: () => allowPreview(false) }, "Not now")))
+}
+function previewView() {
+  const p = S.preview
+  if (!p || !granted(p.origin)) return [h("div", { class: "cmp" }, h("p", { class: "hint" }, "No preview allowed."))]
+  const live = h("iframe", { src: p.url, title: "Live preview of " + p.origin, sandbox: "allow-scripts allow-same-origin allow-forms", allow: "", referrerpolicy: "no-referrer" })
+  return [h("div", { class: "cmp" }, h("div", { class: "opts", style: "--n:2" },
+    h("div", { class: "opt" }, h("div", { class: "top row" }, h("b", null, S.frame ? S.frame.name + " v" + S.frame.version : "Frame")), preview(S.frame && S.frame.html)),
+    h("div", { class: "opt" }, h("div", { class: "top row" }, h("b", { class: "grow" }, "Live: " + p.origin.replace(/^https?:\/\//, "")), h("button", { class: "btn g sm", onclick: () => { live.src = p.url } }, "Reload")), live)))]
+}
+
+/* ---------- DESIGN.md panel (RES-164): view and edit tokens; each save is a new version the next generation reads ---------- */
+const originText = (v) => (v.origin === "url" ? v.locator : v.origin === "screenshot" ? "a screenshot" : v.origin === "file" ? v.locator || "your file" : v.origin === "restore" ? "a restore of " + v.locator : "an edit in the app")
+const latestDmd = () => (S.dmd && S.dmd.list.length ? S.dmd.list[S.dmd.list.length - 1].v : 0)
+const TOKEN_ROW = /^(\|\s*`(--[\w-]+)`\s*\|\s*`)([^`]*)(`\s*\|\s*(.*?)\s*\|\s*)$/
+async function loadDesignMd(v) {
+  const pid = S.pid
+  // A project with nothing saved answers no_design_md; any other failure is a read that didn't work, not a missing file.
+  const get = mcp.callTool(S.server, "design_md_get", Object.assign({ anonId: S.anon, shellVersion: SHELL_VERSION, projectId: pid }, v ? { version: v } : {}))
+    .then((x) => ({ doc: x.payload || x.structuredContent || null }))
+    .catch((e) => { const err = e && e.result && e.result.structuredContent && e.result.structuredContent.error; return err && err.code === "no_design_md" ? { doc: null } : { failed: true } })
+  const [d, l] = await Promise.all([get, quiet("design_md_versions", { projectId: pid })])
+  if (S.pid !== pid) return
+  S.dmd = { doc: d.doc && d.doc.markdown ? d.doc : null, failed: Boolean(d.failed), list: (l && l.versions) || [], text: S.dmd ? S.dmd.text : false }
+  render()
+}
+function openDesignMd() { S.form = "designmd"; S.dmd = null; render(); loadDesignMd() }
+async function saveDesignMd(input) {
+  const pid = S.pid
+  const r = await busy("Saving", () => call("design_md_save", Object.assign({ projectId: pid }, input)))
+  if (!r || S.pid !== pid) return
+  await loadDesignMd()
+  toast("Saved DESIGN.md v" + r.designMd.version + ". Your agent's next screen uses it.")
+}
+function designMdView() {
+  const x = S.dmd, d = x && x.doc
+  const close = h("button", { class: "btn g", type: "button", onclick: () => { S.form = null; render() } }, "Close")
+  if (!x) return h("div", { class: "card" }, h("h1", null, "DESIGN.md"), h("p", { class: "hint" }, "Loading…"))
+  if (x.failed) return h("div", { class: "card" }, h("h1", null, "DESIGN.md"), h("p", null, "DESIGN.md didn't load. Your saved versions are still there."), h("div", { class: "row" }, h("button", { class: "btn p", type: "button", onclick: () => { S.dmd = null; render(); loadDesignMd() } }, "Try again"), close))
+  if (!d) return h("div", { class: "card" }, h("h1", null, "DESIGN.md"), h("p", null, "This project has no DESIGN.md yet. Ask your agent to start from evidence with /resplash:design: it extracts one from a site or screenshot you like, or reads your own file."), h("div", { class: "row" }, close))
+  if (d.source === "system") return h("div", { class: "card wide" }, h("h1", null, "DESIGN.md"), h("p", null, "Generated from " + d.system + ", the design system connected to this project. Change a token at its source and sync it; this file follows."), h("textarea", { readonly: true, spellcheck: "false", "aria-label": "DESIGN.md" }, d.markdown), h("div", { class: "row" }, close))
+  // One draft for both editors: switching between tokens and text carries what you've typed across.
+  const source = x.draft != null ? x.draft : d.markdown
+  const lines = source.split("\n"), groups = {}, inputs = []
+  let part = ""
+  lines.forEach((l, i) => {
+    const hh = /^##\s+(.+?)\s*$/.exec(l), m = TOKEN_ROW.exec(l)
+    if (hh) part = hh[1]
+    else if (m && part) { const y = { i, name: m[2], value: m[3], why: m[5], el: h("input", { type: "text", value: m[3], "aria-label": m[2], maxlength: 200 }) }; inputs.push(y); (groups[part] = groups[part] || []).push(y) }
+  })
+  const raw = h("textarea", { spellcheck: "false", "aria-label": "DESIGN.md" }, source)
+  const current = () => {
+    if (x.text) return raw.value
+    const out = lines.slice()
+    for (const y of inputs) if (y.el.value.trim() !== y.value) out[y.i] = out[y.i].replace(TOKEN_ROW, (_m, a, _n, _v, b) => a + y.el.value.replace(/[`|\n]/g, "").trim() + b)
+    return out.join("\n")
+  }
+  const note = h("input", { type: "text", placeholder: "What changed (optional)", maxlength: 200 })
+  const old = d.version !== latestDmd()
+  const swatch = (v) => (/^(#[0-9a-f]{3,8}|(rgb|hsl|oklch|oklab)a?\([^;"]*\))$/i.test(v) ? h("i", { style: "background:" + v }) : null)
+  return h("form", { class: "card wide", onsubmit: (e) => {
+    e.preventDefault()
+    const md = current()
+    if (md === d.markdown) return toast("Nothing changed.")
+    saveDesignMd({ markdown: md, baseVersion: d.version, note: note.value.trim() || undefined })
+  } },
+    h("h1", null, "DESIGN.md v" + d.version),
+    h("p", { class: "hint" }, "From " + originText(d) + ". Saving makes a new version, and your agent's next screen uses the newest." + (d.missing && d.missing.length ? " Missing: " + d.missing.join(", ") + "." : "")),
+    x.text ? h("label", null, "DESIGN.md", raw) : Object.keys(groups).map((g) => h("div", { class: "toks" }, h("h2", null, g), ...groups[g].map((y) => h("label", { class: "tok" }, h("span", null, swatch(y.value), y.name), y.el, y.why && y.why !== "No rationale" ? h("span", { class: "hint" }, y.why) : null)))),
+    inputs.length || x.text ? null : h("p", { class: "hint" }, "No token tables in this file. Edit it as text."),
+    old ? h("p", { class: "hint" }, "This is an older version. Restore it to edit it.") : h("label", null, "Note", note),
+    h("div", { class: "row" }, old ? h("button", { class: "btn p", type: "button", disabled: Boolean(S.busy), onclick: () => saveDesignMd({ restore: d.version }) }, "Restore v" + d.version) : h("button", { class: "btn p", type: "submit", disabled: Boolean(S.busy) }, "Save as v" + (latestDmd() + 1)),
+      h("button", { class: "btn g", type: "button", onclick: () => { x.draft = current(); x.text = !x.text; render() } }, x.text ? "Edit tokens" : "Edit as text"), close),
+    x.list.length > 1 ? h("div", { class: "toks" }, h("h2", null, "Versions"), ...x.list.slice().reverse().slice(0, 10).map((v) => h("div", { class: "row" }, h("span", { class: "grow" }, "v" + v.v + " · " + originText(v) + (v.note ? ": " + v.note : "")),
+      v.v === d.version ? h("span", { class: "hint" }, "Showing") : h("button", { class: "btn g sm", type: "button", onclick: () => loadDesignMd(v.v) }, "View")))) : null)
+}
+
+/* ---------- frame sync (RES-14): poll the project's change token every 2 s while the window shows ---------- */
+let syncing = false
+/**
+ * One poller for everything an agent can change while the app is open. The token only moves forward once the
+ * refresh it called for has worked, so a failed read is tried again on the next poll; several writes between two
+ * polls all show, since everything they could touch is read again; and the first answer after opening a project
+ * is checked against what's on screen rather than trusted.
+ */
+async function sync() {
+  if (syncing || S.view !== "app" || !S.pid || document.hidden || !mcp) return
+  syncing = true
+  const pid = S.pid
+  try {
+    // A newer version that waited for a form or a selection: show it once they're done.
+    if (S.waiting && !blocked()) { const f = S.waiting; S.waiting = null; if (f.pid === pid && S.fid === f.fid) return void openFrame(f.fid) }
+    const r = await quiet("project_changes", { projectId: pid, since: S.token || undefined })
+    if (!r || S.pid !== pid || !r.token) return
+    if (S.token && !r.changed) return
+    if ((await refreshAll(pid)) && S.pid === pid) S.token = r.token
+  } finally { syncing = false }
+}
+/** Something on screen would be lost by opening the frame again: a form, a typed draft, a selection, point mode or a call in flight. */
+const blocked = () => Boolean(S.busy || S.sel || S.point || S.form || hasDraft())
+async function refreshAll(pid) {
+  const t = navSeq
+  const r = await quiet("frame_list", { projectId: pid })
+  if (!r || !r.frames || S.pid !== pid) return false
+  S.frames = r.frames
+  loadPreview()
+  if (S.form === "designmd" && !hasDraft() && !(S.dmd && S.dmd.draft != null)) loadDesignMd()
+  if (S.fid) { loadComments(); loadVersions() }
+  const f = S.frames.find((x) => x.id === S.fid)
+  if (f && S.frame && f.version !== S.frame.version && (S.mode === "frame" || S.mode === "review") && t === navSeq) {
+    // Opening the frame opens an agent's change as a review, when one waits.
+    if (blocked()) { if (!S.waiting) toast("v" + f.version + " arrived. It opens when you're done here."); S.waiting = { pid, fid: f.id } }
+    else await openFrame(f.id)
+  } else if (S.mode === "map" && t === navSeq) refreshMap()
+  renderSide()
+  return true
+}
+/** The map again, without closing a form that's open over it. */
+async function refreshMap() {
+  const pid = S.pid, r = await quiet("canvas_map", { projectId: pid })
+  if (!r || S.pid !== pid || S.mode !== "map") return
+  S.map = r; S.mapSeq++
+  if (S.thumbs) loadThumbs()
+  render()
+}
+setInterval(sync, 2000)
+
 /* ---------- desktop app ---------- */
 async function setupDesktop(d) {
   desktop = d
   if (!d) return
   if (d.app && d.app.dock) {
     S.inApp = true
+    if (S.view === "app") checkFocus()
     d.app.dock.setIcon(drawIcon()).catch(() => {})
     d.window.getOptions().then((o) => {
       if (!o || !o.applied || o.applied.titleBarStyle !== "hiddenInset") return d.window.setOptions({ titleBarStyle: "hiddenInset", dragHeight: 40, minWidth: 960, minHeight: 600 })
@@ -581,7 +1113,12 @@ async function loadRails() {
     if (S.pid === pid) { S.suggestions = r.suggestions || []; S.pendingChanges = (c.changes || []).length; render() }
   } catch {}
 }
-const frameDoc = () => { const f = [...document.querySelectorAll("#stage > iframe")].pop(); try { return f && f.contentDocument ? { f, doc: f.contentDocument } : null } catch { return null } }
+/** The preview's document, only while it shows the active project's active frame. Edits need it. */
+const frameDoc = () => {
+  const f = [...document.querySelectorAll("#stage > iframe")].pop()
+  if (!f || !S.frame || S.frame.id !== S.fid || f.dataset.fid !== S.fid || f.dataset.pid !== S.pid) return null
+  try { return f.contentDocument ? { f, doc: f.contentDocument, pid: f.dataset.pid, fid: f.dataset.fid } : null } catch { return null }
+}
 function cssPath(el) {
   const parts = []
   while (el && el.nodeType === 1 && el.tagName !== "HTML") {
@@ -604,10 +1141,13 @@ function wirePoint(f) {
   doc.addEventListener("mouseleave", () => drawBox("hover", null))
   doc.addEventListener("click", (e) => { if (!S.point) return; e.preventDefault(); e.stopPropagation(); pick(e.target) }, true)
   doc.addEventListener("scroll", () => drawPins(), { passive: true })
+  doc.addEventListener("wheel", (e) => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.1 : 1 / 1.1, S.fpan.x + e.clientX * S.fz, S.fpan.y + e.clientY * S.fz) }, { passive: false })
   drawPins()
 }
 function pick(el) {
   if (!el || el.nodeType !== 1 || /^(HTML|BODY)$/.test(el.tagName)) return
+  const cur = frameDoc()
+  if (!cur || cur.doc !== el.ownerDocument) return
   const doc = el.ownerDocument, win = doc.defaultView, r = el.getBoundingClientRect(), cs = win.getComputedStyle(el)
   S.sel = { selector: cssPath(el), tag: el.tagName.toLowerCase(), text: el.children.length === 0 ? el.textContent.trim() : null, color: hex(cs.color), background: hex(cs.backgroundColor), padding: cs.padding, margin: cs.margin, gap: cs.gap,
     box: { x: Math.round(r.left + win.scrollX), y: Math.round(r.top + win.scrollY), w: Math.round(r.width), h: Math.round(r.height), vw: doc.documentElement.clientWidth } }
@@ -666,13 +1206,18 @@ async function signOff(withdraw) {
 }
 async function loadTokens() {
   if (S.tokens) return S.tokens
-  try { const r = await call("system_get", { projectId: S.pid, what: "tokens", format: "list" }); S.tokens = r.tokens || [] } catch { S.tokens = [] }
-  return S.tokens
+  const pid = S.pid
+  let tokens = []
+  try { const r = await call("system_get", { projectId: pid, what: "tokens", format: "list" }); tokens = r.tokens || [] } catch {}
+  if (S.pid === pid) S.tokens = tokens
+  return tokens
 }
 /** A quick edit: change the element in the preview, save that page as a new version, and leave a change note for the agent. */
 async function quickEdit(kind, o) {
   const fd = frameDoc(), sel = S.sel
-  if (!fd || !sel) return
+  if (!sel) return
+  if (!fd) return toast("Wait for this frame to finish loading, then try again.")
+  const t = navSeq, pid = fd.pid, fid = fd.fid
   let el
   try { el = fd.doc.querySelector(sel.selector) } catch {}
   if (!el) return toast("That element isn't in the page any more. Point at it again.")
@@ -687,13 +1232,14 @@ async function quickEdit(kind, o) {
     st.textContent += "\n" + sel.selector + " { " + o.property + ": " + (o.token ? "var(" + o.token + ", " + o.value + ")" : o.value) + " !important }"
     change = Object.assign({ selector: sel.selector, kind, property: o.property, before: sel[o.property === "background-color" ? "background" : o.property === "color" ? "color" : o.property] || "", after: o.value }, o.token ? { token: o.token } : {})
   }
-  const html = "<!doctype html>\n" + fd.doc.documentElement.outerHTML
-  const r = await busy("Saving", () => call("frame_put", { projectId: S.pid, frameId: S.fid, html, change }))
+  const html = "<!doctype html>\n" + unframed(fd.doc.documentElement.outerHTML)
+  const r = await busy("Saving", () => call("frame_put", { projectId: pid, frameId: fid, html, change }))
   if (!r) return
+  if (stale(t, pid, fid)) return toast("Saved as v" + r.frame.version + " of the frame you were on.")
   S.sel = null; S.editing = null; S.point = false; S.pendingChanges++
-  const f = S.frames.find((x) => x.id === S.fid)
+  const f = S.frames.find((x) => x.id === fid)
   if (f) { f.version = r.frame.version; f.ready = false }
-  await openFrame(S.fid)
+  await openFrame(fid)
   toast("Saved as v" + r.frame.version + ". Ask your agent to apply your Resplash changes to the source.")
 }
 async function adoptRule(sg) {
@@ -707,6 +1253,13 @@ function railBlocks() {
   const f = S.frames.find((x) => x.id === S.fid) || {}
   const single = !(S.frame && S.frame.states && S.frame.states.length > 1)
   const out = []
+  const rv = waiting(S.fid), last = S.frame && S.frame.id === S.fid ? S.frame.review : null
+  if (rv) out.push(h("div", { class: "blk" }, h("h3", null, "Agent's change"),
+    h("div", null, "v" + rv.version + " waits for you: keep it, or keep v" + rv.previous + "."),
+    h("div", { class: "hint" }, "Editing it, accepting a cut or signing it off keeps it."),
+    h("div", { class: "row" }, h("button", { class: "btn p sm", disabled: Boolean(S.busy), onclick: () => reviewAgain(S.fid) }, "Review the change"))))
+  else if (last && last.status !== "pending" && last.active === S.frame.version) out.push(h("div", { class: "blk" }, h("h3", null, "Agent's change"), h("div", null, outcome(last)),
+    last.decidedBy && last.decidedBy !== "You" ? h("div", { class: "hint" }, "By " + last.decidedBy) : null))
   const sg = S.suggestions.find((x) => !S.dismissed.includes(x.ruleId))
   if (sg) out.push(h("div", { class: "blk" }, h("div", { class: "sugg" },
     h("b", null, "You've fixed “" + sg.title + "” by hand " + sg.fixes + " times."),
@@ -714,23 +1267,24 @@ function railBlocks() {
     h("div", { class: "row" }, h("button", { class: "btn p sm", disabled: Boolean(S.busy), onclick: () => adoptRule(sg) }, "Make it a house rule"), h("button", { class: "btn g sm", onclick: () => { S.dismissed.push(sg.ruleId); render() } }, "Not now")))))
   if (S.sel) {
     const sel = S.sel, mode = S.editing
+    const locked = Boolean(S.busy) || !frameDoc()
     const body = []
     if (mode === "comment") {
       const t = h("textarea", { class: "short", placeholder: "What should change here? @claude to ask your agent", maxlength: 4000 })
-      body.push(t, h("div", { class: "row" }, h("button", { class: "btn p sm", disabled: Boolean(S.busy), onclick: () => { if (t.value.trim()) addComment(t.value.trim()) } }, "Pin comment")))
+      body.push(t, h("div", { class: "row" }, h("button", { class: "btn p sm", "data-send": true, disabled: locked, onclick: () => { if (t.value.trim()) addComment(t.value.trim()) } }, "Pin comment")))
       setTimeout(() => t.focus(), 0)
     } else if (mode === "text") {
       const t = h("textarea", { class: "short", maxlength: 2000 }, sel.text || "")
-      body.push(t, h("div", { class: "row" }, h("button", { class: "btn p sm", disabled: Boolean(S.busy), onclick: () => { if (t.value.trim() && t.value !== sel.text) quickEdit("text", { value: t.value }) } }, "Save as a new version")))
+      body.push(t, h("div", { class: "row" }, h("button", { class: "btn p sm", "data-send": true, disabled: locked, onclick: () => { if (t.value.trim() && t.value !== sel.text) quickEdit("text", { value: t.value }) } }, "Save as a new version")))
     } else if (mode === "colour") {
       const prop = h("select", { "aria-label": "Which colour" }, h("option", { value: "color" }, "Text colour (" + sel.color + ")"), h("option", { value: "background-color" }, "Background (" + sel.background + ")"))
       const list = (S.tokens || []).filter((t) => /^(#|rgb|hsl|oklch|oklab|color\()/i.test(String(t.value)))
-      body.push(prop, list.length ? h("div", { class: "swatches" }, ...list.slice(0, 40).map((t) => h("button", { class: "sw", title: t.name + " " + t.value, disabled: Boolean(S.busy), onclick: () => quickEdit("token", { property: prop.value, value: t.value, token: t.name }) }, h("i", { style: "background:" + t.value }), t.name)))
+      body.push(prop, list.length ? h("div", { class: "swatches" }, ...list.slice(0, 40).map((t) => h("button", { class: "sw", title: t.name + " " + t.value, disabled: locked, onclick: () => quickEdit("token", { property: prop.value, value: t.value, token: t.name }) }, h("i", { style: "background:" + t.value }), t.name)))
         : h("div", { class: "hint" }, S.tokens ? "This system has no colour tokens." : "Loading the system's colours…"))
     } else if (mode === "spacing") {
       const prop = h("select", { "aria-label": "Which spacing" }, h("option", { value: "padding" }, "Padding (" + sel.padding + ")"), h("option", { value: "margin" }, "Margin (" + sel.margin + ")"), h("option", { value: "gap" }, "Gap (" + sel.gap + ")"))
       const steps = (S.system && S.system.spacing) || []
-      body.push(prop, steps.length ? h("div", { class: "row" }, ...steps.map((px) => h("button", { class: "btn sm", disabled: Boolean(S.busy), onclick: () => quickEdit("spacing", { property: prop.value, value: px + "px" }) }, px))) : h("div", { class: "hint" }, "This system has no spacing scale."))
+      body.push(prop, steps.length ? h("div", { class: "row" }, ...steps.map((px) => h("button", { class: "btn sm", disabled: locked, onclick: () => quickEdit("spacing", { property: prop.value, value: px + "px" }) }, px))) : h("div", { class: "hint" }, "This system has no spacing scale."))
     }
     const tab = (id, label, ok) => (ok ? h("button", { class: "btn g sm", "aria-pressed": mode === id ? "true" : "false", onclick: async () => { S.editing = id; render(); if (id === "colour") { await loadTokens(); render() } } }, label) : null)
     out.push(h("div", { class: "blk" }, h("h3", null, "Selected " + sel.tag), h("div", { class: "sel-path" }, sel.selector),
@@ -745,10 +1299,10 @@ function railBlocks() {
     return h("div", { class: "thread" + (t.status === "resolved" ? " done" : "") + (S.focusThread === t.id ? " focus" : ""), "data-thread": t.id },
       h("div", { class: "msg" }, h("b", null, (t.selector || t.box ? i + 1 + ". " : "") + t.author.name + (t.version !== (S.frame && S.frame.version) ? " on v" + t.version : "")), h("p", null, t.text)),
       ...t.replies.map((r) => h("div", { class: "msg reply" }, h("b", null, r.author.name), h("p", null, r.text))),
-      t.status === "resolved" ? h("div", { class: "hint" }, "Resolved" + (t.resolvedBy ? " by " + t.resolvedBy.name : "") + (t.resolution ? ": " + t.resolution : "")) : null,
+      t.status === "resolved" ? h("div", { class: "hint" }, "Resolved" + (t.resolvedVersion ? " in v" + t.resolvedVersion : "") + (t.resolvedBy ? " by " + t.resolvedBy.name : "") + (t.resolution ? ": " + t.resolution : "")) : null,
       t.status === "open" ? reply : null,
       h("div", { class: "row" },
-        t.status === "open" ? h("button", { class: "btn sm", disabled: Boolean(S.busy), onclick: () => { if (reply.value.trim()) addComment(reply.value.trim(), t.id) } }, "Reply") : null,
+        t.status === "open" ? h("button", { class: "btn sm", "data-send": true, disabled: Boolean(S.busy), onclick: () => { if (reply.value.trim()) addComment(reply.value.trim(), t.id) } }, "Reply") : null,
         h("button", { class: "btn g sm", disabled: Boolean(S.busy), onclick: () => resolveThread(t, t.status === "resolved") }, t.status === "resolved" ? "Reopen" : "Resolve")))
   }
   out.push(h("div", { class: "blk" }, h("h3", null, "Comments" + (open.length ? " (" + open.length + " open)" : "")),
@@ -760,22 +1314,34 @@ function railBlocks() {
 
 /* ---------- review canvas: map every flow and state, compare options (RES-214) ---------- */
 async function loadDecisions() {
-  try { const r = await call("decisions_list", { projectId: S.pid }); S.decisions = r.decisions || []; render() } catch {}
+  const pid = S.pid
+  try { const r = await call("decisions_list", { projectId: pid }); if (S.pid === pid) { S.decisions = r.decisions || []; render() } } catch {}
 }
 async function refreshFrames() {
-  try { const r = await call("frame_list", { projectId: S.pid }); S.frames = r.frames || [] } catch {}
+  const pid = S.pid
+  try { const r = await call("frame_list", { projectId: pid }); if (S.pid === pid) S.frames = r.frames || [] } catch {}
 }
 async function openMap() {
   S.mode = "map"; S.form = null; S.cmp = null
   const first = !S.map
-  const r = await busy("Mapping", () => call("canvas_map", { projectId: S.pid }))
-  if (!r) return
-  S.map = r
+  const pid = S.pid
+  const r = await busy("Mapping", () => call("canvas_map", { projectId: pid }))
+  if (!r || S.pid !== pid) return
+  S.map = r; S.mapSeq++
   if (first) { S.zoom = 1; S.pan = { x: 0, y: 0 } }
+  if (S.thumbs) loadThumbs()
   render()
   // Fit the widest flow to the window the first time the map opens.
   const canvas = document.querySelector(".canvas"), world = document.querySelector(".world")
   if (first && canvas && world && world.offsetWidth > canvas.clientWidth) { S.zoom = Math.max(0.4, (canvas.clientWidth - 24) / world.offsetWidth); applyZoom(world) }
+}
+/** Every mapped frame's page, for the previews on the map. */
+async function loadThumbs() {
+  const m = S.map
+  if (!m) return
+  const all = m.flows.flatMap((fl) => fl.steps.flatMap((st) => st.frames)).concat(m.unplaced)
+  await Promise.all(all.map((f) => loadHtml(f.id, f.version).catch(() => null)))
+  render()
 }
 function togglePick(id) {
   S.pick = S.pick.includes(id) ? S.pick.filter((x) => x !== id) : S.pick.length < 4 ? S.pick.concat(id) : S.pick
@@ -808,6 +1374,166 @@ async function choose(d, fid, reason) {
   render()
 }
 
+/* ---------- review an agent's change: the new version next to the one before it, keep one (RES-160) ---------- */
+/** The agent's change on a frame that waits for the person, from the frame list (polled) or the open frame. */
+function waiting(fid) {
+  const f = S.frames.find((x) => x.id === fid)
+  const rv = (f && f.review) || (S.frame && S.frame.id === fid ? S.frame.review : null)
+  return rv && rv.status === "pending" ? rv : null
+}
+async function openReview(fid) {
+  const rv = S.frame && S.frame.id === fid ? S.frame.review : null
+  if (!rv || rv.status !== "pending") return
+  const t = navSeq, pid = S.pid, after = S.frame, listed = S.frames.find((f) => f.id === fid)
+  S.mode = "review"; S.review = null; S.point = false; S.sel = null; S.editing = null
+  render()
+  const r = await busy("Comparing", () => Promise.all([
+    call("frame_get", { frameId: fid, version: rv.previous, withStates: true }),
+    call("frame_get", { frameId: fid, version: rv.version, withStates: true }),
+    call("gate_run", { frameId: fid, version: rv.previous, record: false }),
+    call("gate_run", { frameId: fid, version: rv.version, record: !(listed && listed.lastScoredVersion === rv.version) }),
+  ]))
+  if (stale(t, pid, fid) || S.mode !== "review") return
+  if (!r) { S.mode = "frame"; return render() }
+  const [before, now, sb, sa] = r
+  // Every state of the screen is compared, not just the default: a change to only the error or mobile state shows too.
+  const states = reviewStates(before.frame, now.frame || after)
+  const si = Math.max(0, states.findIndex((x) => x.marks.now + x.marks.was > 0 || x.marks.styles))
+  S.result = sa.result; S.skipped = new Set()
+  if (listed) { listed.lastScore = sa.result.score; listed.lastScoredVersion = rv.version }
+  S.review = { fid, previous: rv.previous, version: rv.version, summary: (now.frame || after).summary || "", show: true, states, si,
+    before: { result: sb.result }, after: { result: sa.result } }
+  render()
+}
+/** Each state of two versions, paired by name and width, with what changed in it. A version without states is one state, the page. */
+function reviewStates(a, b) {
+  const list = (f) => (f.states && f.states.length ? f.states.map((x) => ({ key: x.name + "@" + (x.width || ""), name: x.name, width: x.width, html: x.html == null ? f.html : x.html })) : [{ key: "page", name: "Page", width: null, html: f.html }])
+  const xa = list(a), xb = list(b), keys = [...new Set([...xb.map((x) => x.key), ...xa.map((x) => x.key)])]
+  const single = xa.length === 1 && xb.length === 1
+  return keys.map((key) => {
+    const was = single ? xa[0] : xa.find((x) => x.key === key), is = single ? xb[0] : xb.find((x) => x.key === key)
+    const marks = markChanges(was ? was.html : "", is ? is.html : "")
+    return { key, name: (is || was).name, width: (is || was).width, added: !was, removed: !is, marks, before: { html: was ? was.html : "", marked: marks.before }, after: { html: is ? is.html : "", marked: marks.after } }
+  })
+}
+/** Keep the change, or the version before it. Either way the frame then shows the design that's kept. */
+async function decide(keep) {
+  const R = S.review
+  if (!R || S.busy) return
+  const t = navSeq, pid = S.pid, fid = R.fid
+  const r = await busy(keep === "new" ? "Keeping the change" : "Bringing back v" + R.previous, () => call("frame_review", { frameId: fid, keep, version: R.version }))
+  if (stale(t, pid, fid)) return
+  // On an error call() has said why; a newer change that came in opens as its own review.
+  await refreshFrames()
+  // They may have opened another frame while the list refreshed: leave them there.
+  if (stale(t, pid, fid)) return
+  await openFrame(fid)
+  if (r) toast(keep === "new" ? "Kept the change. v" + R.version + " is this frame's design now." : "Kept v" + R.previous + ". It's back as v" + r.frame.version + ", and the change stays in this frame's history.")
+}
+function decideLater() {
+  const rv = waiting(S.fid)
+  if (rv) S.later.push(S.fid + "@" + rv.version)
+  S.mode = "frame"; S.review = null
+  render()
+  if (!S.result) score(false, false)
+}
+function reviewAgain(fid) {
+  S.later = S.later.filter((x) => !x.startsWith(fid + "@"))
+  openFrame(fid)
+}
+function outcome(rv) {
+  if (rv.status === "reverted" && rv.via === "restore") return "You restored an earlier version over the agent's change (v" + rv.version + "). It's v" + rv.active + " now, and v" + rv.version + " stays in the history."
+  if (rv.status === "reverted") return "You kept v" + rv.previous + " over the agent's change (v" + rv.version + "). It's back as v" + rv.active + ", and v" + rv.version + " stays in the history."
+  return "You kept the agent's change (v" + rv.version + ")" + ({ edit: " when you edited it", cut: " when you accepted a cut", signoff: " when you signed it off" }[rv.via] || "") + "."
+}
+/**
+ * Outlines what changed between two versions of a page, in a copy of each: elements added, removed or changed.
+ * Children are matched by tag and content, so one inserted element doesn't mark everything after it.
+ */
+function markChanges(a, b) {
+  const p = new DOMParser(), da = p.parseFromString(a || "", "text/html"), db = p.parseFromString(b || "", "text/html")
+  const kids = (el) => [...el.children].filter((c) => !/^(SCRIPT|STYLE|TEMPLATE|NOSCRIPT|LINK|META)$/.test(c.tagName))
+  const own = (el) => [...el.childNodes].filter((x) => x.nodeType === 3).map((x) => x.nodeValue).join(" ").replace(/\s+/g, " ").trim()
+  const attrs = (el) => [...el.attributes].map((x) => x.name + "=" + x.value).sort().join("\n")
+  const like = (x, y) => x.tagName === y.tagName && own(x) === own(y) && attrs(x) === attrs(y)
+  let now = 0, was = 0
+  function align(xs, ys) {
+    const n = xs.length, m = ys.length, out = []
+    if (!n || !m) return out
+    if (n * m > 40000) { for (let i = 0; i < Math.min(n, m); i++) if (xs[i].tagName === ys[i].tagName) out.push([i, i]); return out }
+    const hx = xs.map((x) => x.outerHTML), hy = ys.map((y) => y.outerHTML)
+    const w = (i, j) => (xs[i].tagName !== ys[j].tagName ? 0 : hx[i] === hy[j] ? 4 : like(xs[i], ys[j]) ? 3 : 1)
+    const d = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0))
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) { const x = w(i, j); d[i][j] = Math.max(d[i + 1][j], d[i][j + 1], x ? d[i + 1][j + 1] + x : 0) }
+    for (let i = 0, j = 0; i < n && j < m;) {
+      const x = w(i, j)
+      if (x && d[i][j] === d[i + 1][j + 1] + x) { out.push([i, j]); i++; j++ }
+      else if (d[i + 1][j] >= d[i][j + 1]) i++
+      else j++
+    }
+    return out
+  }
+  function walk(x, y) {
+    if (x !== da.body && !like(x, y)) { x.setAttribute("data-rs-change", "was"); y.setAttribute("data-rs-change", "now"); now++ }
+    const xs = kids(x), ys = kids(y), pairs = align(xs, ys)
+    const px = new Set(pairs.map((q) => q[0])), py = new Set(pairs.map((q) => q[1]))
+    xs.forEach((c, i) => { if (!px.has(i)) { c.setAttribute("data-rs-change", "was"); was++ } })
+    ys.forEach((c, j) => { if (!py.has(j)) { c.setAttribute("data-rs-change", "now"); now++ } })
+    for (const [i, j] of pairs) walk(xs[i], ys[j])
+  }
+  walk(da.body, db.body)
+  // A theme switch is often an attribute on <html> (data-theme, class, style) or a stylesheet: both count as the page's styles.
+  const sheets = (d) => [...d.querySelectorAll("style, link[rel=stylesheet]")].map((s) => s.textContent + (s.getAttribute("href") || "")).join("\n") + attrs(d.documentElement) + "\n" + attrs(d.body)
+  const styles = sheets(da) !== sheets(db)
+  // The outlines take the shell's own colours: the change's in --slash-ink, what it replaced dashed in --danger.
+  const css = getComputedStyle(document.documentElement), ink = css.getPropertyValue("--slash-ink").trim(), gone = css.getPropertyValue("--danger").trim()
+  for (const d of [da, db]) { const s = d.createElement("style"); s.textContent = "[data-rs-change]{outline:2px solid " + ink + " !important;outline-offset:2px !important}[data-rs-change=was]{outline:2px dashed " + gone + " !important}"; d.head.append(s) }
+  const html = (d) => "<!doctype html>\n" + d.documentElement.outerHTML
+  return { before: html(da), after: html(db), now, was, styles }
+}
+function delta(a, b) {
+  if (a == null || b == null) return null
+  const d = b - a
+  return h("span", { class: "dl" + (d > 0 ? " up" : d < 0 ? " down" : "") }, d > 0 ? "+" + d : d < 0 ? "−" + -d : "±0")
+}
+function reviewView() {
+  const R = S.review
+  if (!R) return [h("div", { class: "cmp rv" }, h("p", { class: "hint" }, "Loading the change and the version before it…"))]
+  const st = R.states[R.si] || R.states[0], m = st.marks, n = m.now + m.was
+  const differs = (x) => x.added || x.removed || x.marks.now + x.marks.was > 0 || x.marks.styles
+  const changedStates = R.states.filter(differs)
+  const side = (x, result, label, after) => h("div", { class: "opt" },
+    h("div", { class: "top row" }, h("b", { class: "grow" }, label), scoreTag(result.score), after ? delta(R.before.result.score, result.score) : null),
+    preview(R.show ? x.marked : x.html))
+  const what = st.added ? "This state is new in the change." : st.removed ? "The change removes this state." : n ? n + (n === 1 ? " change" : " changes") + " outlined in both versions" + (m.styles ? ", and the page's styles changed" : "") + "." : m.styles ? "Only the page's styles changed." : "No difference in this state's markup or styles."
+  return [h("div", { class: "cmp rv" },
+    h("h1", null, "Your agent changed " + nameOf(R.fid)),
+    h("p", { class: "lede" }, R.summary || "Compare it with the version before, then keep one."),
+    R.states.length > 1 ? h("div", { class: "row", role: "group", "aria-label": "States" },
+      ...R.states.map((x, i) => h("button", { class: "btn g sm", "aria-pressed": i === R.si ? "true" : "false", onclick: () => { R.si = i; render() } }, x.name + (x.width ? " " + x.width : "") + (differs(x) ? " · changed" : ""))),
+      h("span", { class: "hint" }, changedStates.length ? changedStates.length + " of " + R.states.length + " states changed. Keeping either version keeps every state." : "No state changed.")) : null,
+    h("div", { class: "row" },
+      h("span", { class: "hint grow" }, what),
+      n ? h("button", { class: "btn g sm", "aria-pressed": R.show ? "true" : "false", onclick: () => { R.show = !R.show; render() } }, "Outline changes") : null),
+    h("div", { class: "opts", style: "--n:2" }, side(st.before, R.before.result, "Before · v" + R.previous, false), side(st.after, R.after.result, "The change · v" + R.version, true)),
+    h("div", { class: "row" },
+      h("button", { class: "btn p", disabled: Boolean(S.busy), onclick: () => decide("new") }, "Keep the change"),
+      h("button", { class: "btn", disabled: Boolean(S.busy), onclick: () => decide("previous") }, "Keep v" + R.previous),
+      h("span", { class: "hint" }, "Keeping v" + R.previous + " saves it again as the newest version. The change stays in the frame's history.")))]
+}
+function reviewInspector() {
+  const R = S.review
+  if (!R) return [h("div", { class: "blk" }, h("h3", null, "Score"), h("p", { class: "hint", style: "margin:0" }, "Scoring both versions…"))]
+  const a = R.before.result, b = R.after.result, was = Object.fromEntries(a.gates.map((g) => [g.id, g.score]))
+  const row = (label, x, y) => h("div", { class: "vs" }, h("span", null, label), h("b", null, (x == null ? "–" : x) + " → " + y), delta(x, y))
+  return [
+    h("div", { class: "blk" }, h("h3", null, "Score"), row("Overall", a.score, b.score),
+      h("div", { class: "hint" }, a.passes === b.passes ? (b.passes ? "Both pass the gate." : "Neither passes the gate yet.") : b.passes ? "The change passes the gate; the version before didn't." : "The version before passes the gate; the change doesn't.")),
+    h("div", { class: "blk" }, h("h3", null, "Gates"), ...b.gates.map((g) => row(g.label, was[g.id], g.score))),
+    h("div", { class: "blk" }, h("h3", null, "Cuts"), h("div", null, a.cuts.length + " before, " + b.cuts.length + " with the change")),
+  ]
+}
+
 const nameOf = (fid) => (S.frames.find((f) => f.id === fid) || {}).name || "A frame"
 function scoreTag(v) {
   return v == null ? h("span", { class: "sc none" }, "Not scored") : h("span", { class: "sc" }, h("i", { class: state(v) }), v)
@@ -816,13 +1542,15 @@ function frameCard(f) {
   const picked = S.pick.includes(f.id)
   return h("div", { class: "fc" + (picked ? " picked" : "") },
     h("div", { class: "top" }, h("b", { title: f.name }, f.name), scoreTag(f.score)),
+   S.thumbs ? h("div", { class: "th" }, S.cmpHtml[f.id + "@" + f.version] ? preview(S.cmpHtml[f.id + "@" + f.version]) : null) : null,
     f.states && f.states.length > 1 ? h("div", { class: "chips" }, ...f.states.map((x) => h("span", { class: "chip", title: x.name + (x.width ? " at " + x.width + "px" : "") }, x.name + (x.width ? " " + x.width : ""), x.score == null ? null : h("b", null, x.score)))) : null,
     h("div", { class: "meta" },
       f.drift ? h("span", { title: "System-gate cuts: values that drift from the design system" }, f.drift + " drift") : null,
       f.notes ? h("span", null, f.notes + (f.notes === 1 ? " note" : " notes")) : null,
       f.comments ? h("span", null, f.comments + " open " + (f.comments === 1 ? "comment" : "comments")) : null,
       f.ready ? h("span", null, "Signed off") : null,
-      f.stale ? h("span", null, "Changed since its score") : null),
+      f.stale ? h("span", null, "Changed since its score") : null,
+     f.reviewing ? h("span", null, "Change to review") : null),
     h("div", { class: "row" },
       h("button", { class: "btn sm", onclick: (e) => { e.stopPropagation(); openFrame(f.id) } }, "Open"),
       h("button", { class: "btn g sm", "aria-pressed": picked ? "true" : "false", onclick: (e) => { e.stopPropagation(); togglePick(f.id) } }, picked ? "Selected" : "Select")))
@@ -861,7 +1589,7 @@ function mapView() {
 }
 function preview(html) {
   const f = h("iframe", { sandbox: "", title: "Option preview", referrerpolicy: "no-referrer" })
-  f.srcdoc = html || ""
+  f.srcdoc = framed(html)
   return f
 }
 function compareView() {
@@ -894,7 +1622,7 @@ function compareView() {
         preview(S.cmpHtml[o.frameId + "@" + o.version]),
         h("dl", null, h("dt", null, "Assumption"), h("dd", null, o.assumption), h("dt", null, "Tradeoff"), h("dd", null, o.tradeoff)),
         decided ? h("div", { class: "hint" }, won ? "Chosen" : "Not chosen")
-          : S.choosing === o.frameId ? h("div", { class: "row" }, why, h("button", { class: "btn p sm", disabled: Boolean(S.busy), onclick: () => { if (why.value.trim()) choose(d, o.frameId, why.value.trim()); else toast("Say why, so the decision can be read later.") } }, "Choose"), h("button", { class: "btn g sm", onclick: () => { S.choosing = null; render() } }, "Cancel"))
+          : S.choosing === o.frameId ? h("div", { class: "row" }, why, h("button", { class: "btn p sm", "data-send": true, disabled: Boolean(S.busy), onclick: () => { if (why.value.trim()) choose(d, o.frameId, why.value.trim()); else toast("Say why, so the decision can be read later.") } }, "Choose"), h("button", { class: "btn g sm", onclick: () => { S.choosing = null; render() } }, "Cancel"))
           : h("button", { class: "btn sm", onclick: () => { S.choosing = o.frameId; render() } }, "Choose this"))
     })))]
 }
@@ -907,7 +1635,8 @@ function canvasInspector() {
       m.totals.drift ? h("div", { class: "hint" }, m.totals.drift + " drift cuts across the project") : null,
       m.totals.archived ? h("div", { class: "hint" }, m.totals.archived + " archived options left off the map") : null,
       m.hint ? h("div", { class: "hint" }, "No flows yet. Ask Claude to link your pages and save a flow, and the map groups frames by step.") : null,
-      h("div", { class: "hint" }, "Scroll to zoom, drag to move.")) : null,
+      h("div", { class: "hint" }, "Scroll to zoom, drag to move."),
+      h("button", { class: "btn sm", "aria-pressed": S.thumbs ? "true" : "false", onclick: () => { S.thumbs = !S.thumbs; render(); if (S.thumbs) loadThumbs() } }, S.thumbs ? "Hide previews" : "Show previews")) : null,
     S.mode === "map" ? h("div", { class: "blk" }, h("h3", null, "Compare"),
       h("div", { class: "hint" }, S.pick.length ? S.pick.length + " selected" : "Select two to four frames to compare them as options for one question."),
       h("button", { class: "btn p", disabled: S.pick.length < 2 || Boolean(S.busy), onclick: () => openCompare("new") }, "Compare " + (S.pick.length >= 2 ? S.pick.length + " frames" : "options"))) : null,
@@ -926,6 +1655,7 @@ function render() {
   if (!shell) {
     shell = h("div", { class: "app" + (S.inApp ? " inapp" : "") }, h("aside", { class: "side", id: "side" }), h("main", { class: "main" }, h("div", { class: "bar", id: "bar" }), h("div", { class: "stage", id: "stage" }, h("div", { class: "pins", id: "pins" }), h("div", { class: "pane", id: "pane" }))), h("aside", { class: "insp", id: "insp", "aria-label": "Inspector" }))
     root.replaceChildren(shell)
+    wireStage(document.getElementById("stage"))
     if (S.frame) showFrame(S.frame.html, false)
   }
   shell.classList.toggle("inapp", S.inApp)
@@ -934,26 +1664,29 @@ function render() {
   const pane = document.getElementById("pane")
   const form = S.form || (!S.pid ? "project" : !S.fid ? "frame" : null)
   pane.hidden = !form
-  pane.replaceChildren(...(form ? [formView(form)] : []))
+  redraw(pane, [form, S.pid, S.fid].join(":"), form ? [formView(form)] : [])
   const stage = document.getElementById("stage")
   let view = document.getElementById("view")
   if (S.mode === "frame") { if (view) view.remove() }
   else {
     // The compare view keeps its previews while the same comparison is open, so a busy spinner doesn't reload them.
-    const key = S.mode + ":" + (S.mode === "map" ? Math.random() : S.cmp + ":" + ((S.decisions.find((d) => d.id === S.cmp) || {}).status || "") + ":" + S.choosing + ":" + Object.keys(S.cmpHtml).length)
+    const key = S.mode + ":" + (S.mode === "map" ? S.mapSeq + ":" + S.thumbs + ":" + S.pick.join() + ":" + Object.keys(S.cmpHtml).length : S.mode === "review" ? S.fid + ":" + (S.review ? S.review.version + ":" + S.review.show + ":" + S.review.si : "loading") : S.mode === "versions" ? S.fid + S.vpick.join() + Object.keys(S.cmpHtml).length : S.mode === "preview" ? S.fid + (S.frame && S.frame.version) + (S.preview && S.preview.url) : S.cmp + ":" + ((S.decisions.find((d) => d.id === S.cmp) || {}).status || "") + ":" + S.choosing + ":" + Object.keys(S.cmpHtml).length)
     if (!view) { view = h("div", { id: "view" }); stage.append(view) }
-    if (view.dataset.k !== key) { view.dataset.k = key; view.replaceChildren(...(S.mode === "map" ? mapView() : compareView())) }
+    if (view.dataset.k !== key) { view.dataset.k = key; redraw(view, [S.mode, S.cmp, S.choosing, S.pick.join(",")].join(":"), S.mode === "map" ? mapView() : S.mode === "review" ? reviewView() : S.mode === "versions" ? versionsView() : S.mode === "preview" ? previewView() : compareView()) }
   }
-  document.getElementById("insp").replaceChildren(...(S.mode === "frame" ? [...(S.fid ? railBlocks() : []), ...inspector()] : canvasInspector()).filter(Boolean))
+  redraw(document.getElementById("insp"), [S.mode, S.fid, S.sel && S.sel.selector, S.editing, S.cmp].join(":"), (S.mode === "frame" ? [...(S.fid ? railBlocks() : []), ...inspector(), ...(S.fid ? versionBlocks() : [])] : S.mode === "review" ? reviewInspector() : S.mode === "versions" || S.mode === "preview" ? versionBlocks() : canvasInspector()).filter(Boolean))
+  applyStage()
   drawPins()
 }
 
 function sidebar() {
-  const projects = S.projects.map((p) => h("button", { class: "item", "aria-current": p.id === S.pid, onclick: () => openProject(p.id) }, h("span", { class: "n" }, p.name), h("span", { class: "s" }, p.frames || "")))
+  const projects = S.projects.map((p) => h("button", { class: "item", "aria-current": p.id === S.pid, onclick: () => { followed(S.lastFocus); openProject(p.id) } }, h("span", { class: "n" }, p.name), h("span", { class: "s" }, p.frames || "")))
   const archived = S.frames.filter((f) => f.archived).length
-  const frames = S.pid ? S.frames.filter((f) => !f.archived).map((f) => h("button", { class: "item", "aria-current": S.mode === "frame" && f.id === S.fid, onclick: () => openFrame(f.id) }, h("span", { class: "n" }, f.name), f.comments ? h("span", { class: "s", title: f.comments + " open comments" }, f.comments + " open") : null, f.ready ? h("span", { class: "s", title: "Signed off" }, "Ready") : null, h("span", { class: "s" }, f.lastScore == null ? "" : f.lastScore))) : []
+  const frames = S.pid ? S.frames.filter((f) => !f.archived).map((f) => h("button", { class: "item", "aria-current": (S.mode === "frame" || S.mode === "review") && f.id === S.fid, onclick: () => reviewAgain(f.id) }, h("span", { class: "n" }, f.name), waiting(f.id) ? h("span", { class: "s", title: "Your agent changed this frame. Keep the change or the version before it." }, "Review") : null, f.comments ? h("span", { class: "s", title: f.comments + " open comments" }, f.comments + " open") : null, f.ready ? h("span", { class: "s", title: "Signed off" }, "Ready") : null, h("span", { class: "s" }, f.lastScore == null ? "" : f.lastScore))) : []
   return [
     h("div", { class: "brand" }, svg(MARK), "Resplash Design"),
+    S.pendingFocus ? h("div", { class: "hint", role: "status", style: "padding:4px 14px" }, "Your agent opened " + S.pendingFocus.name + ". Save or clear what you're working on, or ",
+      h("button", { class: "btn sm", onclick: () => applyFocus(S.pendingFocus) }, "Open it now")) : null,
     h("div", { class: "sec" }, "Projects", h("button", { class: "btn g sm", onclick: () => { S.form = "project"; render() } }, "New")),
     h("div", { class: "list" }, projects.length ? projects : h("div", { class: "hint", style: "padding:4px 8px" }, "No projects yet")),
     S.pid ? h("div", { class: "sec" }, "Frames", h("button", { class: "btn g sm", onclick: () => { S.form = "frame"; render() } }, "Add")) : null,
@@ -964,12 +1697,14 @@ function sidebar() {
       h("button", { class: "item", "aria-current": S.mode === "map", onclick: openMap }, h("span", { class: "n" }, "Map"), h("kbd", null, "M")),
       h("button", { class: "item", "aria-current": S.mode === "compare", onclick: () => { const d = S.decisions.find((x) => x.status === "open") || S.decisions[S.decisions.length - 1]; if (d) openCompare(d.id); else { openMap(); toast("Select two to four frames on the map to compare them.") } } }, h("span", { class: "n" }, "Options"), h("span", { class: "s" }, S.decisions.filter((d) => d.status === "open").length || ""))) : null,
     S.pid ? h("div", { class: "sec" }, "Design system", h("button", { class: "btn g sm", onclick: () => { S.form = "system"; render() } }, S.system ? "Change" : "Attach")) : null,
+    S.pid ? h("div", { class: "list" }, h("button", { class: "item", "aria-current": S.form === "designmd", onclick: openDesignMd }, h("span", { class: "n" }, "DESIGN.md"))) : null,
     S.pid ? h("div", { class: "hint", style: "padding:0 14px" }, S.system ? S.system.name + ": " + S.system.colors + " colours, " + S.system.fonts.length + " fonts" : "None. Attach yours to catch drift.") : null,
     S.pid && S.system && S.system.rationale && S.system.rationale.total ? h("div", { class: "hint", style: "padding:2px 14px 0", title: "Tokens with a description at the source. DESIGN.md shows the rest as “No rationale”." }, S.system.rationale.described + " of " + S.system.rationale.total + " tokens say why") : null,
     h("div", { class: "grow" }),
     h("div", { class: "foot" },
       S.install === "available" ? h("button", { class: "btn p", onclick: install }, "Install as app") : null,
       S.keeps ? null : h("div", null, "This window can't keep your workspace id, so projects won't come back next time. Use the installed app."),
+      S.tabWs ? h("div", { class: "row" }, h("span", { class: "grow" }, "Your agent's workspace, in this tab"), h("button", { class: "btn g sm", onclick: backToOwn }, "This browser's projects")) : null,
       S.account && S.account.signedIn ? h("div", { class: "row" }, h("span", { class: "grow" }, S.account.account.email), h("button", { class: "btn g sm", onclick: signOutApp }, "Sign out"))
         : S.account && S.account.available ? h("button", { class: "btn sm", onclick: () => { S.form = "account"; S.signin = { email: "", sent: false }; render() } }, "Sign in") : null,
       h("div", null, "Shell " + SHELL_VERSION + " · connector " + S.server)),
@@ -978,17 +1713,26 @@ function sidebar() {
 
 function toolbar() {
   const f = S.frame
+  if (S.mode === "review") return [
+    f ? h("span", { class: "t" }, f.name) : null,
+    S.review ? h("span", { class: "v" }, "v" + S.review.previous + " → v" + S.review.version) : null,
+    h("div", { class: "grow" }),
+    S.busy ? h("span", { class: "row hint" }, h("div", { class: "spin" }), S.busy) : null,
+    h("button", { class: "btn g", onclick: decideLater, disabled: Boolean(S.busy), title: "Look at the change first. It waits in the frame until you choose." }, "Decide later"),
+  ]
   if (S.mode !== "frame") return [
-    h("span", { class: "t" }, S.mode === "map" ? "Map" : "Options"),
+    h("span", { class: "t" }, { map: "Map", compare: "Options", versions: "Versions", preview: "Live preview" }[S.mode]),
     S.mode === "map" && S.map ? h("span", { class: "v" }, S.map.totals.frames + " frames") : null,
     h("div", { class: "grow" }),
     S.busy ? h("span", { class: "row hint" }, h("div", { class: "spin" }), S.busy) : null,
-    S.mode === "map" ? h("button", { class: "btn", onclick: openMap, disabled: Boolean(S.busy) }, "Refresh") : h("button", { class: "btn", onclick: openMap }, "Map"),
+    S.mode === "map" ? h("button", { class: "btn", onclick: openMap, disabled: Boolean(S.busy) }, "Refresh") : S.mode === "compare" ? h("button", { class: "btn", onclick: openMap }, "Map") : h("button", { class: "btn", onclick: () => { S.mode = "frame"; render() } }, "Back to the frame"),
   ]
   return [
     f ? h("span", { class: "t" }, f.name) : h("span", { class: "t muted" }, S.pid ? "No frame open" : "Start a project"),
-    f ? h("span", { class: "v" }, "v" + f.version + (f.source === "cut" ? " · after a cut" : "")) : null,
+    f ? h("span", { class: "v", title: f.rationale || "" }, "v" + f.version + vlabel(f)) : null,
     h("div", { class: "grow" }),
+    f ? h("div", { class: "seg", role: "group", "aria-label": "Width" }, ...WIDTHS.map(([w, l]) => h("button", { class: "btn g sm", "aria-pressed": S.vw === w ? "true" : "false", title: w === "fit" ? "Fit the stage" : w + " px wide", onclick: () => setWidth(w) }, l))) : null,
+    f ? h("div", { class: "seg" }, h("button", { class: "btn g sm", "aria-label": "Zoom out", onclick: () => zoomBy(1 / 1.25) }, "−"), h("button", { class: "btn g sm", id: "fz", title: "Reset zoom", onclick: () => setWidth(S.vw) }, Math.round(S.fz * 100) + "%"), h("button", { class: "btn g sm", "aria-label": "Zoom in", onclick: () => zoomBy(1.25) }, "+")) : null,
     S.busy ? h("span", { class: "row hint" }, h("div", { class: "spin" }), S.busy) : null,
     f ? h("button", { class: "btn", "aria-pressed": S.point ? "true" : "false", onclick: togglePoint, title: "Point at an element to comment on it or change it" }, "Point ", h("kbd", null, "P")) : null,
     f ? (() => { const x = S.frames.find((y) => y.id === S.fid) || {}; return x.ready ? h("button", { class: "btn g", onclick: () => signOff(true), title: "Signed off by " + (x.signoff && x.signoff.by) + ". Click to withdraw." }, "Signed off") : h("button", { class: "btn", onclick: () => signOff(false), disabled: Boolean(S.busy) }, "Sign off") })() : null,
@@ -1022,6 +1766,8 @@ function accountView() {
 
 function formView(kind) {
   if (kind === "account") return accountView()
+  if (kind === "designmd") return designMdView()
+  if (kind === "preview") return consentView()
   if (kind === "project") {
     const name = h("input", { type: "text", value: S.projects.length ? "" : "My first project", placeholder: "Project name", maxlength: 120 })
     return h("form", { class: "card", onsubmit: (e) => { e.preventDefault(); if (name.value.trim()) createProject(name.value.trim()) } },
@@ -1033,7 +1779,14 @@ function formView(kind) {
   if (kind === "frame") {
     const name = h("input", { type: "text", placeholder: "Frame name (optional)", maxlength: 120 })
     const html = h("textarea", { placeholder: "<!doctype html> … paste the page's HTML, with its styles", spellcheck: "false" })
-    const file = h("input", { type: "file", accept: ".html,.htm,text/html", onchange: async () => { const f = file.files[0]; if (f) { html.value = await f.text(); if (!name.value) name.value = f.name.replace(/\.html?$/i, "") } } })
+    const file = h("input", { type: "file", accept: ".html,.htm,text/html", onchange: async () => {
+      const f = file.files[0]
+      if (!f) return
+      // A redraw during the read replaces the form, so the text goes to whichever editor stands there by then.
+      const htmlNow = fieldAt(html), nameNow = fieldAt(name), text = await f.text(), ta = htmlNow(), nm = nameNow()
+      if (ta) ta.value = text
+      if (nm && !nm.value) nm.value = f.name.replace(/\.html?$/i, "")
+    } })
     return h("form", { class: "card", onsubmit: (e) => { e.preventDefault(); if (html.value.trim()) saveFrame(name.value.trim(), html.value) } },
       h("h1", null, "Add a frame"),
       h("p", null, "Paste one screen's HTML, or choose an .html file. Scripts in it never run here; styles do."),
@@ -1042,7 +1795,7 @@ function formView(kind) {
   }
   const name = h("input", { type: "text", placeholder: "System name, e.g. Acme UI", value: (S.system && S.system.name) || "", maxlength: 120 })
   const text = h("textarea", { placeholder: ":root { --brand: #… ; --radius-md: 8px; }  or a tokens JSON", spellcheck: "false" })
-  const file = h("input", { type: "file", accept: ".css,.json,text/css,application/json", onchange: async () => { const f = file.files[0]; if (f) text.value = await f.text() } })
+  const file = h("input", { type: "file", accept: ".css,.json,text/css,application/json", onchange: async () => { const f = file.files[0]; if (!f) return; const textNow = fieldAt(text), read = await f.text(), ta = textNow(); if (ta) ta.value = read } })
   return h("form", { class: "card", onsubmit: (e) => { e.preventDefault(); if (text.value.trim()) attachSystem(name.value.trim(), text.value) } },
     h("h1", null, "Design system"),
     h("p", null, "Optional. Give your tokens as CSS custom properties or a tokens JSON, and every frame in this project also gets a System score: colours, fonts, spacing and radius that drift from it."),
@@ -1093,6 +1846,10 @@ function cutCard(c, first) {
 
 function connectView() {
   const url = CFG.connectorUrl
+  if (S.browser) return h("div", { class: "full" }, h("div", { class: "card" },
+    h("div", { class: "row" }, svg(MARK), h("h1", null, "Can't reach Resplash")),
+    h("p", null, "Resplash didn't answer. Check your connection, then try again."),
+    h("div", { class: "row" }, h("button", { class: "btn p", onclick: boot }, "Try again"))))
   const why = {
     no_runtime: "Open this app from Claude. It runs as an artifact in your own Claude account.",
     needs_reauth: "Your Resplash connector needs signing in again. Reconnect it in Claude: Settings, then Connectors.",
@@ -1115,9 +1872,19 @@ function upgradeView() {
   return h("div", { class: "full" }, h("div", { class: "card" },
     h("div", { class: "row" }, svg(MARK), h("h1", null, "Update Resplash Design")),
     h("p", null, "This copy of the app (" + SHELL_VERSION + ") is older than the Resplash server" + (S.note ? " (" + S.note + ")" : "") + "."),
-    h("p", null, "In Claude, say: Update my Resplash Design app. Claude publishes the latest version to this same artifact, and your projects stay as they are."),
+    h("p", null, S.browser ? "Reload this page to get the latest version. Your projects stay as they are." : "In Claude, say: Update my Resplash Design app. Claude publishes the latest version to this same artifact, and your projects stay as they are."),
     h("div", { class: "row" }, h("button", { class: "btn", onclick: boot }, "Check again"))))
 }
+
+window.addEventListener("focus", () => { checkFocus(); sync() })
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { checkFocus(); sync() } })
+window.addEventListener("hashchange", () => {
+  if (/(?:^#|&)handoff=/.test(location.hash || "")) return location.reload()
+  const want = wantedProject()
+  if (!want || want === S.pid) return
+  if (S.view !== "app" || S.form === "account") { S.want = want; return }
+  S.want = want; loadProjects()
+})
 
 document.addEventListener("keydown", (e) => {
   if (S.view !== "app" || S.busy || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return

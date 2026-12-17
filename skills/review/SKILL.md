@@ -26,7 +26,7 @@ Each computer keeps one Resplash workspace id in `~/.resplash/workspace`. It hol
 
 Call `account_status` with that id. If the person is signed in, say so in one line. If not, carry on: an account is optional. When the person asks to sign in, call `account_sign_in` with an address they typed or confirmed, and tell them to open the link in the email.
 
-If the Resplash tools aren't available, the connector is missing. Tell the person to run `claude mcp add --transport http resplash https://mcp.resplash.site/mcp` and start a new session.
+If the Resplash tools aren't available, the connector is missing. Tell the person to add it and start a new session: in Claude Code, `claude mcp add --transport http resplash https://mcp.resplash.site/mcp`; in Codex, `codex mcp add resplash --url https://mcp.resplash.site/mcp`.
 
 ## 2. Get the screen's HTML
 
@@ -73,7 +73,7 @@ When you build a screen later, use `link_list` with the component's name to pick
 
 ## 3c. Build with the system
 
-When you build or change a screen in a project with a connected system:
+When you build or change a screen in a project with a connected system (the quality skill, `/resplash:quality`, covers the direction, the defaults to leave out and the last pass):
 
 - Read it first: `system_get` with `what: overview`, then `components`, `component` (with `platform`) and `tokens` as you need them. Use only what it returns.
 - If the screen needs something the system doesn't have, don't make a look-alike. Record it with `system_gap` (`action: add`, with the need, where it's needed and the nearest component), tell the person, and use the nearest component meanwhile.
@@ -82,8 +82,8 @@ When you build or change a screen in a project with a connected system:
 
 ## 4. Score
 
-1. Call `project_list`. Use the project named after this repository (its folder name), or create it with `project_create`.
-2. Call `frame_put` with the HTML. Name it after the route or file. To score a frame you sent before, pass its `frameId` so it becomes a new version and the history stays together.
+1. Call `project_list`. Use the project from `.resplash.json` (`projectId`) if there is one, or the project named after this repository (its folder name), or create it with `project_create`.
+2. Call `frame_put` with the HTML. Name it after the route or file. To score a frame you sent before, pass its `frameId` so it becomes a new version and the history stays together, with a one-line `summary` of what you changed.
 3. Call `gate_run` on the frame.
 
 Remember the project and frame ids for the rest of the session.
@@ -114,6 +114,7 @@ Use the cut titles and points exactly as `gate_run` returns them. If it returned
 
 - **Comments.** People pin comments to elements in the app. Before you change a screen, read `comments_list` for it. Make what each comment asks in the source, then answer in its thread with `comment_add` (`parentId`, and your `agentName`): say what you changed and in which version. Then close it with `comment_resolve`, with a short note. Comments that @-mention you are meant for you.
 - **Change notes.** A quick edit in the app (a text edit, a token swap, a spacing step) saves a new version and leaves a change note. `changes_list` gives each one as a markdown patch. Make the same change in the source with the system's own token or step, then call `change_applied` with where you made it.
+- **Your changes are reviewed.** A new version you save with `frameId` waits for the person: the app shows it next to the version before it, with what changed outlined and both scores, and they keep one. Tell them it's there to review. Before you build on that frame, read `review` in `frame_get`: `pending` means they haven't chosen; `reverted` means they kept the version before, which is now the latest version, so work from it and don't bring the change back unasked. Call `frame_review` only with their own choice.
 - **Sign-off.** Only a person signs off a frame, in the app or by telling you; then call `frame_signoff`. A new version needs a new sign-off. With `requireSignoff` in `.resplash.json`, CI fails a change to a linked page whose frame isn't signed off.
 - **House rules from repeated fixes.** When `rule_suggestions` has an entry, the team has fixed the same cut by hand three times. Offer it in their words ("You've fixed this by hand 3 times. Make it a house rule?"), and call `rule_adopt` only on a yes.
 
@@ -123,7 +124,7 @@ When the person asks for references, or a cut would land better next to how othe
 
 Show the best few results with their source, and attach only the ones the person picks with `reference_add`: `source`, `title`, the reference's own `url`, the preview `imageUrl` and its `expiresAt` when the source gives one (Mobbin image links last 30 days), and a one-line `note` on why it fits. Pass `frameId` for this screen, or leave it out for the whole project. Links the person pastes work the same way, with `source: "Link"`.
 
-If no such connector is there, say which ones work and that they add them in their own Claude, or offer to use links they paste.
+If no such connector is there, say which ones work and that they add them in their own Claude or Codex, or offer to use links they paste.
 
 ## 6. Accept cuts
 
@@ -135,6 +136,17 @@ For each cut the person accepts:
 
 When the edits are done, fetch the page again, send it with the same `frameId`, and run `gate_run` once more. Report the new score next to the old one.
 
+## 8. Open the canvas
+
+The end of setup on every surface, and how the person sees a project. Do it once, at the end of the first review in a repo, and whenever the person asks to open Resplash, the app or the canvas.
+
+1. **Pick the project.** Use `projectId` from `.resplash.json` at the repo root if that project is in `project_list`. Otherwise use the project named after this repository (its folder name). If there's none, make it with `project_create` under that name.
+2. **Look for the installed app.** On a Mac, list `~/Applications/Claude Apps`: the Resplash Design app is installed if it's there. Elsewhere, assume it isn't.
+3. **Call `canvas_open`** with the workspace id, the `projectId` and `installedApp`. It records the project as the one Resplash apps on this workspace switch to, and says where to open it. `open` is `app` only when a copy of the app that can switch projects has opened this same workspace, which means it's signed in to the same Resplash account. Otherwise it's `browser`, even when the agent is signed in: the app may have skipped sign-in or use another account.
+4. **Follow its `steps`.** Ask before you run the command that opens the app or the browser. If `say` isn't empty, tell the person in one line, in your own words. When `update` is true, the app on this computer is too old to switch projects: offer to update it as the steps say, and open the canvas meanwhile. Don't promise the app will show the project.
+
+Sign-in happens in the app or the canvas, not here: it's offered there first, with Skip, and it never says an account is required. Don't ask for the person's email for it. The canvas link works once, for 10 minutes; call `canvas_open` again for a fresh one.
+
 ## 7. When something fails
 
 | Error | What to say |
@@ -143,4 +155,5 @@ When the edits are done, fetch the page again, send it with the same `frameId`, 
 | `not_found` on a project or frame | The id is stale. List the projects again and carry on. |
 | `limit_reached` | The workspace hit a limit (50 projects, 200 frames a project, 200 versions a frame). Say which, and offer to score in an existing frame. |
 | `upgrade_required` | Tell the person to update the plugin: `/plugin update resplash@resplash`. |
+| `link_expired` (in the canvas) | The canvas link was used or is older than 10 minutes. Call `canvas_open` again. |
 | Anything else | Show the error message and stop. |
