@@ -108,6 +108,22 @@ It reads `.resplash.json` (`{ "projectId": "p_…" }`). Ask Claude for a token w
 
 On a pull request, only the changed lines are checked. Findings show as annotations with a job summary, and errors fail the job. `resplash-ignore <rule>: <reason>` skips a line; the reason is required. Or run `/resplash:ci` in Claude Code, or `resplash:ci` in Codex, to set it all up.
 
+## Let your agents reach your computer (Resplash team)
+
+For people who build Resplash with a dev MCP account (developers, admins and superadmins). Sign a computer in once, on Windows or a Mac, and the agents you connected to the dev MCP can work on it: list, read, search and edit files, run commands such as the tests, and start Claude Code or Codex headless.
+
+```
+npx github:resplashlabs/resplash-app login                 # approve the code it shows in the team space
+npx github:resplashlabs/resplash-app allow C:\code\site    # each folder agents may work in, one by one
+npx github:resplashlabs/resplash-app connect               # keep it running while agents work; Ctrl-C stops
+```
+
+- The computer holds the connection: it asks Resplash for work and runs it here. Nothing connects in.
+- Files are read and written only inside the allowed folders, and commands start in one. A command runs as you and can reach further, so deleting, pushing, installing and starting a local agent wait for your yes in the team space (Machines), which works from a phone. Only you, signed in there, can say yes.
+- Each agent gets nothing here until you choose, in the team space (Agents): reading only, or everything.
+- `resplash pause` stops new commands at once; resume in the team space. `resplash logout` removes the computer.
+- Every command, answer and pause is in the log under Machines. The token is kept in `~/.resplash`, readable only by you.
+
 ## Install in the Claude app
 
 The app runs as an artifact in your own Claude account and talks to the Resplash connector through that account. Add the connector first: Settings, then Connectors, add a custom connector named `Resplash` with the URL `https://mcp.resplash.site/mcp`. Then ask Claude: Install the Resplash Design app. The connector serves the same app skill, and Claude publishes the shell into your own account.

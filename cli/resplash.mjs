@@ -14,6 +14,18 @@
  *   npx github:resplashlabs/resplash-app claude-md --yes          adds it without asking (for an agent the person already said yes to)
  *   npx github:resplashlabs/resplash-app claude-md --remove       takes it out again
  *
+ * Your computer, for your agents through the Resplash dev MCP (developers, admins and superadmins):
+ *
+ *   npx github:resplashlabs/resplash-app login                    signs this computer in: approve the code in the team space
+ *   npx github:resplashlabs/resplash-app allow <folder…>          lets agents work in a folder, one by one (disallow, folders)
+ *   npx github:resplashlabs/resplash-app connect                  keeps the connection and runs what agents ask; Ctrl-C stops
+ *   npx github:resplashlabs/resplash-app pause                    stops new commands at once (resume in the team space)
+ *   npx github:resplashlabs/resplash-app status | logout
+ *
+ *   Deleting, pushing, installing and starting a local agent wait for your yes in
+ *   the team space. Files stay inside the allowed folders; a shell command runs
+ *   as you. More in cli/machine.mjs.
+ *
  * From the installed plugin folder, the third-party design skills it bundles (/resplash:pack):
  *
  *   node cli/resplash.mjs pack                         lists them, with their source and licence (--json)
@@ -40,6 +52,8 @@ import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+
+import { MACHINE_COMMANDS, machineCommand } from "./machine.mjs"
 
 // The package's own version, so a release that bumps package.json can't leave this behind.
 const VERSION = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version
@@ -378,6 +392,7 @@ else if (cmd === "design-md") await designMd()
 else if (cmd === "init") init()
 else if (cmd === "pack") pack()
 else if (cmd === "claude-md") await claudeMd()
+else if (MACHINE_COMMANDS.includes(cmd)) await machineCommand(cmd, argv, { server: SERVER, version: VERSION, opt, flag })
 else if (cmd === "version" || flag("--version")) process.stdout.write(`${VERSION}\n`)
 else {
   process.stdout.write(fs.readFileSync(new URL(import.meta.url), "utf8").split("*/")[0].replace(/^#!.*\n\/\*\*\n/, "").replace(/^ \* ?/gm, "") + "\n")
