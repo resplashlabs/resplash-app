@@ -174,6 +174,9 @@ button{cursor:pointer}
 .btn:hover{background:var(--surface-3)}
 .btn:disabled{opacity:.5;cursor:default}
 .btn.p{background:var(--slash);color:var(--on-slash);border-color:transparent;font-weight:600}
+input[type=file]{font:inherit;font-size:var(--rs-text-xs);color:var(--fg-3)}
+input[type=file]::file-selector-button{height:var(--rs-control);margin-right:8px;padding:0 10px;border:1px solid var(--line-strong);border-radius:var(--rs-radius-sm);background:var(--surface-2);color:var(--fg-1);font:inherit;font-size:var(--rs-text-sm);cursor:pointer}
+input[type=file]::file-selector-button:hover{background:var(--surface-3)}
 .btn.p:hover{filter:brightness(1.06)}
 .btn.g{border-color:transparent;background:none;color:var(--fg-2)}
 .btn.g:hover{background:var(--surface-3);color:var(--fg-1)}
@@ -268,6 +271,8 @@ code.url{font:var(--rs-text-xs)/1.4 var(--rs-font-mono-stack);background:var(--s
 .opt.won{border-color:var(--slash)}
 .opt.lost{opacity:.6}
 .stage .opt iframe{position:static;inset:auto;width:100%;height:auto;flex:1;min-height:300px;border:1px solid var(--line);border-radius:var(--rs-radius-sm);background:#fff} /* ds-ignore raw-colour: the frame's own canvas, white like a browser tab until the page paints */
+.stage .opt .fitw{position:relative;flex:1;min-height:300px;overflow:hidden;border:1px solid var(--line);border-radius:var(--rs-radius-sm)}
+.stage .opt .fitw iframe{position:absolute;left:0;top:0;flex:none;min-height:0;border:0;border-radius:0;transform-origin:0 0}
 .opt dl{margin:0;display:grid;gap:4px}
 .opt dt{color:var(--fg-3);font-size:var(--rs-text-2xs)}
 .opt dd{margin:0 0 4px;color:var(--fg-2);font-size:var(--rs-text-xs)}
@@ -329,7 +334,7 @@ select{height:var(--rs-control-sm);background:var(--surface-2);border:1px solid 
 <div id="root"></div>
 <script>
 "use strict"
-const SHELL_VERSION = "0.7.0"
+const SHELL_VERSION = "0.7.1"
 const CFG = JSON.parse(document.getElementById("resplash-config").textContent)
 const S = { view: "boot", reason: "", note: "", server: CFG.server, anon: "", keeps: true, projects: [], pid: null, system: null, frames: [], fid: null, frame: null, result: null, skipped: new Set(), busy: "", history: [], refs: [], form: null, install: "unavailable", inApp: false, account: null, signin: null, mode: "frame", map: null, decisions: [], pick: [], cmp: null, cmpHtml: {}, choosing: null, zoom: 1, pan: { x: 0, y: 0 }, point: false, sel: null, editing: null, comments: [], focusThread: null, suggestions: [], dismissed: [], tokens: null, pendingChanges: 0, browser: false, want: null, tabWs: false, lastFocus: null, pendingFocus: null, vw: "fit", fz: 1, fpan: { x: 0, y: 0 }, versions: [], versionsTotal: 0, vpick: [], token: "", preview: null, previewOk: null, dmd: null, thumbs: false, mapSeq: 0, review: null, later: [], waiting: null }
 let pollTimer = 0
@@ -1409,9 +1414,13 @@ async function openReview(fid) {
 function reviewStates(a, b) {
   const list = (f) => (f.states && f.states.length ? f.states.map((x) => ({ key: x.name + "@" + (x.width || ""), name: x.name, width: x.width, html: x.html == null ? f.html : x.html })) : [{ key: "page", name: "Page", width: null, html: f.html }])
   const xa = list(a), xb = list(b), keys = [...new Set([...xb.map((x) => x.key), ...xa.map((x) => x.key)])]
-  const single = xa.length === 1 && xb.length === 1
+  // One state on each side is the same view, however it's named (a plain page that became one captured state): pair it once.
+  if (xa.length === 1 && xb.length === 1) {
+    const was = xa[0], is = xb[0], marks = markChanges(was.html, is.html)
+    return [{ key: is.key, name: is.name, width: is.width || was.width, added: false, removed: false, marks, before: { html: was.html, marked: marks.before }, after: { html: is.html, marked: marks.after } }]
+  }
   return keys.map((key) => {
-    const was = single ? xa[0] : xa.find((x) => x.key === key), is = single ? xb[0] : xb.find((x) => x.key === key)
+    const was = xa.find((x) => x.key === key), is = xb.find((x) => x.key === key)
     const marks = markChanges(was ? was.html : "", is ? is.html : "")
     return { key, name: (is || was).name, width: (is || was).width, added: !was, removed: !is, marks, before: { html: was ? was.html : "", marked: marks.before }, after: { html: is ? is.html : "", marked: marks.after } }
   })
@@ -1504,7 +1513,7 @@ function reviewView() {
   const changedStates = R.states.filter(differs)
   const side = (x, result, label, after) => h("div", { class: "opt" },
     h("div", { class: "top row" }, h("b", { class: "grow" }, label), scoreTag(result.score), after ? delta(R.before.result.score, result.score) : null),
-    preview(R.show ? x.marked : x.html))
+    preview(R.show ? x.marked : x.html, st.width))
   const what = st.added ? "This state is new in the change." : st.removed ? "The change removes this state." : n ? n + (n === 1 ? " change" : " changes") + " outlined in both versions" + (m.styles ? ", and the page's styles changed" : "") + "." : m.styles ? "Only the page's styles changed." : "No difference in this state's markup or styles."
   return [h("div", { class: "cmp rv" },
     h("h1", null, "Your agent changed " + nameOf(R.fid)),
@@ -1587,10 +1596,22 @@ function mapView() {
       h("button", { class: "btn g sm", "aria-label": "Zoom in", onclick: () => { S.zoom = Math.min(2, S.zoom * 1.25); applyZoom(world) } }, "+")))
   return [canvas]
 }
-function preview(html) {
+/** A page in a sandbox. With a width, it renders at that width (a captured 375px state lays out as mobile) and scales down to fit its column. */
+function preview(html, width) {
   const f = h("iframe", { sandbox: "", title: "Option preview", referrerpolicy: "no-referrer" })
   f.srcdoc = framed(html)
-  return f
+  if (!width) return f
+  const box = h("div", { class: "fitw" }, f)
+  f.style.width = width + "px"
+  const fit = () => {
+    const w = box.clientWidth, ht = box.clientHeight
+    if (!w) return
+    const k = Math.min(1, w / width)
+    f.style.transform = "scale(" + k + ")"
+    f.style.height = Math.ceil(ht / k) + "px"
+  }
+  new ResizeObserver(fit).observe(box)
+  return box
 }
 function compareView() {
   if (S.cmp === "new") {
@@ -1675,8 +1696,25 @@ function render() {
     if (view.dataset.k !== key) { view.dataset.k = key; redraw(view, [S.mode, S.cmp, S.choosing, S.pick.join(",")].join(":"), S.mode === "map" ? mapView() : S.mode === "review" ? reviewView() : S.mode === "versions" ? versionsView() : S.mode === "preview" ? previewView() : compareView()) }
   }
   redraw(document.getElementById("insp"), [S.mode, S.fid, S.sel && S.sel.selector, S.editing, S.cmp].join(":"), (S.mode === "frame" ? [...(S.fid ? railBlocks() : []), ...inspector(), ...(S.fid ? versionBlocks() : [])] : S.mode === "review" ? reviewInspector() : S.mode === "versions" || S.mode === "preview" ? versionBlocks() : canvasInspector()).filter(Boolean))
+  oneKeyAction()
   applyStage()
   drawPins()
+}
+
+/**
+ * The slash (lime) marks one key action per view (DESIGN.md, colour). Views compose blocks that each
+ * bring a primary button, so after every render the one that matters keeps it, in this order: an open
+ * form, the main view (a review, comparison or the map), the first in the inspector (the top cut), the
+ * toolbar. The rest become ordinary buttons until that changes; they're restored first on each pass,
+ * because the inspector isn't redrawn when only the form above it closes.
+ */
+function oneKeyAction() {
+  for (const b of document.querySelectorAll(".btn.p0")) b.classList.replace("p0", "p")
+  const visible = (sel) => [...document.querySelectorAll(sel)].filter((b) => b.offsetParent !== null)
+  const order = ["#pane:not([hidden]) .btn.p", "#view .btn.p", "#insp .btn.p", "#bar .btn.p", "#side .btn.p"]
+  const keep = order.map((sel) => visible(sel)[0]).find(Boolean)
+  if (!keep) return
+  for (const b of visible(".app .btn.p")) if (b !== keep) b.classList.replace("p", "p0")
 }
 
 function sidebar() {

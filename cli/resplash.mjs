@@ -53,6 +53,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 
+import { globRe } from "./glob.mjs"
 import { MACHINE_COMMANDS, machineCommand } from "./machine.mjs"
 
 // The package's own version, so a release that bumps package.json can't leave this behind.
@@ -86,21 +87,6 @@ function git(args) {
   } catch (e) {
     die(`git ${args.join(" ")} failed: ${String(e.stderr || e.message).trim().split("\n")[0]}`)
   }
-}
-
-/** A glob as a regex: ** for any folders, * within one name. */
-function globRe(glob) {
-  let re = ""
-  for (let i = 0; i < glob.length; i++) {
-    const c = glob[i]
-    if (c === "*" && glob[i + 1] === "*") {
-      re += glob[i + 2] === "/" ? "(?:.*/)?" : ".*"
-      i += glob[i + 2] === "/" ? 2 : 1
-    } else if (c === "*") re += "[^/]*"
-    else if (c === "?") re += "[^/]"
-    else re += c.replace(/[.+^${}()|[\]\\]/g, "\\$&")
-  }
-  return new RegExp(`^${re}$`)
 }
 
 function readConfig(file) {
@@ -137,8 +123,8 @@ function changedLines(ref) {
 }
 
 function collect(config, paths, changed) {
-  const include = (config.include ?? []).map(globRe)
-  const exclude = [...DEFAULT_EXCLUDE, ...(config.exclude ?? [])].map(globRe)
+  const include = (config.include ?? []).map((g) => globRe(g))
+  const exclude = [...DEFAULT_EXCLUDE, ...(config.exclude ?? [])].map((g) => globRe(g))
   const tracked = changed ? [...changed.keys()] : git(["ls-files", "-z", "--cached", "--others", "--exclude-standard", ...paths]).split("\0").filter(Boolean)
   return tracked.filter((f) => {
     if (!SOURCE.test(f)) return false
