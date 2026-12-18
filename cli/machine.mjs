@@ -148,6 +148,12 @@ function killTree(child) {
   }
 }
 
+/** Where a command lives on the PATH, or null: the first match `where` (Windows) or `which` gives. */
+function commandPath(name) {
+  const r = spawnSync(WIN ? "where" : "which", [name], { encoding: "utf8", windowsHide: true })
+  return r.status === 0 ? (r.stdout.split(/\r?\n/).map((x) => x.trim()).find(Boolean) ?? null) : null
+}
+
 function hasCommand(name) {
   const r = spawnSync(WIN ? "where" : "which", [name], { stdio: "ignore", windowsHide: true })
   return r.status === 0
@@ -193,16 +199,28 @@ function runShell(cmd) {
 function startAgent(cmd) {
   const a = cmd.args
   const cwd = a.cwd ? allowedPath(a.cwd).abs : allowedPath(folders()[0]).abs
-  const bin = a.agent === "codex" ? "codex" : "claude"
+  const bin = a.agent === "codex" ? "codex" : a.agent === "antigravity" ? "agy" : "claude"
   if (!hasCommand(bin)) throw new Error(`${bin} isn't installed on this computer, or isn't on its PATH.`)
   const id = `run_${randomBytes(6).toString("hex")}`
   fs.mkdirSync(RUNS, { recursive: true, mode: 0o700 })
   const logFile = path.join(RUNS, `${id}.log`)
   const fd = fs.openSync(logFile, "a", 0o600)
-  // The prompt goes in on stdin, so nothing an agent wrote is ever parsed by a shell.
-  const line = a.agent === "codex" ? "codex exec -" : "claude -p"
-  const child = spawn(line, { cwd, env: process.env, shell: true, windowsHide: true, stdio: ["pipe", fd, fd] })
-  child.stdin.end(a.prompt)
+  let child
+  if (bin === "agy") {
+    // Antigravity takes the prompt as an argument, not on stdin. It's started directly, never through a
+    // shell, so nothing an agent wrote is parsed as a command; a script launcher (agy.cmd) would need a shell.
+    const exe = commandPath("agy")
+    if (!exe || (WIN && !/\.exe$/i.test(exe))) {
+      fs.closeSync(fd)
+      throw new Error(`agy on this computer is ${exe ?? "missing"}, not a program Resplash can start without a shell. Install the Antigravity CLI with its installer, which puts agy.exe on the PATH.`)
+    }
+    child = spawn(exe, ["-p", a.prompt], { cwd, env: process.env, shell: false, windowsHide: true, stdio: ["ignore", fd, fd] })
+  } else {
+    // The prompt goes in on stdin, so nothing an agent wrote is ever parsed by a shell.
+    const line = bin === "codex" ? "codex exec -" : "claude -p"
+    child = spawn(line, { cwd, env: process.env, shell: true, windowsHide: true, stdio: ["pipe", fd, fd] })
+    child.stdin.end(a.prompt)
+  }
   const rec = { id, kind: "agent", summary: cmd.summary, since: new Date().toISOString(), child, log: logFile, cwd, agent: bin }
   running.set(id, rec)
   child.on("close", (code) => {
@@ -211,7 +229,12 @@ function startAgent(cmd) {
     writePrivate(path.join(RUNS, `${id}.json`), { id, agent: bin, cwd, since: rec.since, ended: new Date().toISOString(), exitCode: code })
   })
   child.on("error", (e) => fs.appendFileSync(logFile, `\nCouldn't start ${bin}: ${e.message}\n`))
-  return { run: id, started: true, agent: bin, cwd, note: bin === "claude" ? "Claude Code runs headless with the permissions in that folder's .claude settings; it can't ask for more. Follow it with machine_agent_status." : "Follow it with machine_agent_status." }
+  const NOTE = {
+    claude: "Claude Code runs headless with the permissions in that folder's .claude settings; it can't ask for more.",
+    agy: "Antigravity runs headless with the permissions in its settings (permissions.allow); it can't ask for more, and calls it isn't allowed to make are skipped.",
+    codex: "",
+  }
+  return { run: id, started: true, agent: bin, cwd, note: `${NOTE[bin]} Follow it with machine_agent_status.`.trim() }
 }
 
 /** The last max bytes of a file, read from its end, however long it has grown. */
