@@ -110,7 +110,7 @@ On a pull request, only the changed lines are checked. Findings show as annotati
 
 ## Let your agents reach your computer (Resplash team)
 
-For people who build Resplash with a dev MCP account (developers, admins and superadmins). Sign a computer in once, on Windows or a Mac, and the agents you connected to the dev MCP can work on it: list, read, search and edit files, run commands such as the tests, and start Claude Code or Codex headless.
+For people who build Resplash with a dev MCP account (developers, admins and superadmins). Sign a computer in once, on Windows or a Mac, and the agents you connected to the dev MCP can work on it: list, read, search and edit files, run commands such as the tests, and start Codex (`codex exec`), Antigravity (`agy -p`) or Claude Code (`claude -p`) headless. An agent is only ever started on your computer when you set it to be, under "When it's given work" in Agents.
 
 ```
 npx github:resplashlabs/resplash-app login                 # approve the code it shows in the team space
