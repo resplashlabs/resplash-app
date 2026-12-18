@@ -28,16 +28,21 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 
+import { globRe } from "./glob.mjs"
+
 const HOME = process.env.RESPLASH_HOME || path.join(os.homedir(), ".resplash")
 const CONFIG = path.join(HOME, "machine.json")
 const FOLDERS = path.join(HOME, "folders.json")
 const RUNS = path.join(HOME, "runs")
+const LEDGER = path.join(HOME, "started.json")
 const WIN = process.platform === "win32"
 const OS = WIN ? "windows" : process.platform === "darwin" ? "mac" : process.platform === "linux" ? "linux" : "other"
 const SKIP_DIRS = new Set(["node_modules", ".git", ".next", "dist", "build", "out", "coverage", ".turbo", ".vercel", ".dart_tool", ".venv", "__pycache__", "target"])
 const MAX_READ = 5_000_000
 const MAX_OUTPUT = 100_000
 const MAX_SHELLS = 4
+const MAX_LIST = 1000
+const MAX_SCAN = 20_000
 
 // ------------------------------------------------------------------ helpers
 
@@ -83,14 +88,25 @@ function within(child, parent) {
   const rel = path.relative(norm(parent), norm(child))
   return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel))
 }
-/** The real path of p, or of its nearest existing ancestor joined with the rest, so a symlink can't lead out. */
-function realish(p) {
+/**
+ * The real path of p, so a symlink can't lead out of a folder: each link on the way is followed,
+ * a dangling one too (writing through it would create its target), and what doesn't exist yet is
+ * joined onto the real path of what does.
+ */
+function realish(p, depth = 0) {
+  if (depth > 40) throw new Error(`${p} goes through too many links.`)
   let cur = path.resolve(p)
   const rest = []
   for (;;) {
     try {
       return path.join(fs.realpathSync.native(cur), ...rest.reverse())
     } catch {
+      let link = null
+      try {
+        if (fs.lstatSync(cur).isSymbolicLink()) link = fs.readlinkSync(cur)
+      } catch {}
+      // A link whose target is missing: carry on from where it points.
+      if (link !== null) return realish(path.join(path.resolve(path.dirname(cur), link), ...rest.reverse()), depth + 1)
       const up = path.dirname(cur)
       if (up === cur) return path.resolve(p)
       rest.push(path.basename(cur))
@@ -108,21 +124,6 @@ export function allowedPath(raw, list = folders()) {
   const home = list.find((f) => within(abs, realish(f)))
   if (!home) throw new Error(`${raw} is outside the folders allowed on this computer: ${list.join(", ")}.`)
   return { abs, folder: home }
-}
-
-/** A glob as a regex: ** for any folders, * within one name. */
-function globRe(glob) {
-  let re = ""
-  for (let i = 0; i < glob.length; i++) {
-    const c = glob[i]
-    if (c === "*" && glob[i + 1] === "*") {
-      re += glob[i + 2] === "/" ? "(?:.*/)?" : ".*"
-      i += glob[i + 2] === "/" ? 2 : 1
-    } else if (c === "*") re += "[^/]*"
-    else if (c === "?") re += "[^/]"
-    else re += c.replace(/[.+^${}()|[\]\\]/g, "\\$&")
-  }
-  return new RegExp(`^${re}$`, WIN ? "i" : "")
 }
 
 const isBinary = (buf) => buf.subarray(0, 8000).includes(0)
@@ -159,7 +160,8 @@ function shellFor(kind) {
     return { file: ps, args: (c) => ["-NoProfile", "-NonInteractive", "-Command", c] }
   }
   if (kind === "bash" || (kind === "default" && fs.existsSync("/bin/bash"))) return { file: WIN ? "bash" : "/bin/bash", args: (c) => ["-lc", c] }
-  return { file: "/bin/sh", args: (c) => ["-c", c] }
+  // On Windows, sh is whichever one is on the PATH (Git for Windows ships one).
+  return { file: WIN ? "sh" : "/bin/sh", args: (c) => ["-c", c] }
 }
 
 function runShell(cmd) {
@@ -212,6 +214,20 @@ function startAgent(cmd) {
   return { run: id, started: true, agent: bin, cwd, note: bin === "claude" ? "Claude Code runs headless with the permissions in that folder's .claude settings; it can't ask for more. Follow it with machine_agent_status." : "Follow it with machine_agent_status." }
 }
 
+/** The last max bytes of a file, read from its end, however long it has grown. */
+function readTail(file, max) {
+  const fd = fs.openSync(file, "r")
+  try {
+    const size = fs.fstatSync(fd).size
+    const len = Math.min(size, max)
+    const buf = Buffer.alloc(len)
+    fs.readSync(fd, buf, 0, len, size - len)
+    return `${size > max ? "…" : ""}${buf.toString("utf8")}`
+  } finally {
+    fs.closeSync(fd)
+  }
+}
+
 function runStatus(cmd) {
   const id = String(cmd.args.run ?? "")
   if (!/^run_[0-9a-f]{12}$/.test(id)) throw new Error("No run with that id.")
@@ -219,14 +235,14 @@ function runStatus(cmd) {
   if (!fs.existsSync(logFile)) throw new Error("No run with that id on this computer.")
   const live = running.get(id)
   const ended = readJson(path.join(RUNS, `${id}.json`), null)
-  const text = fs.readFileSync(logFile, "utf8")
-  return { run: id, running: Boolean(live), ...(ended ? { exitCode: ended.exitCode, ended: ended.ended } : {}), output: tail(text, 20_000) }
+  return { run: id, running: Boolean(live), ...(ended ? { exitCode: ended.exitCode, ended: ended.ended } : {}), output: readTail(logFile, 20_000) }
 }
 
 function listDir(cmd) {
   const { abs } = allowedPath(cmd.args.path)
   if (!fs.statSync(abs).isDirectory()) throw new Error(`${cmd.args.path} isn't a folder.`)
-  const entries = fs.readdirSync(abs, { withFileTypes: true }).slice(0, 1000).map((e) => {
+  const all = fs.readdirSync(abs, { withFileTypes: true })
+  const entries = all.slice(0, MAX_LIST).map((e) => {
     let size, modified
     try {
       const st = fs.statSync(path.join(abs, e.name))
@@ -235,7 +251,7 @@ function listDir(cmd) {
     } catch {}
     return { name: e.name, kind: e.isDirectory() ? "folder" : e.isSymbolicLink() ? "link" : "file", ...(size !== undefined ? { size } : {}), ...(modified ? { modified } : {}) }
   })
-  return { path: abs, entries: entries.sort((x, y) => (x.kind === y.kind ? x.name.localeCompare(y.name) : x.kind === "folder" ? -1 : 1)) }
+  return { path: abs, entries: entries.sort((x, y) => (x.kind === y.kind ? x.name.localeCompare(y.name) : x.kind === "folder" ? -1 : 1)), total: all.length, ...(all.length > MAX_LIST ? { complete: false, note: `Showing ${MAX_LIST} of ${all.length} entries. List a folder inside it, or search, to see the rest.` } : { complete: true }) }
 }
 
 function readFile(cmd) {
@@ -287,10 +303,10 @@ function search(cmd) {
     throw new Error(`That isn't a valid regular expression: ${e.message}`)
   }
   const match = re ? (l) => re.test(l) : (l) => l.includes(a.pattern)
-  const glob = a.glob ? globRe(a.glob) : null
+  const glob = a.glob ? globRe(a.glob, { ignoreCase: WIN }) : null
   const matches = []
   let scanned = 0
-  const full = () => matches.length >= 200 || scanned > 20_000
+  const full = () => matches.length >= 200 || scanned >= MAX_SCAN
   const scanFile = (p, rel) => {
     if (glob && !glob.test(rel)) return
     scanned++
@@ -325,7 +341,8 @@ function search(cmd) {
     if (fs.statSync(r).isFile()) scanFile(r, path.basename(r))
     else walk(r, r)
   }
-  return { matches, filesScanned: scanned, ...(matches.length >= 200 ? { note: "Stopped at 200 matches; narrow the path, pattern or glob." } : {}) }
+  const stopped = matches.length >= 200 ? "Stopped at 200 matches" : scanned >= MAX_SCAN ? `Stopped after ${MAX_SCAN} files, before the end` : null
+  return { matches, filesScanned: scanned, complete: !stopped, ...(stopped ? { note: `${stopped}: files not searched may also match. Narrow the path, pattern or glob.` } : {}) }
 }
 
 function remove(cmd) {
@@ -368,7 +385,9 @@ export async function execute(cmd) {
 function openBrowser(url) {
   try {
     const [file, args] = WIN ? ["cmd", ["/c", "start", '""', url]] : process.platform === "darwin" ? ["open", [url]] : ["xdg-open", [url]]
-    spawn(file, args, { stdio: "ignore", detached: true, windowsHide: true }).unref()
+    const child = spawn(file, args, { stdio: "ignore", detached: true, windowsHide: true })
+    child.on("error", () => {}) // No browser launcher: the link is printed, so the person opens it themselves.
+    child.unref()
   } catch {}
 }
 
@@ -430,16 +449,40 @@ function allow(argv, add) {
   writePrivate(FOLDERS, { folders: list })
 }
 
+/** The commands this computer has started, kept on disk, so a command handed over again (its first answer lost, or after a restart) never runs twice. */
+function ledger() {
+  const seen = new Map(Object.entries(readJson(LEDGER, {})))
+  const save = () => {
+    const keep = [...seen.entries()].filter(([, at]) => Date.now() - at < 24 * 3600_000).slice(-500)
+    writePrivate(LEDGER, Object.fromEntries(keep))
+  }
+  return { has: (id) => seen.has(id), add: (id) => (seen.set(id, Date.now()), save()) }
+}
+
 async function connect(version, flag) {
   const c = config() ?? fail("This computer isn't signed in. Run: resplash login")
   if (!folders().length) say("No folders are allowed yet, so agents can't do anything here. Run resplash allow <folder> in another terminal; connect picks it up.")
   say(`Connected as “${c.name}” for ${c.person}. Agents reach this computer while this runs; Ctrl-C stops it.`)
-  let lastActive = 0, backoff = 0, wasPaused = false, waitingShown = 0, inFlight = 0
+  let lastActive = 0, backoff = 0, wasPaused = false, waitingShown = 0
+  const started = ledger()
+  const live = new Set() // started here and not yet finished
+  const outbox = new Map() // id -> result not yet acknowledged by the server
   const queue = []
+
+  /** Sends one result until the server has it. A refusal that won't change (the command is gone) drops it; anything else is tried again. */
+  const deliver = async (id) => {
+    const res = outbox.get(id)
+    if (!res) return
+    const r = await post(c.server, "machine", { op: "result", id, ...res }, c.token).catch(() => null)
+    if (r?.status === 200 || (r?.status === 400 && /No command|wasn't handed/.test(r.body?.error ?? ""))) outbox.delete(id)
+    else if (r?.status === 401) fail(r.body.error ?? "This computer was removed. Run resplash login again.", 1)
+  }
+
   const runOne = async (cmd) => {
-    inFlight++
+    live.add(cmd.id)
+    started.add(cmd.id)
     say(`${stamp()}  ${cmd.agent?.name ?? "agent"}: ${cmd.summary}`)
-    const started = Date.now()
+    const t0 = Date.now()
     let res
     try {
       res = { ok: true, data: await execute(cmd) }
@@ -448,12 +491,9 @@ async function connect(version, flag) {
     }
     if (!res.ok) say(`${stamp()}    failed: ${res.error}`)
     else if (cmd.kind === "shell") say(`${stamp()}    exit ${res.data.exitCode}${res.data.timedOut ? " (timed out)" : ""} in ${res.data.ms} ms`)
-    for (let i = 0; i < 3; i++) {
-      const r = await post(c.server, "machine", { op: "result", id: cmd.id, ...res, ms: Date.now() - started }, c.token).catch(() => null)
-      if (r && r.status < 500) break
-      await sleep(2000)
-    }
-    inFlight--
+    outbox.set(cmd.id, { ...res, ms: Date.now() - t0 })
+    live.delete(cmd.id)
+    await deliver(cmd.id)
     lastActive = Date.now()
     pump()
   }
@@ -469,7 +509,8 @@ async function connect(version, flag) {
     setTimeout(() => process.exit(0), 300)
   })
   while (!stop) {
-    const report = { version, folders: folders(), running: [...running.values()].map(({ id, kind, summary, since }) => ({ id, kind, summary, since })) }
+    for (const id of outbox.keys()) await deliver(id)
+    const report = { version, folders: folders(), running: [...running.values()].map(({ id, kind, summary, since }) => ({ id, kind, summary, since })), unfinished: [...live, ...outbox.keys(), ...queue.map((q) => q.id)] }
     const r = await post(c.server, "machine", { op: "poll", report }, c.token).catch((e) => ({ status: 0, body: { error: e.message } }))
     if (r.status === 401) fail(r.body.error ?? "This computer was removed. Run resplash login again.", 1)
     if (r.status !== 200) {
@@ -485,13 +526,20 @@ async function connect(version, flag) {
     }
     if (r.body.waiting && r.body.waiting !== waitingShown) say(`${stamp()}  ${r.body.waiting} command(s) waiting for your yes in the team space: ${c.server}${r.body.approveAt}`)
     waitingShown = r.body.waiting
-    if (r.body.commands?.length) {
+    for (const cmd of r.body.commands ?? []) {
+      if (live.has(cmd.id) || outbox.has(cmd.id) || queue.some((q) => q.id === cmd.id)) continue
+      if (started.has(cmd.id)) {
+        // Started here before, but this run of connect has no result for it: connect was restarted while it ran.
+        outbox.set(cmd.id, { ok: false, error: "The computer's connection restarted while this ran, so its result is lost. Check its effects before running it again." })
+        await deliver(cmd.id)
+        continue
+      }
       lastActive = Date.now()
-      queue.push(...r.body.commands)
-      pump()
+      queue.push(cmd)
     }
-    if (flag("--once") && !inFlight && !queue.length) break
-    await sleep(Date.now() - lastActive < 60_000 || inFlight ? 1000 : 4000)
+    pump()
+    if (flag("--once") && !live.size && !queue.length && !outbox.size) break
+    await sleep(Date.now() - lastActive < 60_000 || live.size || outbox.size ? 1000 : 4000)
   }
 }
 
