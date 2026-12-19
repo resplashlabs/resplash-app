@@ -1,0 +1,42 @@
+# Releases the plugin when its version changes on main (RES-177): tags vX.Y.Z on the merge commit that
+# brought the version, so the tag always holds the code it names, and makes the GitHub release with that
+# version's section of CHANGELOG.md. Nobody creates the release by hand, so it can't point at older code.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: ["package.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Tag and release the new version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Release vX.Y.Z if it's new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          tag="v$version"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "$tag exists; nothing to release."
+            exit 0
+          fi
+          # This version's section of the changelog: from its heading to the next one.
+          awk -v v="$version" '$0 ~ "^## "v"( |$)" {on=1; next} /^## / {if (on) exit} on' CHANGELOG.md > notes.md || true
+          [ -s notes.md ] || echo "See CHANGELOG.md." > notes.md
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md
+          echo "Released $tag on $GITHUB_SHA."

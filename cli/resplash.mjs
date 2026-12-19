@@ -29,6 +29,7 @@
  * From the installed plugin folder, the third-party design skills it bundles (/resplash:pack):
  *
  *   node cli/resplash.mjs pack                         lists them, with their source and licence (--json)
+ *   node cli/resplash.mjs pack find <words…>           the skills that fit a task, best first (--json)
  *   node cli/resplash.mjs pack path <skill>            prints a skill's folder, to use it in place
  *   node cli/resplash.mjs pack install <skill…|all>    copies skills into .claude/skills (--dest <dir>, --force),
  *                                                      each with its LICENSE, notices and SOURCE.md
@@ -288,8 +289,26 @@ function packData() {
   return { dir, manifest, lock, skills }
 }
 
+/** The pack's skills ranked for a task: words in the id count most, then the area, then the use line. */
+export function packFind(skills, words) {
+  const terms = words.join(" ").toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 1 && !STOP.has(w))
+  if (!terms.length) return []
+  const stem = (w) => w.replace(/(ing|ies|es|s|ed)$/, "")
+  const hit = (text, t) => text.includes(t) || text.includes(stem(t))
+  return skills
+    .map((s) => {
+      const id = s.id.replace(/-/g, " "), area = (s.area || "").toLowerCase(), use = s.use.toLowerCase()
+      const score = terms.reduce((n, t) => n + (hit(id, t) ? 3 : 0) + (hit(area, t) ? 2 : 0) + (hit(use, t) ? 1 : 0), 0)
+      return { s, score }
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || a.s.id.localeCompare(b.s.id))
+    .map((x) => x.s)
+}
+const STOP = new Set(["a", "an", "and", "the", "for", "with", "to", "of", "in", "on", "my", "our", "make", "build", "add", "use", "page", "site"])
+
 function packPick(skills, ids) {
-  if (!ids.length) die(`Name a skill: ${skills.map((s) => s.id).join(", ")}, or all.`)
+  if (!ids.length) die(`Name a skill (pack lists them, pack find <task> searches them), or all.`)
   if (ids.includes("all")) return skills
   return ids.map((id) => skills.find((s) => s.id === id) ?? die(`No skill "${id}" in the pack. It has: ${skills.map((s) => s.id).join(", ")}.`))
 }
@@ -303,8 +322,17 @@ function pack() {
       process.stdout.write(JSON.stringify(out, null, 2) + "\n")
       return
     }
-    for (const s of skills) process.stdout.write(`${s.id}  (${s.src.name}, ${s.src.licence.spdx})\n    ${s.use}\n`)
-    process.stdout.write(`\n${skills.length} skills, each under its own licence. \`pack credits\` prints the licences and notices.\n`)
+    const areas = [...new Set(skills.map((s) => s.area || s.src.name))]
+    for (const a of areas) {
+      process.stdout.write(`\n## ${a}\n\n`)
+      for (const s of skills.filter((x) => (x.area || x.src.name) === a)) process.stdout.write(`${s.id}  (${s.src.name}, ${s.src.licence.spdx})\n    ${s.use}\n`)
+    }
+    process.stdout.write(`\n${skills.length} skills, each under its own licence. \`pack find <task>\` finds the ones for a job; \`pack credits\` prints the licences and notices.\n`)
+  } else if (sub === "find") {
+    const found = packFind(skills, argv.filter((a) => !a.startsWith("--"))).slice(0, Number(opt("--limit") ?? 8))
+    if (flag("--json")) return void process.stdout.write(JSON.stringify(found.map((s) => ({ id: s.id, area: s.area ?? null, source: s.src.name, use: s.use, folder: s.folder })), null, 2) + "\n")
+    if (!found.length) die("No pack skill fits those words. `pack` lists them all, by area.")
+    for (const s of found) process.stdout.write(`${s.id}  (${s.area ? s.area + ", " : ""}${s.src.name})\n    ${s.use}\n`)
   } else if (sub === "path") {
     for (const s of packPick(skills, argv.filter((a) => !a.startsWith("--")))) process.stdout.write(`${s.folder}\n`)
   } else if (sub === "credits") {
@@ -337,7 +365,7 @@ function pack() {
       for (const rel of entry.exec) fs.chmodSync(path.join(to, rel), 0o755)
       process.stdout.write(`Installed ${s.id} to ${to} (${s.src.name}, ${s.src.licence.spdx}). Its LICENSE${s.src.notices?.length ? ", NOTICE.md" : ""}${fs.existsSync(path.join(s.folder, "THIRD-PARTY-LICENSES.md")) ? ", THIRD-PARTY-LICENSES.md" : ""} and SOURCE.md stay with it.\n`)
     }
-  } else die(`pack ${sub}? Use pack, pack path <skill>, pack install <skill…|all> or pack credits.`)
+  } else die(`pack ${sub}? Use pack, pack find <task>, pack path <skill>, pack install <skill…|all> or pack credits.`)
 }
 
 /** The Resplash block for CLAUDE.md, generated from plugin/agents (npm run agents) next to this file. */

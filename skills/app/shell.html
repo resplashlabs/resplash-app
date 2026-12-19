@@ -103,6 +103,8 @@
   --line-strong: oklch(32.5% 0.008 150.0);
   --slash: oklch(84.8% 0.180 124.0);
   --slash-ink: oklch(84.8% 0.180 124.0);
+  --slash-hover: oklch(77.8% 0.169 124.0);
+  --slash-active: oklch(68.8% 0.151 124.0);
   --on-slash: oklch(20.0% 0.016 150.0);
   --danger: oklch(68.0% 0.160 32.0);
   --warning: oklch(81.0% 0.120 62.0);
@@ -204,12 +206,12 @@ textarea{min-height:180px;resize:vertical;font:var(--rs-text-xs)/1.5 var(--rs-fo
 code.url{font:var(--rs-text-xs)/1.4 var(--rs-font-mono-stack);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--rs-radius-sm);padding:6px 8px;flex:1;min-width:0;overflow-wrap:anywhere}
 .insp{border-left:1px solid var(--line);background:var(--surface-1);overflow:auto;min-height:0}
 .blk{padding:12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
-.blk h3{margin:0;font-size:var(--rs-text-xs);font-weight:500;color:var(--fg-3)}
+.blk h2{margin:0;font-size:var(--rs-text-xs);font-weight:500;color:var(--fg-3)}
 .ring{display:flex;align-items:center;gap:12px}
 .ring svg{transform:rotate(-90deg);flex:none}
 .ring circle{fill:none;stroke-width:5}
 .ring .tr{stroke:var(--surface-3)}
-.ring .ar{stroke-linecap:round;transition:stroke-dashoffset var(--rs-duration-slow) var(--rs-ease-cut)}
+.ring .ar{stroke-linecap:round}
 .ring .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:var(--rs-text-2xl);font-weight:600;font-variant-numeric:tabular-nums}
 .ring .lab{display:flex;flex-direction:column}
 .ring .lab b{font-weight:500}
@@ -220,8 +222,8 @@ code.url{font:var(--rs-text-xs)/1.4 var(--rs-font-mono-stack);background:var(--s
 .gate{display:grid;grid-template-columns:1fr auto;gap:4px 12px}
 .gate span{color:var(--fg-2)}
 .gate b{font-weight:500;font-variant-numeric:tabular-nums}
-.track{grid-column:span 2;position:relative;height:4px;border-radius:2px;background:var(--surface-3);overflow:hidden}
-.track i{position:absolute;inset:0 auto 0 0;border-radius:2px;transition:width var(--rs-duration-slow) var(--rs-ease-cut)}
+.track{grid-column:span 2;position:relative;height:4px;border-radius:var(--rs-radius-xs);background:var(--surface-3);overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:var(--rs-radius-xs)}
 .track u{position:absolute;top:0;bottom:0;width:1px;background:var(--fg-4)}
 .cut{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:var(--rs-radius-md);background:var(--surface-2)}
 .cut .h{display:flex;gap:8px;align-items:baseline}
@@ -230,6 +232,36 @@ code.url{font:var(--rs-text-xs)/1.4 var(--rs-font-mono-stack);background:var(--s
 .cut p{margin:0;color:var(--fg-3);font-size:var(--rs-text-xs)}
 .cut .ev{font:var(--rs-text-2xs)/1.5 var(--rs-font-mono-stack);color:var(--fg-3);overflow-wrap:anywhere}
 .muted{color:var(--fg-3)}
+.focus-layer{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:24px;background:color-mix(in oklab,var(--surface-0) 72%,transparent);backdrop-filter:blur(2px);animation:focus-in var(--rs-duration-base) var(--rs-ease-out)}
+.sheet{width:100%;max-width:640px;max-height:min(760px,calc(100vh - 48px));overflow:auto;background:var(--surface-1);border:1px solid var(--line-strong);border-radius:var(--rs-radius-lg);box-shadow:var(--shadow-float);padding:24px 32px 28px;outline:0}
+.sheet .card{max-width:none}
+@keyframes focus-in{from{opacity:0}to{opacity:1}}
+@media (max-width:640px){
+  .focus-layer{align-items:flex-end;padding:0}
+  .sheet{max-width:none;max-height:92vh;border-radius:var(--rs-radius-lg) var(--rs-radius-lg) 0 0;border-bottom:0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+  .sheet .src-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .src-card{padding:10px}
+  body:has(#focus) .toast{bottom:auto;top:16px}
+  .facts{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.card > p.muted:first-child{margin:0 0 -6px;font-size:var(--rs-text-xs)}
+.src-group{display:flex;flex-direction:column}
+.item.src-row{gap:12px}
+.card h2.src-h{margin:4px 0 -4px;font-size:var(--rs-text-sm);font-weight:500;color:var(--fg-2)}
+.src-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.src-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;text-align:left;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--rs-radius-md);color:var(--fg-3);font-size:var(--rs-text-xs);line-height:1.4;cursor:pointer}
+.src-card:hover{background:var(--surface-3);border-color:var(--line-strong)}
+.src-card:focus-visible{outline:2px solid var(--slash);outline-offset:1px}
+.src-card svg{margin-bottom:6px;fill:none;stroke:var(--fg-2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.src-card b{color:var(--fg-1);font-size:var(--rs-text-sm);font-weight:500}
+.src-name{flex:0 0 172px;color:var(--fg-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.src-reads{flex:1;min-width:0;color:var(--fg-3);font-size:var(--rs-text-xs);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.facts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0}
+.fact{display:flex;flex-direction:column;gap:2px}
+.fact dt{color:var(--fg-3);font-size:var(--rs-text-xs)}
+.fact dd{margin:0;color:var(--fg-1);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.notread summary{color:var(--fg-2);cursor:pointer}
+.notread ul{margin:6px 0 0;padding-left:18px;color:var(--fg-3);font-size:var(--rs-text-xs)}
 .hint{color:var(--fg-3);font-size:var(--rs-text-xs)}
 .refs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .refs li{display:flex;flex-direction:column;gap:2px}
@@ -290,7 +322,7 @@ code.url{font:var(--rs-text-xs)/1.4 var(--rs-font-mono-stack);background:var(--s
 .vs b{font-weight:600;font-variant-numeric:tabular-nums}
 /* ---------- review rails: pins, point and fix, comments (0.5.0) ---------- */
 .pins{position:absolute;inset:12px;z-index:1;pointer-events:none;overflow:hidden;border-radius:var(--rs-radius-md)}
-.pins .hl{position:absolute;border:1px solid var(--slash);background:color-mix(in oklab,var(--slash) 12%,transparent);border-radius:2px}
+.pins .hl{position:absolute;border:1px solid var(--slash);background:color-mix(in oklab,var(--slash) 12%,transparent);border-radius:var(--rs-radius-xs)}
 .pins .hl.sel{border-width:2px}
 .pin{position:absolute;pointer-events:auto;min-width:22px;height:22px;padding:0 6px;transform:translate(-50%,-50%);border-radius:11px 11px 11px 2px;border:0;background:var(--slash);color:var(--on-slash);font-size:var(--rs-text-2xs);font-weight:600;font-variant-numeric:tabular-nums;box-shadow:var(--shadow-float)}
 .pin.done{background:var(--surface-4);color:var(--fg-2)}
@@ -310,7 +342,7 @@ code.url{font:var(--rs-text-xs)/1.4 var(--rs-font-mono-stack);background:var(--s
 .toks h2{margin:8px 0 0;font-size:var(--rs-text-sm)}
 .tok{display:grid;grid-template-columns:220px 1fr;gap:2px 8px;align-items:center}
 .tok>span:first-child{display:flex;gap:6px;align-items:center;font:var(--rs-text-xs)/1.4 var(--rs-font-mono-stack);color:var(--fg-2)}
-.tok i{width:12px;height:12px;border-radius:3px;border:1px solid var(--line-strong);flex:none}
+.tok i{width:12px;height:12px;border-radius:var(--rs-radius-xs);border:1px solid var(--line-strong);flex:none}
 .tok .hint{grid-column:2}
 .sel-path{font:var(--rs-text-2xs)/1.5 var(--rs-font-mono-stack);color:var(--fg-3);overflow-wrap:anywhere}
 .thread{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:var(--rs-radius-md);background:var(--surface-2)}
@@ -324,7 +356,7 @@ code.url{font:var(--rs-text-xs)/1.4 var(--rs-font-mono-stack);background:var(--s
 .swatches{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .sw{display:flex;align-items:center;gap:6px;height:var(--rs-control-sm);padding:0 6px;border:1px solid var(--line);border-radius:var(--rs-radius-sm);background:var(--surface-2);font-size:var(--rs-text-2xs);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .sw:hover{border-color:var(--line-strong)}
-.sw i{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid var(--line-strong)}
+.sw i{width:12px;height:12px;border-radius:var(--rs-radius-xs);flex:none;border:1px solid var(--line-strong)}
 .sugg{border:1px solid var(--slash);border-radius:var(--rs-radius-md);padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--surface-2)}
 select{height:var(--rs-control-sm);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--rs-radius-sm);color:var(--fg-1);font:inherit;font-size:var(--rs-text-xs);padding:0 6px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;transition-duration:1ms!important}}
@@ -336,7 +368,7 @@ select{height:var(--rs-control-sm);background:var(--surface-2);border:1px solid 
 "use strict"
 const SHELL_VERSION = "0.7.1"
 const CFG = JSON.parse(document.getElementById("resplash-config").textContent)
-const S = { view: "boot", reason: "", note: "", server: CFG.server, anon: "", keeps: true, projects: [], pid: null, system: null, frames: [], fid: null, frame: null, result: null, skipped: new Set(), busy: "", history: [], refs: [], form: null, install: "unavailable", inApp: false, account: null, signin: null, mode: "frame", map: null, decisions: [], pick: [], cmp: null, cmpHtml: {}, choosing: null, zoom: 1, pan: { x: 0, y: 0 }, point: false, sel: null, editing: null, comments: [], focusThread: null, suggestions: [], dismissed: [], tokens: null, pendingChanges: 0, browser: false, want: null, tabWs: false, lastFocus: null, pendingFocus: null, vw: "fit", fz: 1, fpan: { x: 0, y: 0 }, versions: [], versionsTotal: 0, vpick: [], token: "", preview: null, previewOk: null, dmd: null, thumbs: false, mapSeq: 0, review: null, later: [], waiting: null }
+const S = { view: "boot", reason: "", note: "", server: CFG.server, anon: "", keeps: true, projects: [], pid: null, system: null, frames: [], fid: null, frame: null, result: null, skipped: new Set(), busy: "", history: [], refs: [], form: null, install: "unavailable", inApp: false, account: null, signin: null, mode: "frame", map: null, decisions: [], pick: [], cmp: null, cmpHtml: {}, choosing: null, zoom: 1, pan: { x: 0, y: 0 }, point: false, sel: null, editing: null, comments: [], focusThread: null, suggestions: [], dismissed: [], tokens: null, pendingChanges: 0, browser: false, want: null, tabWs: false, lastFocus: null, pendingFocus: null, vw: "fit", fz: 1, fpan: { x: 0, y: 0 }, versions: [], versionsTotal: 0, vpick: [], token: "", preview: null, previewOk: null, dmd: null, thumbs: false, mapSeq: 0, review: null, later: [], waiting: null, src: null, sources: null }
 let pollTimer = 0
 let mcp = null, desktop = null, toastTimer = 0
 
@@ -506,7 +538,8 @@ function draftKeys(box) {
 function takeDrafts(box) {
   const out = {}
   for (const [key, el] of draftKeys(box)) {
-    if (el.dataset.sent || !draftChanged(el)) continue
+    // An empty field the person has just clicked into keeps its focus too, or their next keystrokes go nowhere (RES-259).
+    if (el.dataset.sent || (!draftChanged(el) && document.activeElement !== el)) continue
     const d = { def: draftDefault(el), value: el.value, checked: el.checked, files: el.type === "file" ? [...el.files] : null, focused: document.activeElement === el, sending: Boolean(el.dataset.sending) }
     try { d.start = el.selectionStart; d.end = el.selectionEnd } catch {}
     out[key] = d
@@ -763,16 +796,92 @@ async function saveFrame(name, html) {
   await openFrame(r.frame.id)
 }
 
-async function attachSystem(name, text) {
-  let input
-  try { input = { tokens: JSON.parse(text) } } catch { input = { css: text } }
+/** RES-206: pick where the source of truth lives, connect it (pasted, or by Claude with the person's access), see what was read. */
+const SOURCES = [
+  { id: "figma", icon: "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", name: "Figma", reads: "Variables, modes, styles and components", how: "agent", ask: "The Figma file's link", say: "Figma" },
+  { id: "repo", icon: "M8 7l-5 5 5 5M16 7l5 5-5 5", name: "This repo", reads: "CSS, Tailwind, components, React Native and Flutter themes", how: "agent", ask: "The folder, if it isn't the repo's root", say: "this repo" },
+  { id: "storybook", icon: "M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10", name: "Storybook", reads: "Stories and each component's props", how: "agent", ask: "The Storybook's address", say: "Storybook" },
+  { id: "mcp", icon: "M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4", name: "Your design-system MCP", reads: "Tokens and components, through its own tools", how: "agent", ask: "The server's address", say: "our design-system MCP server" },
+  { id: "npm", icon: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9", name: "An npm package", reads: "Token files, exports and types", how: "agent", ask: "The package name", say: "the npm package" },
+  { id: "site", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18", name: "A live site", reads: "Custom properties, fonts and component styles", how: "agent", ask: "The site's address", say: "our live site" },
+  { id: "docs", icon: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6", name: "A docs tool", reads: "Zeroheight, Supernova or Knapsack exports", how: "agent", ask: "The docs site's address", say: "our design-system docs" },
+  { id: "tokens", icon: "M8 4C6 4 6 6 6 8s-2 4-2 4 2 2 2 4 0 4 2 4M16 4c2 0 2 2 2 4s2 4 2 4-2 2-2 4 0 4-2 4", name: "A tokens file", reads: "Tokens Studio, Style Dictionary or DTCG", how: "paste" },
+  { id: "css", icon: "M10 3L8 21M16 3l-2 18M4 8h17M3 16h17", name: "CSS", reads: "tokens.css, globals.css or a Tailwind @theme", how: "paste" },
+]
+
+function openSystem() {
+  S.form = "system"; S.src = null; S.sources = null
+  render(); loadSources()
+}
+
+function closeForm() { S.form = null; S.src = null; render() }
+
+async function loadSources() {
   const pid = S.pid
-  const r = await busy("Attaching", () => call("system_set", Object.assign({ projectId: pid, name: name || undefined }, input)))
+  if (!pid) return
+  const r = await call("system_source_list", { projectId: pid }).catch(() => null)
+  if (r && S.pid === pid) { S.sources = r.sources || []; render() }
+}
+
+let sourcePoll = null
+function watchSources() {
+  if (sourcePoll) return
+  sourcePoll = setInterval(() => {
+    const st = S.src, src = st && SOURCES.find((x) => x.id === st.kind)
+    if (S.form !== "system" || !st || st.step !== "connect" || !src || src.how !== "agent") { clearInterval(sourcePoll); sourcePoll = null; return }
+    if (document.visibilityState === "visible" && !S.busy) checkSources(false)
+  }, 4000)
+}
+
+async function checkSources(byHand) {
+  const pid = S.pid, st = S.src
+  if (!pid || !st) return
+  let r = null
+  try { r = await mcp.callTool(S.server, "system_source_list", { anonId: S.anon, shellVersion: SHELL_VERSION, projectId: pid }) } catch { if (byHand) toast("Couldn't read this project's sources. Try again."); return }
+  const out = (r && (r.payload || r.structuredContent)) || {}
+  if (S.pid !== pid || S.src !== st) return
+  S.sources = out.sources || []
+  const got = S.sources.find((x) => !st.known.includes(x.id))
+  if (!got) { if (byHand) toast("Not connected yet. Once Claude has done it, this moves on by itself."); return }
+  S.src = { step: "done", got }
+  if (got.role === "truth") {
+    const f = await call("frame_list", { projectId: pid }).catch(() => null)
+    if (f && S.pid === pid) S.system = (f.project && f.project.system) || S.system
+    if (S.fid) { await score(true, true); return }
+  }
+  render()
+}
+
+async function addSource(kind, label, text) {
+  let content = text
+  if (kind === "tokens") { try { content = JSON.parse(text) } catch { toast("That isn't valid JSON. Paste the tokens file as it is."); return } }
+  const pid = S.pid
+  const r = await busy("Connecting", () => call("system_source_add", { projectId: pid, kind, label: label || undefined, content }))
   if (!r || S.pid !== pid) return
-  S.system = r.system; S.form = null
-  toast("Design system attached: " + r.system.colors + " colours, " + r.system.fonts.length + " fonts. Frames now score drift too.")
+  S.sources = r.sources || S.sources
+  if (r.system) S.system = r.system
+  S.src = { step: "done", got: r.source }
+  if (S.fid && r.source.role === "truth") await score(true, true); else render()
+}
+
+async function removeSource(id) {
+  const pid = S.pid
+  const r = await busy("Removing", () => call("system_source_remove", { projectId: pid, sourceId: id }))
+  if (!r || S.pid !== pid) return
+  S.sources = r.sources || []
+  if (!S.sources.some((x) => x.role === "truth")) { S.system = null; S.src = null }
   if (S.fid) await score(true, true); else render()
 }
+
+const plural = (n, one) => n + " " + one + (n === 1 ? "" : "s")
+
+function ago(at) {
+  const t = typeof at === "number" ? at : Date.parse(at)
+  if (!t) return ""
+  const m = Math.round((Date.now() - t) / 60000)
+  return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "long" })
+}
+
 async function detachSystem() {
   const pid = S.pid
   const r = await busy("Detaching", () => call("system_set", { projectId: pid, clear: true }))
@@ -894,10 +1003,10 @@ function versionBlocks() {
       h("button", { class: "btn g sm", "aria-pressed": S.vpick.includes(x.v) ? "true" : "false", onclick: () => { S.vpick = S.vpick.includes(x.v) ? S.vpick.filter((y) => y !== x.v) : S.vpick.slice(-1).concat(x.v); render() } }, "Compare"),
       x.v === latest ? h("span", { class: "hint" }, x.v === showing ? "Latest" : "Latest, not the one showing") : h("button", { class: "btn g sm", disabled: Boolean(S.busy), onclick: () => restore(x.v) }, "Restore"))))
   return [
-    h("div", { class: "blk" }, h("h3", null, "Versions" + (total ? " (" + total + ")" : "")), h("div", { class: "vlist" }, ...rows),
+    h("div", { class: "blk" }, h("h2", null, "Versions" + (total ? " (" + total + ")" : "")), h("div", { class: "vlist" }, ...rows),
       total > S.versions.length ? h("div", { class: "hint" }, "The newest " + S.versions.length + " of " + total + " versions. frame_get reads any of them.") : null,
       b ? h("button", { class: "btn p sm", onclick: compareVersions }, "Compare v" + a + " and v" + b) : h("div", { class: "hint" }, "Pick two to see them side by side. Restore saves an old version as the newest, so nothing is lost.")),
-    h("div", { class: "blk" }, h("h3", null, "Export"),
+    h("div", { class: "blk" }, h("h2", null, "Export"),
       h("div", { class: "row" }, h("button", { class: "btn sm", disabled: Boolean(S.busy), onclick: () => exportFrame(false) }, "Download zip"), h("button", { class: "btn sm", disabled: Boolean(S.busy), onclick: () => exportFrame(true) }, "Open in Claude Code")),
       h("div", { class: "hint" }, "The HTML, plus your system as a Tailwind theme and DESIGN.md when the project has them.")),
     previewBlock(),
@@ -939,7 +1048,7 @@ function stopPreview() {
 function previewBlock() {
   const p = S.preview
   if (!p) return null
-  return h("div", { class: "blk" }, h("h3", null, "Live preview"), h("div", { class: "sel-path" }, p.url), p.label ? h("div", { class: "hint" }, p.label) : null,
+  return h("div", { class: "blk" }, h("h2", null, "Live preview"), h("div", { class: "sel-path" }, p.url), p.label ? h("div", { class: "hint" }, p.label) : null,
     h("div", { class: "row" }, h("button", { class: "btn sm", onclick: openPreview }, "Show beside the frame"), granted(p.origin) ? h("button", { class: "btn g sm", onclick: stopPreview }, "Stop allowing") : null))
 }
 function consentView() {
@@ -1259,11 +1368,11 @@ function railBlocks() {
   const single = !(S.frame && S.frame.states && S.frame.states.length > 1)
   const out = []
   const rv = waiting(S.fid), last = S.frame && S.frame.id === S.fid ? S.frame.review : null
-  if (rv) out.push(h("div", { class: "blk" }, h("h3", null, "Agent's change"),
+  if (rv) out.push(h("div", { class: "blk" }, h("h2", null, "Agent's change"),
     h("div", null, "v" + rv.version + " waits for you: keep it, or keep v" + rv.previous + "."),
     h("div", { class: "hint" }, "Editing it, accepting a cut or signing it off keeps it."),
     h("div", { class: "row" }, h("button", { class: "btn p sm", disabled: Boolean(S.busy), onclick: () => reviewAgain(S.fid) }, "Review the change"))))
-  else if (last && last.status !== "pending" && last.active === S.frame.version) out.push(h("div", { class: "blk" }, h("h3", null, "Agent's change"), h("div", null, outcome(last)),
+  else if (last && last.status !== "pending" && last.active === S.frame.version) out.push(h("div", { class: "blk" }, h("h2", null, "Agent's change"), h("div", null, outcome(last)),
     last.decidedBy && last.decidedBy !== "You" ? h("div", { class: "hint" }, "By " + last.decidedBy) : null))
   const sg = S.suggestions.find((x) => !S.dismissed.includes(x.ruleId))
   if (sg) out.push(h("div", { class: "blk" }, h("div", { class: "sugg" },
@@ -1292,7 +1401,7 @@ function railBlocks() {
       body.push(prop, steps.length ? h("div", { class: "row" }, ...steps.map((px) => h("button", { class: "btn sm", disabled: locked, onclick: () => quickEdit("spacing", { property: prop.value, value: px + "px" }) }, px))) : h("div", { class: "hint" }, "This system has no spacing scale."))
     }
     const tab = (id, label, ok) => (ok ? h("button", { class: "btn g sm", "aria-pressed": mode === id ? "true" : "false", onclick: async () => { S.editing = id; render(); if (id === "colour") { await loadTokens(); render() } } }, label) : null)
-    out.push(h("div", { class: "blk" }, h("h3", null, "Selected " + sel.tag), h("div", { class: "sel-path" }, sel.selector),
+    out.push(h("div", { class: "blk" }, h("h2", null, "Selected " + sel.tag), h("div", { class: "sel-path" }, sel.selector),
       h("div", { class: "row" }, tab("comment", "Comment", true), tab("text", "Edit text", single && sel.text != null), tab("colour", "Swap colour", single && S.system), tab("spacing", "Spacing", single && S.system && (S.system.spacing || []).length),
         h("button", { class: "btn g sm", onclick: () => { S.sel = null; S.editing = null; render(); drawPins() } }, "Clear")),
       single ? null : h("div", { class: "hint" }, "Quick edits work on frames with one state. Leave a comment for the agent instead."),
@@ -1310,7 +1419,7 @@ function railBlocks() {
         t.status === "open" ? h("button", { class: "btn sm", "data-send": true, disabled: Boolean(S.busy), onclick: () => { if (reply.value.trim()) addComment(reply.value.trim(), t.id) } }, "Reply") : null,
         h("button", { class: "btn g sm", disabled: Boolean(S.busy), onclick: () => resolveThread(t, t.status === "resolved") }, t.status === "resolved" ? "Reopen" : "Resolve")))
   }
-  out.push(h("div", { class: "blk" }, h("h3", null, "Comments" + (open.length ? " (" + open.length + " open)" : "")),
+  out.push(h("div", { class: "blk" }, h("h2", null, "Comments" + (open.length ? " (" + open.length + " open)" : "")),
     S.comments.length ? [...open, ...done].map((t) => thread(t, S.comments.indexOf(t))) : h("div", { class: "hint" }, "Point at an element (P) to pin a comment, or to change its text, colour or spacing."),
     S.pendingChanges ? h("div", { class: "hint" }, S.pendingChanges + (S.pendingChanges === 1 ? " change waits" : " changes wait") + " for your agent to apply to the source.") : null,
     f.signoff ? h("div", { class: "hint" }, (f.ready ? "Signed off" : "v" + f.signoff.version + " was signed off") + " by " + f.signoff.by) : null))
@@ -1532,14 +1641,14 @@ function reviewView() {
 }
 function reviewInspector() {
   const R = S.review
-  if (!R) return [h("div", { class: "blk" }, h("h3", null, "Score"), h("p", { class: "hint", style: "margin:0" }, "Scoring both versions…"))]
+  if (!R) return [h("div", { class: "blk" }, h("h2", null, "Score"), h("p", { class: "hint", style: "margin:0" }, "Scoring both versions…"))]
   const a = R.before.result, b = R.after.result, was = Object.fromEntries(a.gates.map((g) => [g.id, g.score]))
   const row = (label, x, y) => h("div", { class: "vs" }, h("span", null, label), h("b", null, (x == null ? "–" : x) + " → " + y), delta(x, y))
   return [
-    h("div", { class: "blk" }, h("h3", null, "Score"), row("Overall", a.score, b.score),
+    h("div", { class: "blk" }, h("h2", null, "Score"), row("Overall", a.score, b.score),
       h("div", { class: "hint" }, a.passes === b.passes ? (b.passes ? "Both pass the gate." : "Neither passes the gate yet.") : b.passes ? "The change passes the gate; the version before didn't." : "The version before passes the gate; the change doesn't.")),
-    h("div", { class: "blk" }, h("h3", null, "Gates"), ...b.gates.map((g) => row(g.label, was[g.id], g.score))),
-    h("div", { class: "blk" }, h("h3", null, "Cuts"), h("div", null, a.cuts.length + " before, " + b.cuts.length + " with the change")),
+    h("div", { class: "blk" }, h("h2", null, "Gates"), ...b.gates.map((g) => row(g.label, was[g.id], g.score))),
+    h("div", { class: "blk" }, h("h2", null, "Cuts"), h("div", null, a.cuts.length + " before, " + b.cuts.length + " with the change")),
   ]
 }
 
@@ -1651,17 +1760,17 @@ function canvasInspector() {
   const m = S.map, open = S.decisions.filter((d) => d.status === "open"), done = S.decisions.filter((d) => d.status === "decided")
   const dec = (d) => h("button", { class: "item dec", "aria-current": S.cmp === d.id, onclick: () => openCompare(d.id), style: "height:auto;padding:6px 8px" }, h("b", null, d.question), h("span", null, d.status === "open" ? d.options.length + " options, not chosen yet" : "Chose " + nameOf(d.chosen)))
   return [
-    S.mode === "map" && m ? h("div", { class: "blk" }, h("h3", null, "Map"),
+    S.mode === "map" && m ? h("div", { class: "blk" }, h("h2", null, "Map"),
       h("div", null, m.totals.frames + " frames in " + m.flows.length + (m.flows.length === 1 ? " flow" : " flows") + ", " + m.totals.passing + " of " + m.totals.scored + " scored passing"),
       m.totals.drift ? h("div", { class: "hint" }, m.totals.drift + " drift cuts across the project") : null,
       m.totals.archived ? h("div", { class: "hint" }, m.totals.archived + " archived options left off the map") : null,
       m.hint ? h("div", { class: "hint" }, "No flows yet. Ask Claude to link your pages and save a flow, and the map groups frames by step.") : null,
       h("div", { class: "hint" }, "Scroll to zoom, drag to move."),
       h("button", { class: "btn sm", "aria-pressed": S.thumbs ? "true" : "false", onclick: () => { S.thumbs = !S.thumbs; render(); if (S.thumbs) loadThumbs() } }, S.thumbs ? "Hide previews" : "Show previews")) : null,
-    S.mode === "map" ? h("div", { class: "blk" }, h("h3", null, "Compare"),
+    S.mode === "map" ? h("div", { class: "blk" }, h("h2", null, "Compare"),
       h("div", { class: "hint" }, S.pick.length ? S.pick.length + " selected" : "Select two to four frames to compare them as options for one question."),
       h("button", { class: "btn p", disabled: S.pick.length < 2 || Boolean(S.busy), onclick: () => openCompare("new") }, "Compare " + (S.pick.length >= 2 ? S.pick.length + " frames" : "options"))) : null,
-    h("div", { class: "blk" }, h("h3", null, "Decisions"),
+    h("div", { class: "blk" }, h("h2", null, "Decisions"),
       S.decisions.length ? h("div", { class: "list", style: "padding:0" }, ...open.map(dec), ...done.map(dec)) : h("div", { class: "hint" }, "Choices between options show here, with the reason. Agents read them before they change a flow.")),
   ]
 }
@@ -1684,8 +1793,11 @@ function render() {
   document.getElementById("bar").replaceChildren(...toolbar().filter(Boolean))
   const pane = document.getElementById("pane")
   const form = S.form || (!S.pid ? "project" : !S.fid ? "frame" : null)
-  pane.hidden = !form
-  redraw(pane, [form, S.pid, S.fid].join(":"), form ? [formView(form)] : [])
+  // Stepped flows are always in a focus state: a modal on desktop, a bottom sheet on a phone (DESIGN.md, shell).
+  const focused = FOCUS_FLOWS.includes(form), paneForm = focused ? null : form
+  pane.hidden = !paneForm
+  redraw(pane, [paneForm, S.pid, S.fid].join(":"), paneForm ? [formView(paneForm)] : [])
+  focusLayer(shell, focused ? form : null)
   const stage = document.getElementById("stage")
   let view = document.getElementById("view")
   if (S.mode === "frame") { if (view) view.remove() }
@@ -1712,7 +1824,8 @@ function oneKeyAction() {
   for (const b of document.querySelectorAll(".btn.p0")) b.classList.replace("p0", "p")
   const visible = (sel) => [...document.querySelectorAll(sel)].filter((b) => b.offsetParent !== null)
   const order = ["#pane:not([hidden]) .btn.p", "#view .btn.p", "#insp .btn.p", "#bar .btn.p", "#side .btn.p"]
-  const keep = order.map((sel) => visible(sel)[0]).find(Boolean)
+  // While a flow has the focus, only its own key action is lime: everything behind it waits.
+  const keep = document.getElementById("focus") ? visible("#focus .btn.p")[0] || { none: true } : order.map((sel) => visible(sel)[0]).find(Boolean)
   if (!keep) return
   for (const b of visible(".app .btn.p")) if (b !== keep) b.classList.replace("p", "p0")
 }
@@ -1734,9 +1847,9 @@ function sidebar() {
     S.pid ? h("div", { class: "list" },
       h("button", { class: "item", "aria-current": S.mode === "map", onclick: openMap }, h("span", { class: "n" }, "Map"), h("kbd", null, "M")),
       h("button", { class: "item", "aria-current": S.mode === "compare", onclick: () => { const d = S.decisions.find((x) => x.status === "open") || S.decisions[S.decisions.length - 1]; if (d) openCompare(d.id); else { openMap(); toast("Select two to four frames on the map to compare them.") } } }, h("span", { class: "n" }, "Options"), h("span", { class: "s" }, S.decisions.filter((d) => d.status === "open").length || ""))) : null,
-    S.pid ? h("div", { class: "sec" }, "Design system", h("button", { class: "btn g sm", onclick: () => { S.form = "system"; render() } }, S.system ? "Change" : "Attach")) : null,
+    S.pid ? h("div", { class: "sec" }, "Design system", h("button", { class: "btn g sm", onclick: openSystem }, S.system ? "Sources" : "Connect")) : null,
     S.pid ? h("div", { class: "list" }, h("button", { class: "item", "aria-current": S.form === "designmd", onclick: openDesignMd }, h("span", { class: "n" }, "DESIGN.md"))) : null,
-    S.pid ? h("div", { class: "hint", style: "padding:0 14px" }, S.system ? S.system.name + ": " + S.system.colors + " colours, " + S.system.fonts.length + " fonts" : "None. Attach yours to catch drift.") : null,
+    S.pid ? h("div", { class: "hint", style: "padding:0 14px" }, S.system ? S.system.name + ": " + plural(S.system.colors, "colour") + ", " + plural(S.system.fonts.length, "font") : "None. Connect yours to catch drift.") : null,
     S.pid && S.system && S.system.rationale && S.system.rationale.total ? h("div", { class: "hint", style: "padding:2px 14px 0", title: "Tokens with a description at the source. DESIGN.md shows the rest as “No rationale”." }, S.system.rationale.described + " of " + S.system.rationale.total + " tokens say why") : null,
     h("div", { class: "grow" }),
     h("div", { class: "foot" },
@@ -1802,6 +1915,47 @@ function accountView() {
       h("button", { class: "btn g sm", type: "button", onclick: skipSignIn }, "Skip for now")))
 }
 
+const FOCUS_FLOWS = ["system"]
+
+/** Focus layer: modal on desktop, bottom sheet below 640px; behind is inert, Escape closes while nothing's typed. */
+function focusLayer(shell, kind) {
+  let layer = document.getElementById("focus")
+  const behind = ["side", "bar", "stage", "insp"].map((id) => document.getElementById(id)).filter(Boolean)
+  if (!kind) {
+    if (layer) { layer.remove(); behind.forEach((el) => el.removeAttribute("inert")); if (focusReturn && focusReturn.isConnected) focusReturn.focus() }
+    return
+  }
+  const opening = !layer
+  if (opening) {
+    focusReturn = document.activeElement
+    const sheet = h("div", { class: "sheet", id: "focus-sheet", role: "dialog", "aria-modal": "true" })
+    layer = h("div", { id: "focus", class: "focus-layer", onkeydown: focusKeys }, sheet)
+    shell.append(layer)
+  }
+  behind.forEach((el) => el.setAttribute("inert", ""))
+  const sheet = layer.firstChild, st = S.src || {}
+  redraw(sheet, [kind, S.pid, st.step, st.role, st.kind].join(":"), [formView(kind)])
+  const title = sheet.querySelector("h1")
+  if (title) { title.id = "focus-title"; sheet.setAttribute("aria-labelledby", "focus-title") }
+  if (opening || !sheet.contains(document.activeElement)) (sheet.querySelector("input, textarea, .item, button") || sheet).focus()
+}
+let focusReturn = null
+function focusKeys(e) {
+  const sheet = document.getElementById("focus-sheet")
+  if (!sheet) return
+  if (e.key === "Escape") {
+    const typed = [...sheet.querySelectorAll("input[type=text], textarea")].some((el) => el.value.trim())
+    if (!typed && !S.busy) { e.preventDefault(); e.stopPropagation(); closeForm() }
+    return
+  }
+  if (e.key !== "Tab") return
+  const all = [...sheet.querySelectorAll("button, input, textarea, select, summary, [href]")].filter((el) => !el.disabled && el.offsetParent !== null)
+  if (!all.length) return
+  const first = all[0], last = all[all.length - 1]
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+}
+
 function formView(kind) {
   if (kind === "account") return accountView()
   if (kind === "designmd") return designMdView()
@@ -1831,14 +1985,103 @@ function formView(kind) {
       h("label", null, "Name", name), h("label", null, "HTML", html), h("label", null, "Or a file", file),
       h("div", { class: "row" }, h("button", { class: "btn p", type: "submit", disabled: Boolean(S.busy) }, "Add and score"), S.fid ? h("button", { class: "btn g", type: "button", onclick: () => { S.form = null; render() } }, "Cancel") : null))
   }
-  const name = h("input", { type: "text", placeholder: "System name, e.g. Acme UI", value: (S.system && S.system.name) || "", maxlength: 120 })
-  const text = h("textarea", { placeholder: ":root { --brand: #… ; --radius-md: 8px; }  or a tokens JSON", spellcheck: "false" })
-  const file = h("input", { type: "file", accept: ".css,.json,text/css,application/json", onchange: async () => { const f = file.files[0]; if (!f) return; const textNow = fieldAt(text), read = await f.text(), ta = textNow(); if (ta) ta.value = read } })
-  return h("form", { class: "card", onsubmit: (e) => { e.preventDefault(); if (text.value.trim()) attachSystem(name.value.trim(), text.value) } },
+  return systemView()
+}
+
+function systemView() {
+  if (!S.sources) return h("div", { class: "card" }, h("h1", null, "Design system"), h("p", { class: "muted" }, "Reading this project's sources…"))
+  const truth = S.sources.find((x) => x.role === "truth")
+  const st = S.src || (truth ? { step: "list" } : { step: "pick", role: "truth" })
+  if (st.step === "done") return sourceDone(st.got, truth)
+  if (st.step === "connect") return sourceConnect(st, truth)
+  if (st.step === "pick") return sourcePick(st, truth)
+  return sourceList(truth)
+}
+
+const projectName = () => (S.projects.find((p) => p.id === S.pid) || {}).name || "this project"
+const stepOf = (n, role) => h("p", { class: "muted" }, role === "compare" ? "Source to compare, step " + n + " of 3" : "Step " + n + " of 3")
+
+function legacySystem() {
+  if (S.sources.length || !S.system) return null
+  return h("div", { class: "item src-row" }, h("span", { class: "src-name" }, S.system.name || "Pasted tokens"), h("span", { class: "src-reads" }, "Attached before sources, from pasted tokens"), h("button", { class: "btn g sm", type: "button", onclick: detachSystem }, "Detach"))
+}
+
+function sourcePick(st, truth) {
+  const row = (x) => h("button", { class: "src-card", type: "button", onclick: () => { S.src = { step: "connect", role: st.role, kind: x.id, known: S.sources.map((y) => y.id) }; render() } },
+    svg('<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="' + x.icon + '"/></svg>'), h("b", null, x.name), h("span", null, x.reads))
+  const asTruth = st.role === "truth"
+  return h("div", { class: "card" },
+    stepOf(1, st.role),
+    h("h1", null, asTruth ? "Where does your design system's source of truth live?" : "What do you want to compare with " + truth.label + "?"),
+    h("p", null, asTruth ? "Every frame in " + projectName() + " is scored against it. You can connect more sources to compare with it afterwards." : "Where it differs from the source of truth shows as drift. Nothing is merged over the source of truth."),
+    h("h2", { class: "src-h" }, "Claude reads it with your access"), h("div", { class: "src-grid" }, ...SOURCES.filter((x) => x.how === "agent").map(row)),
+    h("h2", { class: "src-h" }, "Paste or upload it here"), h("div", { class: "src-grid" }, ...SOURCES.filter((x) => x.how === "paste").map(row)),
+    legacySystem(),
+    h("div", { class: "row" }, asTruth ? h("button", { class: "btn g", type: "button", onclick: closeForm }, "Cancel") : h("button", { class: "btn g", type: "button", onclick: () => { S.src = null; render() } }, "Back")))
+}
+
+function sourceConnect(st, truth) {
+  const x = SOURCES.find((y) => y.id === st.kind), asTruth = st.role === "truth"
+  const back = h("button", { class: "btn g", type: "button", onclick: () => { S.src = { step: "pick", role: st.role }; render() } }, "Back")
+  const cancel = h("button", { class: "btn g", type: "button", onclick: closeForm }, "Cancel")
+  if (x.how === "paste") {
+    const tokens = x.id === "tokens"
+    const label = h("input", { type: "text", placeholder: tokens ? "e.g. Acme tokens" : "e.g. Acme CSS", maxlength: 120 })
+    const text = h("textarea", { placeholder: tokens ? "{ \"color\": { \"brand\": { \"$value\": \"#2f6bff\" } } }" : ":root { --brand: #2f6bff; --radius-md: 8px; }", spellcheck: "false" }) // ds-ignore raw-colour: example tokens a person pastes, not a colour the app paints
+    const file = h("input", { type: "file", accept: tokens ? ".json,application/json" : ".css,text/css", onchange: async () => { const f = file.files[0]; if (!f) return; const textNow = fieldAt(text), labelNow = fieldAt(label), read = await f.text(), ta = textNow(), lb = labelNow(); if (ta) ta.value = read; if (lb && !lb.value) lb.value = f.name.replace(/\.(json|css)$/i, "") } })
+    return h("form", { class: "card", onsubmit: (e) => { e.preventDefault(); if (text.value.trim()) addSource(x.id, label.value.trim(), text.value) } },
+      stepOf(2, st.role),
+      h("h1", null, tokens ? "Paste your tokens file" : "Paste your CSS"),
+      h("p", null, tokens ? "The JSON as it is, with its token sets and $themes. Descriptions become each token's why in DESIGN.md." : "Custom properties become tokens, and class rules become components. A Tailwind v4 @theme block works as it is."),
+      h("label", null, "Name", label), h("label", null, tokens ? "The tokens file" : "The CSS", text), h("label", null, "Or a file", file),
+      h("div", { class: "row" }, h("button", { class: "btn p", type: "submit", disabled: Boolean(S.busy) }, asTruth ? "Connect source of truth" : "Connect to compare"), back, cancel))
+  }
+  watchSources()
+  const where = h("input", { type: "text", placeholder: x.ask, maxlength: 500, oninput: () => { said.textContent = line() } })
+  const what = () => x.say + (where.value.trim() ? " (" + where.value.trim() + ")" : "")
+  const line = () => asTruth
+    ? "Connect my design system's source of truth to Resplash project “" + projectName() + "”: " + what() + "."
+    : "Connect " + what() + " to Resplash project “" + projectName() + "” as a source to compare with its design system."
+  const said = h("code", { class: "url" }, line())
+  return h("div", { class: "card" },
+    stepOf(2, st.role),
+    h("h1", null, "Ask Claude to connect " + x.name),
+    h("p", null, "Claude reads " + x.name + " with your own access, so Resplash never asks for your keys. Send this in a chat that has the Resplash connector:"),
+    h("label", null, x.ask + " (optional)", where),
+    h("div", { class: "row" }, said, h("button", { class: "btn p", type: "button", onclick: () => navigator.clipboard.writeText(line()).then(() => toast("Copied. Paste it to Claude.")).catch(() => toast("Select the line and copy it.")) }, "Copy")),
+    h("p", { class: "muted" }, "Waiting for Claude to connect it. This moves on by itself once it's done."),
+    h("div", { class: "row" }, back, h("button", { class: "btn g", type: "button", onclick: () => checkSources(true) }, "Check now"), cancel))
+}
+
+function sourceDone(got, truth) {
+  const asTruth = got.role === "truth"
+  const fact = (k, v) => h("div", { class: "fact" }, h("dt", null, k), h("dd", null, v))
+  return h("div", { class: "card" },
+    stepOf(3, got.role),
+    h("h1", null, "Connected: " + got.label),
+    h("p", null, asTruth ? "Every frame in " + projectName() + " is now scored against it, and its DESIGN.md comes from it." : "Where it differs from " + (truth ? truth.label : "the source of truth") + " shows as drift in DESIGN.md."),
+    h("dl", { class: "facts" },
+      fact("Tokens", String(got.tokens)), fact("Components", String(got.components)),
+      fact("Themes", got.themes && got.themes.length ? got.themes.join(", ") : "None"), fact("House rules", String(got.rules || 0)),
+      fact("Not read", String(got.notReadCount || 0))),
+    got.notReadCount ? h("details", { class: "notread" }, h("summary", null, "What wasn't read, and why"), h("ul", null, ...got.notRead.slice(0, 10).map((n) => h("li", null, n)))) : null,
+    h("div", { class: "row" },
+      h("button", { class: "btn p", type: "button", onclick: closeForm }, "Done"),
+      h("button", { class: "btn", type: "button", onclick: () => { S.src = { step: "pick", role: "compare" }; render() } }, asTruth ? "Connect a source to compare" : "Connect another to compare")))
+}
+
+function sourceList(truth) {
+  const ordered = [truth, ...S.sources.filter((x) => x !== truth)]
+  return h("div", { class: "card" },
     h("h1", null, "Design system"),
-    h("p", null, "Optional. Give your tokens as CSS custom properties or a tokens JSON, and every frame in this project also gets a System score: colours, fonts, spacing and radius that drift from it."),
-    h("label", null, "Name", name), h("label", null, "Tokens", text), h("label", null, "Or a file", file),
-    h("div", { class: "row" }, h("button", { class: "btn p", type: "submit", disabled: Boolean(S.busy) }, S.system ? "Replace system" : "Attach system"), S.system ? h("button", { class: "btn", type: "button", onclick: detachSystem }, "Detach") : null, h("button", { class: "btn g", type: "button", onclick: () => { S.form = null; render() } }, "Cancel")))
+    h("p", null, "Frames in " + projectName() + " are scored against " + truth.label + ". Sources you compare with it show their drift in DESIGN.md."),
+    h("div", { class: "src-group" }, ...ordered.map((x) => h("div", { class: "item src-row" },
+      h("span", { class: "src-name" }, x.label),
+      h("span", { class: "src-reads" }, (x.role === "truth" ? "Source of truth" : "Compared with it") + ", synced " + ago(x.syncedAt)),
+      h("button", { class: "btn g sm", type: "button", onclick: () => removeSource(x.id) }, "Remove")))),
+    h("div", { class: "row" },
+      h("button", { class: "btn p", type: "button", onclick: () => { S.src = { step: "pick", role: "compare" }; render() } }, "Connect a source to compare"),
+      h("button", { class: "btn g", type: "button", onclick: closeForm }, "Close")))
 }
 
 function ring(value) {
@@ -1850,18 +2093,18 @@ function ring(value) {
 
 function inspector() {
   const r = S.result
-  if (!r) return [h("div", { class: "blk" }, h("h3", null, "Score"), h("p", { class: "hint", style: "margin:0" }, S.fid ? "Scoring this frame…" : "Add a frame to see its score, gate by gate, and the cuts that would lift it."))]
+  if (!r) return [h("div", { class: "blk" }, h("h2", null, "Score"), h("p", { class: "hint", style: "margin:0" }, S.fid ? "Scoring this frame…" : "Add a frame to see its score, gate by gate, and the cuts that would lift it."))]
   const cuts = r.cuts.filter((c) => !S.skipped.has(c.id))
   return [
-    h("div", { class: "blk" }, h("h3", null, "Score"), ring(r.score),
+    h("div", { class: "blk" }, h("h2", null, "Score"), ring(r.score),
       r.cutsToPass ? h("div", null, r.cutsToPass + (r.cutsToPass === 1 ? " cut would" : " cuts would") + " get this past " + r.threshold) : r.passes ? h("div", { class: "hint" }, "Past " + r.threshold + ". Every cut left still lifts it.") : h("div", { class: "hint" }, "These cuts alone won't reach " + r.threshold + "; some need a rewrite."),
       S.history.length > 1 ? h("div", { class: "hint" }, "History: " + S.history.slice(-6).join(" → ")) : null),
-    h("div", { class: "blk" }, h("h3", null, "Gates"), ...r.gates.map((g) => h("div", { class: "gate" }, h("span", null, g.label), h("b", null, g.score),
+    h("div", { class: "blk" }, h("h2", null, "Gates"), ...r.gates.map((g) => h("div", { class: "gate" }, h("span", null, g.label), h("b", null, g.score),
       h("div", { class: "track" }, h("i", { class: state(g.score), style: "width:" + g.score + "%" }), h("u", { style: "left:" + r.threshold + "%" })))),
       r.systemAttached ? null : h("div", { class: "hint" }, "Attach a design system to add the System gate.")),
-    h("div", { class: "blk" }, h("h3", null, cuts.length ? "Cuts, best first" : "Cuts"),
+    h("div", { class: "blk" }, h("h2", null, cuts.length ? "Cuts, best first" : "Cuts"),
       cuts.length ? cuts.map((c, i) => cutCard(c, i === 0)) : h("div", { class: "hint" }, r.cuts.length ? "You skipped the rest. Run gate.run to see them again." : "Nothing to cut.")),
-    h("div", { class: "blk" }, h("h3", null, "References"),
+    h("div", { class: "blk" }, h("h2", null, "References"),
       (S.refs || []).length
         ? h("ul", { class: "refs" }, ...S.refs.slice(0, 12).map((x) => h("li", null,
             h("a", { href: x.url, target: "_blank", rel: "noopener noreferrer" }, x.title),
@@ -1926,6 +2169,7 @@ window.addEventListener("hashchange", () => {
 
 document.addEventListener("keydown", (e) => {
   if (S.view !== "app" || S.busy || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return
+  if (document.getElementById("focus")) return // a flow has the focus: the app's shortcuts wait
   if (e.key === "m" && S.pid) return openMap()
   if (S.mode !== "frame") return
   const top = S.result && S.result.cuts.find((c) => !S.skipped.has(c.id))

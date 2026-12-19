@@ -136,6 +136,22 @@ function tail(s, max = MAX_OUTPUT) {
   return s.length > max ? `…${s.slice(-max)}` : s
 }
 
+/** Ends everything this computer is running for agents: shell commands and local agents, with what they started. */
+function stopRunning(why) {
+  let n = 0
+  for (const r of running.values()) {
+    if (!r.child) continue
+    if (r.log) {
+      try {
+        fs.appendFileSync(r.log, `\n${why}\n`)
+      } catch {}
+    }
+    killTree(r.child)
+    n++
+  }
+  return n
+}
+
 function killTree(child) {
   if (!child.pid) return
   try {
@@ -214,11 +230,12 @@ function startAgent(cmd) {
       fs.closeSync(fd)
       throw new Error(`agy on this computer is ${exe ?? "missing"}, not a program Resplash can start without a shell. Install the Antigravity CLI with its installer, which puts agy.exe on the PATH.`)
     }
-    child = spawn(exe, ["-p", a.prompt], { cwd, env: process.env, shell: false, windowsHide: true, stdio: ["ignore", fd, fd] })
+    child = spawn(exe, ["-p", a.prompt], { cwd, env: process.env, shell: false, windowsHide: true, detached: !WIN, stdio: ["ignore", fd, fd] })
   } else {
     // The prompt goes in on stdin, so nothing an agent wrote is ever parsed by a shell.
     const line = bin === "codex" ? "codex exec -" : "claude -p"
-    child = spawn(line, { cwd, env: process.env, shell: true, windowsHide: true, stdio: ["pipe", fd, fd] })
+    // Its own process group (on Windows, taskkill /T), so a stop ends the agent and everything it started, not only the shell.
+    child = spawn(line, { cwd, env: process.env, shell: true, windowsHide: true, detached: !WIN, stdio: ["pipe", fd, fd] })
     child.stdin.end(a.prompt)
   }
   const rec = { id, kind: "agent", summary: cmd.summary, since: new Date().toISOString(), child, log: logFile, cwd, agent: bin }
@@ -486,7 +503,12 @@ async function connect(version, flag) {
   const c = config() ?? fail("This computer isn't signed in. Run: resplash login")
   if (!folders().length) say("No folders are allowed yet, so agents can't do anything here. Run resplash allow <folder> in another terminal; connect picks it up.")
   say(`Connected as “${c.name}” for ${c.person}. Agents reach this computer while this runs; Ctrl-C stops it.`)
-  let lastActive = 0, backoff = 0, wasPaused = false, waitingShown = 0
+  let lastActive = 0, backoff = 0, wasPaused = false, waitingShown = 0, stoppedAt = null
+  /** Removed in the team space: nothing it runs may outlive the connection. */
+  const removed = (msg) => {
+    const n = stopRunning("Stopped: this computer was removed in the team space.")
+    fail(`${msg ?? "This computer was removed. Run resplash login again."}${n ? ` Stopped ${n} running command(s).` : ""}`, 1)
+  }
   const started = ledger()
   const live = new Set() // started here and not yet finished
   const outbox = new Map() // id -> result not yet acknowledged by the server
@@ -498,7 +520,7 @@ async function connect(version, flag) {
     if (!res) return
     const r = await post(c.server, "machine", { op: "result", id, ...res }, c.token).catch(() => null)
     if (r?.status === 200 || (r?.status === 400 && /No command|wasn't handed/.test(r.body?.error ?? ""))) outbox.delete(id)
-    else if (r?.status === 401) fail(r.body.error ?? "This computer was removed. Run resplash login again.", 1)
+    else if (r?.status === 401) removed(r.body.error)
   }
 
   const runOne = async (cmd) => {
@@ -527,15 +549,15 @@ async function connect(version, flag) {
   process.on("SIGINT", () => {
     if (stop) process.exit(130)
     stop = true
-    say("\nStopping. Commands already running are stopped too.")
-    for (const r of running.values()) if (r.kind === "shell" && r.child) killTree(r.child)
+    say("\nStopping. Commands and local agents already running are stopped too.")
+    stopRunning("Stopped: resplash connect was closed.")
     setTimeout(() => process.exit(0), 300)
   })
   while (!stop) {
     for (const id of outbox.keys()) await deliver(id)
     const report = { version, folders: folders(), running: [...running.values()].map(({ id, kind, summary, since }) => ({ id, kind, summary, since })), unfinished: [...live, ...outbox.keys(), ...queue.map((q) => q.id)] }
     const r = await post(c.server, "machine", { op: "poll", report }, c.token).catch((e) => ({ status: 0, body: { error: e.message } }))
-    if (r.status === 401) fail(r.body.error ?? "This computer was removed. Run resplash login again.", 1)
+    if (r.status === 401) removed(r.body.error)
     if (r.status !== 200) {
       backoff = Math.min(30_000, backoff ? backoff * 2 : 2000)
       say(`${stamp()}  Couldn't reach Resplash (${r.body.error ?? r.status}). Trying again in ${Math.round(backoff / 1000)} s.`)
@@ -543,6 +565,11 @@ async function connect(version, flag) {
       continue
     }
     backoff = 0
+    if (r.body.stop && r.body.stop !== stoppedAt) {
+      stoppedAt = r.body.stop
+      const n = stopRunning("Stopped: Stop everything in the team space.")
+      say(`${stamp()}  Stop everything: ${n ? `ended ${n} running command(s) and agent(s)` : "nothing was running"}. Resume in the team space, Machines.`)
+    }
     if (r.body.paused !== wasPaused) {
       say(r.body.paused ? `${stamp()}  Paused: no new commands until it's resumed in the team space, Machines.` : `${stamp()}  Resumed.`)
       wasPaused = r.body.paused

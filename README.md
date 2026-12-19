@@ -22,7 +22,7 @@ The plugin adds the Resplash connector to Claude Code and these commands:
 | `/resplash:3d` | Guides the design of a 3D element within a 2 MB budget. |
 | `/resplash:app` | Installs, updates or fixes the Resplash Design app in your own Claude account. |
 | `/resplash:ci` | Sets up `resplash check` for the repo, so every pull request is checked against your design system. |
-| `/resplash:pack [skill or task]` | Puts the bundled third-party design skills to work: Impeccable, Hallmark, Taste Skill and four of MengTo's skills. |
+| `/resplash:pack [skill or task]` | Puts 229 bundled design skills to work, found by the task at hand with `pack find`. Each one's source and licence is under Third-party skills, below. |
 | `/resplash:quality [mode] [path, URL or brief]` | Design quality without another design skill: sets a direction before you build, keeps the defaults of generated UI out while you build, audits and polishes what exists, and checks motion, states and widths. Mobbin and 21st.dev stay optional, on your own accounts. |
 
 The `playbook` skill is what the design and steering commands read before they generate: the prompt structure and the red flags. It isn't loaded for every change.
@@ -75,6 +75,16 @@ Set up Resplash Design for this project by following https://github.com/resplash
 ```
 
 Start a new chat afterwards, then ask Cascade to open Resplash Design for the project or to review a page with it.
+
+## Install in Antigravity
+
+Paste this into an Antigravity conversation (the app, the IDE or the CLI). Antigravity adds the Resplash connector to `~/.gemini/config/mcp_config.json`, which all three share, and a Resplash rule to `.agents/rules/resplash.md` in the repo, asking before each change outside the repo:
+
+```
+Set up Resplash Design for this project by following https://github.com/resplashlabs/resplash-app/blob/main/antigravity/SETUP.md
+```
+
+Start a new conversation afterwards, then ask Antigravity to open Resplash Design for the project or to review a page with it.
 
 ## Check code in CI
 

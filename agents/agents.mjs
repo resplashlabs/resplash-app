@@ -90,6 +90,23 @@ export const AGENTS = {
     loads: "The connector and the rule load",
     opens: "(step 8 of the review playbook, which the rule points to)",
   },
+  antigravity: {
+    label: "Antigravity",
+    dir: "antigravity",
+    rulesFile: "resplash.md",
+    // https://antigravity.google/docs/rules: workspace rules are .agents/rules/*.md, each with a trigger in its frontmatter
+    // (a file without one is dropped), read up to 24,000 bytes.
+    rulesTarget: ".agents/rules/resplash.md",
+    wholeFile: true,
+    frontmatter: "---\ntrigger: always_on\ndescription: How to use Resplash Design in this project\n---",
+    rulesLimit: 24000,
+    // https://antigravity.google/docs/mcp: the app, IDE and CLI share ~/.gemini/config/mcp_config.json; a remote server is serverUrl.
+    addConnector: `agy mcp add --type http ${CONNECTOR.name} ${CONNECTOR.url}`,
+    config: { path: "~/.gemini/config/mcp_config.json", lang: "json", text: json({ mcpServers: { [CONNECTOR.name]: { serverUrl: CONNECTOR.url } } }) },
+    session: "conversation",
+    loads: "The connector and the rule load",
+    opens: "(step 8 of the review playbook, which the rule points to)",
+  },
   claude: {
     label: "Claude Code",
     dir: "cli",
