@@ -2,10 +2,10 @@
 
 This folder is a copy of someone else's work, bundled with Resplash Design under its own licence. The MIT licence of the Resplash plugin doesn't cover it.
 
-- Upstream: [MengTo/Skills/agent-skills/web-design/build-awwwards-quality-sites](https://github.com/MengTo/Skills/tree/05c9baf082f31086c43b7d1d4824bba89c2974b4/agent-skills/web-design/build-awwwards-quality-sites), commit 05c9baf082f31086c43b7d1d4824bba89c2974b4 (2026-12-11, main at the commit (no release tags))
+- Upstream: [MengTo/Skills/agent-skills/web-design/build-awwwards-quality-sites](https://github.com/MengTo/Skills/tree/d78598e2100ea55bae02f509e84ed9a31c154fd4/agent-skills/web-design/build-awwwards-quality-sites), commit d78598e2100ea55bae02f509e84ed9a31c154fd4 (2026-12-17, main at the commit (no release tags))
 - By: Meng To
 - Licence: MIT, Copyright (c) 2026 Meng To. The full text is in LICENSE.
-- Status: Redistribution verified: MIT at the pinned commit.
+- Status: Redistribution verified: MIT at the pinned commit, for the repo and for every LICENSE file inside the folders bundled (each is the same MIT text).
 
 Resplash changed no upstream file. It added LICENSE and this file.
 

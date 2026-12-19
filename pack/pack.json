@@ -10,8 +10,8 @@
       "owner": "Meng To",
       "repo": "https://github.com/MengTo/Skills",
       "homepage": "https://github.com/MengTo/Skills",
-      "commit": "05c9baf082f31086c43b7d1d4824bba89c2974b4",
-      "committedAt": "2026-12-11",
+      "commit": "d78598e2100ea55bae02f509e84ed9a31c154fd4",
+      "committedAt": "2026-12-17",
       "version": "main at the commit (no release tags)",
       "licence": {
         "spdx": "MIT",
@@ -19,47 +19,1431 @@
         "sha256": "b2a071ba22fefd803f4e9d1f5c777dd79c62d191695586a1a73fd4d0ebd051c6",
         "copyright": "Copyright (c) 2026 Meng To"
       },
-      "status": "Redistribution verified: MIT at the pinned commit.",
+      "status": "Redistribution verified: MIT at the pinned commit, for the repo and for every LICENSE file inside the folders bundled (each is the same MIT text).",
       "decision": "bundle",
       "skills": [
         {
-          "id": "no-ai-design-slop",
-          "from": "agent-skills/ui/no-ai-design-slop",
-          "use": "A passive quality gate while building or revising UI: removes generic generated defaults and known UI defects."
-        },
-        {
           "id": "audit-ai-design-slop",
           "from": "agent-skills/ui/audit-ai-design-slop",
+          "area": "Interface",
           "use": "An evidence-backed audit of a site, app, screenshot or design code for AI-design clichés, removal first.",
           "requires": [
             "no-ai-design-slop"
           ]
         },
         {
+          "id": "black-liquid-glass",
+          "from": "agent-skills/ui/black-liquid-glass",
+          "area": "Interface",
+          "use": "Build near-black, scene-refracting buttons and popovers over a live WebGL hero."
+        },
+        {
           "id": "design-first-ui-prompting",
           "from": "agent-skills/ui/design-first-ui-prompting",
+          "area": "Interface",
           "use": "Writes design-first, spec-style prompts for UI generation, with variations and iteration."
+        },
+        {
+          "id": "moss-glass-controls",
+          "from": "agent-skills/ui/moss-glass-controls",
+          "area": "Interface",
+          "use": "Build Sylva-style dark glass action pills and woodland cards with an inset rim, pale icon well and a gradient that travels around the edge on hover."
+        },
+        {
+          "id": "no-ai-design-slop",
+          "from": "agent-skills/ui/no-ai-design-slop",
+          "area": "Interface",
+          "use": "A passive quality gate while building or revising UI: removes generic generated defaults and known UI defects."
+        },
+        {
+          "id": "refract-liquid-glass",
+          "from": "agent-skills/ui/refract-liquid-glass",
+          "area": "Interface",
+          "use": "Build sharp, draggable liquid-glass panels that bend a live backdrop through a rounded glass lip."
+        },
+        {
+          "id": "segmented-field-menu",
+          "from": "agent-skills/ui/segmented-field-menu",
+          "area": "Interface",
+          "use": "Create an inset upper-right navigation dock with compact icon-and-label segments, a pale selected segment and a matching footer dock for an editorial landing page."
+        },
+        {
+          "id": "shade-glass-button-press",
+          "from": "agent-skills/ui/shade-glass-button-press",
+          "area": "Interface",
+          "use": "Add fingertip-local press deformation and a refractive release wave to a glass button."
+        },
+        {
+          "id": "slipstream-captions",
+          "from": "agent-skills/ui/slipstream-captions",
+          "area": "Interface",
+          "use": "Recreate the Slipstream cyberpunk caption UI for video lower thirds, Blender breakdowns, or compact web annotations."
+        },
+        {
+          "id": "add-mouse-driven-orbit",
+          "from": "agent-skills/web-design/add-mouse-driven-orbit",
+          "area": "Web design",
+          "use": "Add restrained mouse-driven orbit and parallax depth to a Three.js hero by damping one pointer target and splitting it across camera translation, look-at, and small object rotations."
+        },
+        {
+          "id": "add-shader-cursor-trail",
+          "from": "agent-skills/web-design/add-shader-cursor-trail",
+          "area": "Web design",
+          "use": "Add the Shaders WebGPU mouse effect used for the Tidal Commons hero: a white twinkling halftone cursor trail driven by ChromaFlow, masked through a DotGrid, finished with chromatic ripples and film grain, and…"
+        },
+        {
+          "id": "agency-grid-layout-minimal",
+          "from": "agent-skills/web-design/agency-grid-layout-minimal",
+          "area": "Web design",
+          "use": "Create a minimal agency design system with a disciplined editorial grid, oversized typography, quiet uppercase utility labels, restrained image blocks, and subtle structural detail."
+        },
+        {
+          "id": "align-diagonal-guides",
+          "from": "agent-skills/web-design/align-diagonal-guides",
+          "area": "Web design",
+          "use": "Align vertical guide lines to responsive content edges."
+        },
+        {
+          "id": "ambient-section-particles",
+          "from": "agent-skills/web-design/ambient-section-particles",
+          "area": "Web design",
+          "use": "Add a restrained particle atmosphere inside one section with configurable shapes, density, gravity, wind, sway, rotation, recycling or settling, pointer disturbance, visibility pausing, responsive limits, and…"
+        },
+        {
+          "id": "animate-ink-landscapes",
+          "from": "agent-skills/web-design/animate-ink-landscapes",
+          "area": "Web design",
+          "use": "Reveal a landscape drawing in irregular brush passes on scroll, then settle into the finished wash."
+        },
+        {
+          "id": "animation-on-scroll",
+          "from": "agent-skills/web-design/animation-on-scroll",
+          "area": "Web design",
+          "use": "Create an on-scroll animation trigger using IntersectionObserver with Tailwind-friendly animation classes and keyframes."
+        },
+        {
+          "id": "animation-systems",
+          "from": "agent-skills/web-design/animation-systems",
+          "area": "Web design",
+          "use": "Use when designing or implementing product-grade web motion like Stripe, Linear, Apple, and Vercel."
+        },
+        {
+          "id": "atmosphere-background",
+          "from": "agent-skills/web-design/atmosphere-background",
+          "area": "Web design",
+          "use": "Create a dark atmospheric background with drifting vertical light folds, screen-blended glow, and a concentrated luminous corner or lower-edge bloom."
+        },
+        {
+          "id": "background-grid-webgl",
+          "from": "agent-skills/web-design/background-grid-webgl",
+          "area": "Web design",
+          "use": "Create a perspective WebGL background grid with fading lines, subtle particle haze, slow forward drift, and gentle camera parallax."
+        },
+        {
+          "id": "beam-glow-states",
+          "from": "agent-skills/web-design/beam-glow-states",
+          "area": "Web design",
+          "use": "Create React loading, processing, selected, current, focus, and pressed states with the border-beam package's animated edge glow."
+        },
+        {
+          "id": "beautiful-shadows",
+          "from": "agent-skills/web-design/beautiful-shadows",
+          "area": "Web design",
+          "use": "Apply exact Tailwind arbitrary shadow utilities for polished, layered neutral elevation."
+        },
+        {
+          "id": "blue-cloudy-clean-modern",
+          "from": "agent-skills/web-design/blue-cloudy-clean-modern",
+          "area": "Web design",
+          "use": "Create a clean modern design system with a luminous blue sky atmosphere, soft drifting cloud light, minimal white framing, and serene premium typography."
+        },
+        {
+          "id": "blue-laser-clean-glass-layout",
+          "from": "agent-skills/web-design/blue-laser-clean-glass-layout",
+          "area": "Web design",
+          "use": "Create a clean dark glass layout system with a thin blue laser atmosphere, frosted premium shells, and polished dashboard structure."
+        },
+        {
+          "id": "book-serif-index",
+          "from": "agent-skills/web-design/book-serif-index",
+          "area": "Web design",
+          "use": "Create an archival book-reader design system with serif-led pages, mono index navigation, aged paper surfaces, margin notes, and a premium catalog frame."
+        },
+        {
+          "id": "bright-green-tech-system-webgl",
+          "from": "agent-skills/web-design/bright-green-tech-system-webgl",
+          "area": "Web design",
+          "use": "Create a bright-green technical design system with structured split layouts, hard-framed dark surfaces, mono utility labels, and a prominent WebGL visualization zone."
         },
         {
           "id": "build-awwwards-quality-sites",
           "from": "agent-skills/web-design/build-awwwards-quality-sites",
+          "area": "Web design",
           "use": "Art direction and build of motion-rich marketing, editorial and portfolio sites."
+        },
+        {
+          "id": "build-interactive-particle-trail",
+          "from": "agent-skills/web-design/build-interactive-particle-trail",
+          "area": "Web design",
+          "use": "Build a cursor or touch particle interaction that emits by distance along the traveled segment into a recycled GPU point pool, with optional keyboard-triggered bursts."
+        },
+        {
+          "id": "build-threejs-scroll-worlds",
+          "from": "agent-skills/web-design/build-threejs-scroll-worlds",
+          "area": "Web design",
+          "use": "Build rich, scroll-controlled real-time Three.js experiences as one persistent 3D world whose camera, lighting, atmosphere, materials, objects, DOM story, and interactions evolve across authored chapters."
+        },
+        {
+          "id": "build-wireframe-scan-reveal",
+          "from": "agent-skills/web-design/build-wireframe-scan-reveal",
+          "area": "Web design",
+          "use": "Reveal Three.js geometry with an expanding world-space scan whose wire cage leads the solid surface, then burns away."
+        },
+        {
+          "id": "cinematic-gsap-lenis-motion-system",
+          "from": "agent-skills/web-design/cinematic-gsap-lenis-motion-system",
+          "area": "Web design",
+          "use": "Create premium cinematic web motion systems with GSAP, ScrollTrigger, and Lenis."
+        },
+        {
+          "id": "cinematic-scroll-storytelling",
+          "from": "agent-skills/web-design/cinematic-scroll-storytelling",
+          "area": "Web design",
+          "use": "Create cinematic scroll-driven landing pages with Lenis smooth scrolling, GSAP ScrollTrigger, scroll-linked progression, staggered text reveals, sticky card stacks, parallax backgrounds, scroll-scrubbed transitions,…"
+        },
+        {
+          "id": "clean-minimal-beige-light-mode",
+          "from": "agent-skills/web-design/clean-minimal-beige-light-mode",
+          "area": "Web design",
+          "use": "Create a clean minimal beige light-mode design system with warm neutral shells, quiet process grids, restrained accent color, and elegant low-contrast structure."
+        },
+        {
+          "id": "cobejs",
+          "from": "agent-skills/web-design/cobejs",
+          "area": "Web design",
+          "use": "Use when adding a lightweight interactive globe with cobe (canvas setup, markers, interaction, performance, integration with React/Next.js)."
+        },
+        {
+          "id": "company-logos",
+          "from": "agent-skills/web-design/company-logos",
+          "area": "Web design",
+          "use": "Use Iconify Simple Icons logos (64x64) instead of text logos."
+        },
+        {
+          "id": "compose-a-woodland-landing-page",
+          "from": "agent-skills/web-design/compose-a-woodland-landing-page",
+          "area": "Web design",
+          "use": "Compose a Sylva-style botanical landing page as a six-chapter field guide, alternating light editorial spreads, dark participation cards and live woodland views."
+        },
+        {
+          "id": "container-lines",
+          "from": "agent-skills/web-design/container-lines",
+          "area": "Web design",
+          "use": "Add vertical container-size guide lines with mini corner squares for precise, structured web layouts."
+        },
+        {
+          "id": "corner-diagonals",
+          "from": "agent-skills/web-design/corner-diagonals",
+          "area": "Web design",
+          "use": "Apply diagonal-cut corners and chamfered edges to buttons, cards, panels, and container shells."
+        },
+        {
+          "id": "corner-lasers",
+          "from": "agent-skills/web-design/corner-lasers",
+          "area": "Web design",
+          "use": "Create a corner-anchored laser composition with thin beams, a bright emitter node, bloom, and atmospheric glow or fog."
+        },
+        {
+          "id": "create-photo-grid-ripples",
+          "from": "agent-skills/web-design/create-photo-grid-ripples",
+          "area": "Web design",
+          "use": "Give a flat photograph a 3D appearance using a depth-warped triangular grid, hover highlights and a click or tap that scatters dots and refracts the photograph."
+        },
+        {
+          "id": "css-alpha-masking",
+          "from": "agent-skills/web-design/css-alpha-masking",
+          "area": "Web design",
+          "use": "Apply CSS alpha masking with linear-gradient for horizontal or vertical edge fades (mask-image and -webkit-mask-image)."
+        },
+        {
+          "id": "css-border-gradient",
+          "from": "agent-skills/web-design/css-border-gradient",
+          "area": "Web design",
+          "use": "Apply subtle gradient-border treatments for premium web surfaces."
+        },
+        {
+          "id": "dark-blue-contrasting-clean",
+          "from": "agent-skills/web-design/dark-blue-contrasting-clean",
+          "area": "Web design",
+          "use": "Create a dark-blue clean design system with strong contrast, cobalt gradient feature blocks, crisp framed structure, and restrained premium glow."
+        },
+        {
+          "id": "dark-glass-clean-layout",
+          "from": "agent-skills/web-design/dark-glass-clean-layout",
+          "area": "Web design",
+          "use": "Create a dark glass layout system with frosted premium shells, clean multi-column workspace structure, floating data cards, and restrained atmospheric depth."
+        },
+        {
+          "id": "design-neoclassical-pages",
+          "from": "agent-skills/web-design/design-neoclassical-pages",
+          "area": "Web design",
+          "use": "Translate painted and engraved references into responsive neoclassical landing pages with paper surfaces, editorial type and working HTML controls."
+        },
+        {
+          "id": "dither-ascii-ink-hover",
+          "from": "agent-skills/web-design/dither-ascii-ink-hover",
+          "area": "Web design",
+          "use": "Reveal warm dither dots and ASCII marks beneath the pointer on an illustration using intersecting CSS masks."
+        },
+        {
+          "id": "dither-background",
+          "from": "agent-skills/web-design/dither-background",
+          "area": "Web design",
+          "use": "Create a dark monochrome procedural background with enlarged square pixels and visible Bayer-style ordered dithering."
+        },
+        {
+          "id": "dither-laser-dark-mode",
+          "from": "agent-skills/web-design/dither-laser-dark-mode",
+          "area": "Web design",
+          "use": "Create a dark premium design system that combines near-black surfaces, subtle ordered-dither texture, and a thin accent-colored laser atmosphere."
+        },
+        {
+          "id": "documentary-brutalist-agency",
+          "from": "agent-skills/web-design/documentary-brutalist-agency",
+          "area": "Web design",
+          "use": "Create or redesign creative agency, production studio, architecture, culture, and portfolio websites with billboard typography, hard black-and-white chapters, exposed grids, documentary imagery, irregular collages,…"
+        },
+        {
+          "id": "editorial-portfolio-chapters",
+          "from": "agent-skills/web-design/editorial-portfolio-chapters",
+          "area": "Web design",
+          "use": "Create or redesign creative-studio, agency, photographer, artist, and portfolio websites where project work leads the story."
+        },
+        {
+          "id": "editorial-service-booking",
+          "from": "agent-skills/web-design/editorial-service-booking",
+          "area": "Web design",
+          "use": "Create or redesign appointment-based service websites for salons, barbers, spas, wellness studios, clinics, and hospitality brands."
+        },
+        {
+          "id": "editorial-tech",
+          "from": "agent-skills/web-design/editorial-tech",
+          "area": "Web design",
+          "use": "Blend editorial magazine composition with precision product-tech detailing using asymmetrical grids, cinematic media bands, mono utility labels, and restrained accent color."
+        },
+        {
+          "id": "falling-leaves",
+          "from": "agent-skills/web-design/falling-leaves",
+          "area": "Web design",
+          "use": "Build falling leaves that read as leaves, with each one tumbling on its own axis so it presents a face, thins to an edge, and opens out again, and with its sideways slip driven by that same tumble."
+        },
+        {
+          "id": "fire-paper-loader",
+          "from": "agent-skills/web-design/fire-paper-loader",
+          "area": "Web design",
+          "use": "Build a burning-paper ring loader whose GLSL flame is drawn by a Worker on an OffscreenCanvas started from the head, so a main thread blocked by the page build cannot freeze it, with a progress count, an even-paced…"
+        },
+        {
+          "id": "fold-origami-lettering",
+          "from": "agent-skills/web-design/fold-origami-lettering",
+          "area": "Web design",
+          "use": "Turn a supplied hero title into folded-paper lettering and animate selected facets around real creases."
+        },
+        {
+          "id": "framed-grid-layout",
+          "from": "agent-skills/web-design/framed-grid-layout",
+          "area": "Web design",
+          "use": "Create minimal framed grid layouts with thin visible boundary lines, L-shaped corner brackets, subtle diagonal line texture, and strict section alignment."
+        },
+        {
+          "id": "framed-tech-dark-border-gradient",
+          "from": "agent-skills/web-design/framed-tech-dark-border-gradient",
+          "area": "Web design",
+          "use": "Create a framed dark technical design system with border-gradient shells, asymmetrical grid panels, mono utility labeling, and restrained monochrome atmosphere."
+        },
+        {
+          "id": "funky-purple-container-tech",
+          "from": "agent-skills/web-design/funky-purple-container-tech",
+          "area": "Web design",
+          "use": "Create a dark container-led technical design system with fuchsia-purple accents, layered rounded shells, crisp frame lines, and playful futuristic focal objects."
+        },
+        {
+          "id": "generate-ledger-logo-register",
+          "from": "agent-skills/web-design/generate-ledger-logo-register",
+          "area": "Web design",
+          "use": "Generate a family of original fictional wordmarks on a Seedream contact sheet, extract transparent assets, and present them as a partner or studio logo register."
+        },
+        {
+          "id": "glass-dark-mode-clock",
+          "from": "agent-skills/web-design/glass-dark-mode-clock",
+          "area": "Web design",
+          "use": "Create a dark glass design system with frosted shells, soft beam grids, circular clock-like calibration dials, and precise sci-fi instrument framing."
+        },
+        {
+          "id": "glass-dark-ui",
+          "from": "agent-skills/web-design/glass-dark-ui",
+          "area": "Web design",
+          "use": "Build dark-mode glassmorphism interfaces with readable contrast, frosted surfaces, and gradient borders using a pseudo-element mask."
+        },
+        {
+          "id": "globe-gl",
+          "from": "agent-skills/web-design/globe-gl",
+          "area": "Web design",
+          "use": "Use when implementing globe.gl (Globe.GL) for 3D globe data visualization with WebGL/ThreeJS, including setup, data layers (points, arcs, polygons, labels), and integration patterns in plain HTML or React."
+        },
+        {
+          "id": "globe-particles",
+          "from": "agent-skills/web-design/globe-particles",
+          "area": "Web design",
+          "use": "Create a globe-like 3D particle visualization with a dense luminous spherical core and thinner orbital ring or flattened disc."
+        },
+        {
+          "id": "gooey-blob-system",
+          "from": "agent-skills/web-design/gooey-blob-system",
+          "area": "Web design",
+          "use": "Create a gooey blob system using SVG filters where multiple shapes merge into a single fluid form."
+        },
+        {
+          "id": "gradient-border-flashlight",
+          "from": "agent-skills/web-design/gradient-border-flashlight",
+          "area": "Web design",
+          "use": "Add a pointer-driven flashlight across card groups that lights both the surface and the nearest segment of each gradient border, including adjacent cards across gutters."
+        },
+        {
+          "id": "gsap",
+          "from": "agent-skills/web-design/gsap",
+          "area": "Web design",
+          "use": "Use when you need to add or debug professional web animations with GSAP (timelines, ScrollTrigger, stagger, transforms) in HTML/CSS/JS/React."
+        },
+        {
+          "id": "gsap-scrolltrigger-storytelling",
+          "from": "agent-skills/web-design/gsap-scrolltrigger-storytelling",
+          "area": "Web design",
+          "use": "Build cinematic sticky product storytelling with GSAP ScrollTrigger, progressive UI reveals, scroll-synced animation, smooth interpolation, and immersive section transitions."
+        },
+        {
+          "id": "high-contrast-skeuomorphic-clean",
+          "from": "agent-skills/web-design/high-contrast-skeuomorphic-clean",
+          "area": "Web design",
+          "use": "Create a high-contrast clean skeuomorphic design system with molded dark surfaces, crisp light separation, tactile inset depth, and restrained signal accents."
+        },
+        {
+          "id": "horizontal-scroll-scenes",
+          "from": "agent-skills/web-design/horizontal-scroll-scenes",
+          "area": "Web design",
+          "use": "Build scene-by-scene chapters that advance left to right on one fixed stage while the user scrolls vertically, with native scroll as the only input."
+        },
+        {
+          "id": "html-demo",
+          "from": "agent-skills/web-design/html-demo",
+          "area": "Web design",
+          "use": "Show an app working on a web page by drawing it live in HTML instead of recording it."
+        },
+        {
+          "id": "image-first-grid-layout",
+          "from": "agent-skills/web-design/image-first-grid-layout",
+          "area": "Web design",
+          "use": "Create an image-led grid design system with full-bleed photography, structural guide lines, anchored content blocks, and restrained technical overlays."
+        },
+        {
+          "id": "image-to-code",
+          "from": "agent-skills/web-design/image-to-code",
+          "area": "Web design",
+          "use": "Elite website image-to-code skill for Codex."
+        },
+        {
+          "id": "ink-brush-heading",
+          "from": "agent-skills/web-design/ink-brush-heading",
+          "area": "Web design",
+          "use": "Create authentic hand-painted dry-brush ink and calligraphy headings for websites, combining bespoke generated horsehair brush artwork optically extracted into zero-halo transparent WebP/PNG assets with accessible…"
+        },
+        {
+          "id": "landing-page",
+          "from": "agent-skills/web-design/landing-page",
+          "area": "Web design",
+          "use": "Use when designing or rewriting a high-converting landing page (single-offer page) for SaaS/apps/services."
+        },
+        {
+          "id": "light-mode-paper-technical",
+          "from": "agent-skills/web-design/light-mode-paper-technical",
+          "area": "Web design",
+          "use": "Create a light-mode technical design system with warm paper surfaces, dark outer framing, subtle diagonal texture, precise bracketed geometry, and restrained accent signals."
+        },
+        {
+          "id": "light-threejs-backgrounds",
+          "from": "agent-skills/web-design/light-threejs-backgrounds",
+          "area": "Web design",
+          "use": "Build a real Three.js background with directional light, atmospheric depth and restrained pointer parallax while keeping live foreground headings and controls readable."
+        },
+        {
+          "id": "liquid-metal-border",
+          "from": "agent-skills/web-design/liquid-metal-border",
+          "area": "Web design",
+          "use": "Add and tune animated liquid-metal WebGL borders with the React `metal-fx` package."
+        },
+        {
+          "id": "marquee-loop",
+          "from": "agent-skills/web-design/marquee-loop",
+          "area": "Web design",
+          "use": "Apply seamless infinite marquee loops using duplicated items."
+        },
+        {
+          "id": "masked-reveal",
+          "from": "agent-skills/web-design/masked-reveal",
+          "area": "Web design",
+          "use": "Create masked staggered word reveals on scroll with GSAP ScrollTrigger."
+        },
+        {
+          "id": "matterjs",
+          "from": "agent-skills/web-design/matterjs",
+          "area": "Web design",
+          "use": "Use when implementing 2D physics interactions with Matter.js, including Engine/World setup, Render/Runner configuration, adding bodies and constraints, and scroll/interaction-friendly canvas scenes."
+        },
+        {
+          "id": "mesh-gradient-dark-blue-clean",
+          "from": "agent-skills/web-design/mesh-gradient-dark-blue-clean",
+          "area": "Web design",
+          "use": "Create a futuristic, premium, clean dark-blue mesh-gradient design system across background rendering, hero shell, navigation, floating nodes, framed sections, CTAs, and motion."
+        },
+        {
+          "id": "neoclassical-ledger-ui",
+          "from": "agent-skills/web-design/neoclassical-ledger-ui",
+          "area": "Web design",
+          "use": "Design parchment editorial interfaces with neoclassical object paintings, ledger typography and printed rules."
+        },
+        {
+          "id": "nested-container-clean-agency",
+          "from": "agent-skills/web-design/nested-container-clean-agency",
+          "area": "Web design",
+          "use": "Create a clean agency design system built from nested containers, with an outer editorial shell, inset dark feature blocks, rounded premium cards, and restrained accent color."
+        },
+        {
+          "id": "nested-container-frames",
+          "from": "agent-skills/web-design/nested-container-frames",
+          "area": "Web design",
+          "use": "Create a container-in-container layout system using nested frames."
+        },
+        {
+          "id": "number-details",
+          "from": "agent-skills/web-design/number-details",
+          "area": "Web design",
+          "use": "Add decorative 01, 02, 03 numeric detail markers."
+        },
+        {
+          "id": "operational-enterprise-ai",
+          "from": "agent-skills/web-design/operational-enterprise-ai",
+          "area": "Web design",
+          "use": "Create or redesign enterprise AI, automation, security, and operations product pages that explain system boundaries, approvals, auditability, exceptions, and rollback."
+        },
+        {
+          "id": "orange-clean-paper-saas",
+          "from": "agent-skills/web-design/orange-clean-paper-saas",
+          "area": "Web design",
+          "use": "Create a clean paper-toned SaaS design system with warm neutrals, orange accent signals, rounded premium forms, and polished product illustration surfaces."
+        },
+        {
+          "id": "paint-ink-on-scroll",
+          "from": "agent-skills/web-design/paint-ink-on-scroll",
+          "area": "Web design",
+          "use": "Animate a transparent background drawing as it first enters the viewport."
+        },
+        {
+          "id": "painted-product-showcase",
+          "from": "agent-skills/web-design/painted-product-showcase",
+          "area": "Web design",
+          "use": "Build interactive HTML product demos over expansive painted landscapes, with translucent neutral panels, sample data, and stateful charts, invoices or budgets."
+        },
+        {
+          "id": "paper-cinder-transition",
+          "from": "agent-skills/web-design/paper-cinder-transition",
+          "area": "Web design",
+          "use": "Change between pages, chapters or scenes with a paper-burn transition, a ragged ember line that sweeps across the frame, chars the old page ahead of it and reveals the next scene live behind it, written as one WebGL…"
+        },
+        {
+          "id": "pointer-trail-emitter",
+          "from": "agent-skills/web-design/pointer-trail-emitter",
+          "area": "Web design",
+          "use": "Build a cursor trail whose spacing stays constant at any hand speed, by emitting motes per unit of distance travelled rather than on a timer, so a flick draws the same continuous ribbon as a crawl instead of breaking…"
+        },
+        {
+          "id": "pollen-pointer-trail",
+          "from": "agent-skills/web-design/pollen-pointer-trail",
+          "area": "Web design",
+          "use": "Emit a sparse, distance-spaced trail of airborne pollen from the pointer over a woodland scene, with depth drift, short lives and bounded particles."
+        },
+        {
+          "id": "pricing-page",
+          "from": "agent-skills/web-design/pricing-page",
+          "area": "Web design",
+          "use": "Use when designing or rewriting a high-converting SaaS pricing page (structure, plan design, copywriting, SEO/AEO, FAQs, layout patterns, experiments)."
+        },
+        {
+          "id": "product-proof-saas",
+          "from": "agent-skills/web-design/product-proof-saas",
+          "area": "Web design",
+          "use": "Create or redesign SaaS and AI product landing pages where a real workflow, interface, or deterministic demo is the central proof."
+        },
+        {
+          "id": "progressive-blur",
+          "from": "agent-skills/web-design/progressive-blur",
+          "area": "Web design",
+          "use": "Create a layered CSS progressive blur (top or bottom) using multiple backdrop-filter masks for depth and softness."
+        },
+        {
+          "id": "project-scan-ui",
+          "from": "agent-skills/web-design/project-scan-ui",
+          "area": "Web design",
+          "use": "Animate a laser-like optical scan from a Three.js subject into a glass UI, with a shared reveal edge, directional motion blur, timed words and rules, and a usable held state."
+        },
+        {
+          "id": "rain-on-controls",
+          "from": "agent-skills/web-design/rain-on-controls",
+          "area": "Web design",
+          "use": "Make rain visibly hit buttons, pills and navigation, gather on curved edges and release as moving drops."
+        },
+        {
+          "id": "refract-rain-glass",
+          "from": "agent-skills/web-design/refract-rain-glass",
+          "area": "Web design",
+          "use": "Build liquid glass buttons and panels over a moving scene with wet edges, chromatic refraction, press response and legible HTML labels."
+        },
+        {
+          "id": "relight-windblown-portraits",
+          "from": "agent-skills/web-design/relight-windblown-portraits",
+          "area": "Web design",
+          "use": "Create a portrait with Seedream 5.5, isolate a true transparent PNG, relight it on pointer movement and animate windblown strands with anchored roots."
+        },
+        {
+          "id": "render-depth-snow",
+          "from": "agent-skills/web-design/render-depth-snow",
+          "area": "Web design",
+          "use": "Build small, windblown Three.js snow with optical depth, irregular translucent ice, bokeh and shutter trails."
+        },
+        {
+          "id": "reveal-hover-effect",
+          "from": "agent-skills/web-design/reveal-hover-effect",
+          "area": "Web design",
+          "use": "Build cursor-following spotlight reveals that expose a second aligned image through a soft radial mask."
+        },
+        {
+          "id": "reveal-ink-on-hover",
+          "from": "agent-skills/web-design/reveal-ink-on-hover",
+          "area": "Web design",
+          "use": "Build a local ink-proof reveal under the pointer on a painting or transparent cutout, with aligned artwork, soft brush edges, touch interaction and a keyboard alternative."
+        },
+        {
+          "id": "scroll-mesh-survey",
+          "from": "agent-skills/web-design/scroll-mesh-survey",
+          "area": "Web design",
+          "use": "Scrub a narrow topology scan across a visible 3D object and its companion editorial figures."
+        },
+        {
+          "id": "scroll-progress-timeline",
+          "from": "agent-skills/web-design/scroll-progress-timeline",
+          "area": "Web design",
+          "use": "Turn any ordered process into a data-driven vertical or horizontal scroll story with a base line, progress fill, active step states, responsive collapse, semantic fallback, and reduced-motion behavior."
+        },
+        {
+          "id": "scroll-scrubbed-object-handoff",
+          "from": "agent-skills/web-design/scroll-scrubbed-object-handoff",
+          "area": "Web design",
+          "use": "Choreograph a reversible scroll handoff between layered illustrations, transforming a held object into multiple moving pieces that land in a second scene."
+        },
+        {
+          "id": "scroll-scrubbed-visual-sequence",
+          "from": "agent-skills/web-design/scroll-scrubbed-visual-sequence",
+          "area": "Web design",
+          "use": "Build reversible scroll-controlled visual transformations with a pinned or sticky stage, normalized progress, and video, image-sequence, canvas, SVG, or DOM renderers."
+        },
+        {
+          "id": "scroll-scrubbed-word-reveal",
+          "from": "agent-skills/web-design/scroll-scrubbed-word-reveal",
+          "area": "Web design",
+          "use": "Reveal marked-up text word by word as scroll progress advances, while preserving semantic inline links, emphasis, responsive line wrapping, and reduced-motion readability."
+        },
+        {
+          "id": "scroll-world-storytelling",
+          "from": "agent-skills/web-design/scroll-world-storytelling",
+          "area": "Web design",
+          "use": "Turn an article, case study, brand narrative, product journey, or long-form story into a cinematic scroll-driven landing page using one of three renderers: scrubbed video, a real-time Three.js world, or semantic…"
+        },
+        {
+          "id": "shaders-cursor-ripples",
+          "from": "agent-skills/web-design/shaders-cursor-ripples",
+          "area": "Web design",
+          "use": "Add cursor-following fluid WebGPU distortion over an existing image with the Shaders library's ImageTexture and CursorRipples components."
+        },
+        {
+          "id": "skeuomorphic-ui",
+          "from": "agent-skills/web-design/skeuomorphic-ui",
+          "area": "Web design",
+          "use": "Create skeuomorphic web UI surfaces with layered gradients, stacked inner and outer shadows, reflective gradient borders, micro texture, and embossed text or icon details."
+        },
+        {
+          "id": "solar-duotone-bold",
+          "from": "agent-skills/web-design/solar-duotone-bold",
+          "area": "Web design",
+          "use": "Use Iconify Solar Duotone Bold icon style."
+        },
+        {
+          "id": "split-layout-technical",
+          "from": "agent-skills/web-design/split-layout-technical",
+          "area": "Web design",
+          "use": "Create a technical split-screen design system with dual panels, fine frame lines, mono metadata, quiet editorial typography, and premium inset surfaces."
+        },
+        {
+          "id": "staggered-word-reveal",
+          "from": "agent-skills/web-design/staggered-word-reveal",
+          "area": "Web design",
+          "use": "Create subtle editorial word-by-word text reveal animations where each word fades and rises into place once it enters the viewport."
+        },
+        {
+          "id": "sylva-field-guide-layout",
+          "from": "agent-skills/web-design/sylva-field-guide-layout",
+          "area": "Web design",
+          "use": "Lay out a botanical editorial UI with continuous vertical rules, sparse diagonal guides, large lightweight typography and aligned chapter labels and specimen captions."
+        },
+        {
+          "id": "tailwindcss",
+          "from": "agent-skills/web-design/tailwindcss",
+          "area": "Web design",
+          "use": "Use when designing/implementing UI with Tailwind CSS (layout, typography, responsive, theming, component patterns)."
+        },
+        {
+          "id": "tech-green-dark-mode-modern",
+          "from": "agent-skills/web-design/tech-green-dark-mode-modern",
+          "area": "Web design",
+          "use": "Create a modern dark-mode technical design system with matte-black surfaces, emerald signal accents, mono system labeling, framed dashboard cards, and restrained glow."
+        },
+        {
+          "id": "technical-wireframe-info-layout",
+          "from": "agent-skills/web-design/technical-wireframe-info-layout",
+          "area": "Web design",
+          "use": "Create a monochrome technical wireframe design system with exploded 3D structure, connector annotations, sparse information labels, and precise dark diagnostic framing."
+        },
+        {
+          "id": "thinking-orbs",
+          "from": "agent-skills/web-design/thinking-orbs",
+          "area": "Web design",
+          "use": "Add accessible animated AI loading and agent-status indicators with the React thinking-orbs library."
+        },
+        {
+          "id": "threejs",
+          "from": "agent-skills/web-design/threejs",
+          "area": "Web design",
+          "use": "Use when building or debugging interactive 3D scenes on the web with Three.js (scene/camera/renderer, lights/materials, GLTF loading, controls, performance)."
+        },
+        {
+          "id": "threejs-landscape",
+          "from": "agent-skills/web-design/threejs-landscape",
+          "area": "Web design",
+          "use": "Build a live Three.js landscape that stays quiet behind a subject — a noise heightfield on a polar grid so resolution follows the lens, ground coloured by slope and moisture rather than by texture, instanced GPU…"
+        },
+        {
+          "id": "threejs-towers",
+          "from": "agent-skills/web-design/threejs-towers",
+          "area": "Web design",
+          "use": "Generate architecture procedurally in Three.js and film it assembling — a small geometry vocabulary that builds pagodas, castles, domes and spires from parameters instead of mesh files, hip roofs with flying eaves…"
+        },
+        {
+          "id": "threejs-weather",
+          "from": "agent-skills/web-design/threejs-weather",
+          "area": "Web design",
+          "use": "Put weather into a Three.js scene that reads as weather — rain anchored inside the frustum, a storm that is the rain leaned on rather than a second system, lightning on its own light with thunder scheduled by…"
+        },
+        {
+          "id": "unicorn-studio",
+          "from": "agent-skills/web-design/unicorn-studio",
+          "area": "Web design",
+          "use": "Use when embedding and customizing Unicorn Studio interactive animations on the web (embed, responsive sizing, performance, layering with UI, fallbacks)."
+        },
+        {
+          "id": "vantajs",
+          "from": "agent-skills/web-design/vantajs",
+          "area": "Web design",
+          "use": "Use when adding animated WebGL background effects with Vanta.js (setup, parameters, resizing, performance, integration in React/Next.js)."
+        },
+        {
+          "id": "webgl-3d-object",
+          "from": "agent-skills/web-design/webgl-3d-object",
+          "area": "Web design",
+          "use": "Create a real 3D WebGL object with geometric mesh depth, physically based material, directional and ambient lighting, perspective camera, subtle rotation, and floating motion."
+        },
+        {
+          "id": "webgl-landing-steering",
+          "from": "agent-skills/web-design/webgl-landing-steering",
+          "area": "Web design",
+          "use": "Use when creating or refining WebGL-heavy landing pages and you need to steer toward a specific visual outcome (premium, technical, playful, cinematic) while balancing conversion clarity, performance, and…"
+        },
+        {
+          "id": "webgl-laser",
+          "from": "agent-skills/web-design/webgl-laser",
+          "area": "Web design",
+          "use": "Create a fixed full-screen WebGL laser background effect with a thin white-hot vertical core, restrained brand-colored halo, and soft smoky fog around the beam."
+        },
+        {
+          "id": "3d-cloth-material",
+          "from": "agent-skills/3d/3d-cloth-material",
+          "area": "3D",
+          "use": "Build convincing woven cloth in Three.js, with a thread-level weave normal map, sheen and anisotropic highlights, folds that never stretch the texture, hems with thickness, stitches, seams, frayed edges, fold…"
+        },
+        {
+          "id": "3d-construction-sequence",
+          "from": "agent-skills/3d/3d-construction-sequence",
+          "area": "3D",
+          "use": "Animate existing Three.js architecture or equipment assembling from a structural wireframe into finished solids."
+        },
+        {
+          "id": "3d-falling-leaves",
+          "from": "agent-skills/3d/3d-falling-leaves",
+          "area": "3D",
+          "use": "Build recognizable falling leaves in world space using instanced geometry, independent tumble, coupled sideways drift, shared wind, scene occlusion, and camera-aware recycling."
+        },
+        {
+          "id": "3d-feature-objects",
+          "from": "agent-skills/3d/3d-feature-objects",
+          "area": "3D",
+          "use": "Build a responsive feature grid with individual lit 3D objects that turn on hover and ease back into their composed poses."
+        },
+        {
+          "id": "3d-floorplan-intro",
+          "from": "agent-skills/3d/3d-floorplan-intro",
+          "area": "3D",
+          "use": "Turn any Three.js 3D architectural or spatial scene into a floorplan-first loading intro that begins as a 1:1 drafted archival plan with animated ink/watercolor reveal and tactile 3D relief props, folds upward into…"
+        },
+        {
+          "id": "3d-four-seasons",
+          "from": "agent-skills/3d/3d-four-seasons",
+          "area": "3D",
+          "use": "Add coordinated spring, summer, fall, and winter states to a 3D scene, blending foliage, sunlight, sky, ground materials, snow, and particles without rebuilding the world."
+        },
+        {
+          "id": "3d-harbour-water",
+          "from": "agent-skills/3d/3d-harbour-water",
+          "area": "3D",
+          "use": "Build sheltered waterfronts in Three.js with depth-aware reflections of docks and signs, rain rings, boats that ride the swell, and wakes that follow turns."
+        },
+        {
+          "id": "3d-high-poly-models",
+          "from": "agent-skills/3d/3d-high-poly-models",
+          "area": "3D",
+          "use": "Create or integrate highly detailed 3D models with smooth silhouettes, shaped surfaces, believable bevels, and close-up geometry, then prepare suitable runtime LODs and loading."
+        },
+        {
+          "id": "3d-high-resolution-textures",
+          "from": "agent-skills/3d/3d-high-resolution-textures",
+          "area": "3D",
+          "use": "Build sharp, physically coherent high-resolution materials for 3D rendering with appropriate PBR maps, texel density, UV direction, mipmaps, anisotropic filtering, and progressive asset delivery."
+        },
+        {
+          "id": "3d-kasumidera-ultra-realism",
+          "from": "agent-skills/3d/3d-kasumidera-ultra-realism",
+          "area": "3D",
+          "use": "Build or art-direct walkable Three.js environments in Kasumidera’s painterly ultra-realism style."
+        },
+        {
+          "id": "3d-metal-material",
+          "from": "agent-skills/3d/3d-metal-material",
+          "area": "3D",
+          "use": "Build hyperrealistic PBR metal in Three.js: steel, brass, gold, copper and iron as true conductors (metalness 1, measured F0 tint, no albedo) with roughness-varied finishes (polished, brushed anisotropic, aged with…"
+        },
+        {
+          "id": "3d-modular-buildings",
+          "from": "agent-skills/3d/3d-modular-buildings",
+          "area": "3D",
+          "use": "Model human-scale buildings for a real-time 3D environment."
+        },
+        {
+          "id": "3d-orbit-inspect-demo",
+          "from": "agent-skills/3d/3d-orbit-inspect-demo",
+          "area": "3D",
+          "use": "Make a 3D object lean around on hover and open a full inspect view on click."
+        },
+        {
+          "id": "3d-paper-material",
+          "from": "agent-skills/3d/3d-paper-material",
+          "area": "3D",
+          "use": "Build a paper sheet in Three.js that reads as paper up close — washi, cotton rag or kraft with baked fibre and tooth relief, laid and chain lines, a torn deckle edge with frayed fibres, four-layer thickness, a rolled…"
+        },
+        {
+          "id": "3d-retina-resolution",
+          "from": "agent-skills/3d/3d-retina-resolution",
+          "area": "3D",
+          "use": "Render a 3D canvas sharply on Retina and HiDPI displays, including explicit 200 percent resolution, synchronized renderer and post-processing sizes, correct pointer coordinates, and measured quality fallbacks."
+        },
+        {
+          "id": "3d-sky-background",
+          "from": "agent-skills/3d/3d-sky-background",
+          "area": "3D",
+          "use": "Create a camera-correct sky background for a 3D scene with a procedural atmosphere or panorama, horizon haze, aligned sunlight, and coherent environment lighting."
+        },
+        {
+          "id": "3d-sky-rays",
+          "from": "agent-skills/3d/3d-sky-rays",
+          "area": "3D",
+          "use": "Add sun shafts and crepuscular rays to a Three.js or equivalent 3D scene, using scene occlusion, a projected sun position, controlled foreground spill, and scalable post-processing."
+        },
+        {
+          "id": "3d-survey-scan",
+          "from": "agent-skills/3d/3d-survey-scan",
+          "area": "3D",
+          "use": "Add a replayable world-space survey pulse to an existing Three.js scene."
+        },
+        {
+          "id": "3d-ultra-realistic-water",
+          "from": "agent-skills/3d/3d-ultra-realistic-water",
+          "area": "3D",
+          "use": "Build an ultra-realistic open ocean in Three.js with a deep-water Gerstner spectrum shaded per pixel from analytic derivatives, each wave faded at its own pixel footprint, plus Fresnel sky-cube and planar…"
+        },
+        {
+          "id": "3d-underwater-god-rays",
+          "from": "agent-skills/3d/3d-underwater-god-rays",
+          "area": "3D",
+          "use": "Add volumetric underwater god rays to a Three.js scene, marching one drifting swell field along every view ray at half resolution so the light shafts converge on the sun, parallax with the camera and carry rippling…"
+        },
+        {
+          "id": "3d-virtual-tour",
+          "from": "agent-skills/3d/3d-virtual-tour",
+          "area": "3D",
+          "use": "Build guided and interactive virtual tours through a 3D environment with authored camera paths, room and floor-plan navigation, orbit inspection, smooth mode handoffs, and progressive loading."
+        },
+        {
+          "id": "3d-wood-lighting-scorecard",
+          "from": "agent-skills/3d/3d-wood-lighting-scorecard",
+          "area": "3D",
+          "use": "Light carved wood in a dark room in three.js, with procedural grain and pores, one warm key through a window, soft shadows that touch, light shafts, background rays and dust, then score the render out of 10 on an…"
+        },
+        {
+          "id": "3d-wood-material",
+          "from": "agent-skills/3d/3d-wood-material",
+          "area": "3D",
+          "use": "Build convincing timber for Three.js as one procedural MeshPhysicalMaterial with growth rings, cathedral figure, pores, medullary rays, checks, tool marks, end grain, and oil, wax, or lacquer finishes, so the grain…"
+        },
+        {
+          "id": "animate-a-station-sign",
+          "from": "agent-skills/3d/animate-a-station-sign",
+          "area": "3D",
+          "use": "Build an illuminated station sign in a Three.js room with a Japanese title, sweeping text changes, cached weather and air quality."
+        },
+        {
+          "id": "animate-ashwyrm-moves",
+          "from": "agent-skills/3d/animate-ashwyrm-moves",
+          "area": "3D",
+          "use": "Retarget, bake and audit the 25-action Ashwyrm or Ivory Knight motion library on another HumGen character in Blender."
+        },
+        {
+          "id": "animate-procedural-birds",
+          "from": "agent-skills/3d/animate-procedural-birds",
+          "area": "3D",
+          "use": "Build and animate a small bird in Three.js with a recognizable species silhouette, folding wings, independent head and tail motion, grounded toes and a shadow that holds up in close shots."
+        },
+        {
+          "id": "build-a-cyberpunk-room",
+          "from": "agent-skills/3d/build-a-cyberpunk-room",
+          "area": "3D",
+          "use": "Build a compact, explorable cyberpunk room in Three.js with practical lighting, a lived-in workbench, a moving exterior and walk-up interactions."
+        },
+        {
+          "id": "build-ashwyrm-character",
+          "from": "agent-skills/3d/build-ashwyrm-character",
+          "area": "3D",
+          "use": "Build or repair an Ashwyrm-style modular fantasy character from approved art, separate Tripo meshes and a HumGen or Rigify bind."
+        },
+        {
+          "id": "build-readable-3d-books",
+          "from": "agent-skills/3d/build-readable-3d-books",
+          "area": "3D",
+          "use": "Build an interactive bookshelf in a 3D scene."
+        },
+        {
+          "id": "control-camera-lenses",
+          "from": "agent-skills/3d/control-camera-lenses",
+          "area": "3D",
+          "use": "Add photographic focal length, sensor fit, subject tracking and depth-aware shallow focus to a Three.js scene."
+        },
+        {
+          "id": "endless-riding-parallax",
+          "from": "agent-skills/3d/endless-riding-parallax",
+          "area": "3D",
+          "use": "Use for motorcycle rides and endless runners that need nearby ground to pass quickly while a distant castle or mountain range moves slowly."
+        },
+        {
+          "id": "forest-floor-specimen",
+          "from": "agent-skills/3d/forest-floor-specimen",
+          "area": "3D",
+          "use": "Model an animated 3D botanical study with fern fronds, folded pinnae, a moss cushion and grounded stones for a light editorial Journey section."
+        },
+        {
+          "id": "hover-particle-dissolve",
+          "from": "agent-skills/3d/hover-particle-dissolve",
+          "area": "3D",
+          "use": "Make a hovered 3D surface break into grains around the actual pointer hit and reassemble when the pointer leaves."
+        },
+        {
+          "id": "inspect-game-cartridges",
+          "from": "agent-skills/3d/inspect-game-cartridges",
+          "area": "3D",
+          "use": "Build a collectible game cartridge in Three.js that lifts from a shelf, turns through 360 degrees and returns to its slot."
+        },
+        {
+          "id": "interactive-topography",
+          "from": "agent-skills/3d/interactive-topography",
+          "area": "3D",
+          "use": "Create thin elevation contours for a historical map and a raised relief view with interactive years, localized hover highlights and a press-triggered seismic particle wave."
+        },
+        {
+          "id": "light-a-threejs-workspace",
+          "from": "agent-skills/3d/light-a-threejs-workspace",
+          "area": "3D",
+          "use": "Construct a procedural Three.js desk interior with textured furniture, a window and blinds, shadowed volumetric daylight, and coupled lighting presets."
+        },
+        {
+          "id": "light-shallow-focus-groves",
+          "from": "agent-skills/3d/light-shallow-focus-groves",
+          "area": "3D",
+          "use": "Compose a three-dimensional woodland behind a portrait or product hero."
+        },
+        {
+          "id": "model-retro-consoles",
+          "from": "agent-skills/3d/model-retro-consoles",
+          "area": "3D",
+          "use": "Model a display of vintage consoles, wired controllers and a beige CRT computer in Three.js."
+        },
+        {
+          "id": "model-threejs-control-icons",
+          "from": "agent-skills/3d/model-threejs-control-icons",
+          "area": "3D",
+          "use": "Model and light detailed Three.js icons for small interface controls."
+        },
+        {
+          "id": "perching-butterfly",
+          "from": "agent-skills/3d/perching-butterfly",
+          "area": "3D",
+          "use": "Animate a small 3D butterfly that banks in flight, approaches an actual plant surface, settles with hinged wings and takes off when disturbed."
+        },
+        {
+          "id": "project-depth-mapped-layers",
+          "from": "agent-skills/3d/project-depth-mapped-layers",
+          "area": "3D",
+          "use": "Build a camera-projected 2.5D scene from a still and registered depth, normals, roughness and subject mattes."
+        },
+        {
+          "id": "relight-layers-in-blender",
+          "from": "agent-skills/3d/relight-layers-in-blender",
+          "area": "3D",
+          "use": "Light and animate camera-projected scene layers in Blender with a moving raking key, mouse-driven cast shadows, wet reflections and a matching clay or dotted-scan breakdown."
+        },
+        {
+          "id": "relight-painted-surfaces",
+          "from": "agent-skills/3d/relight-painted-surfaces",
+          "area": "3D",
+          "use": "Add pointer-driven lighting to a 2D painting, sprite, or holographic card using separate depth, normal, and roughness maps."
+        },
+        {
+          "id": "ride-particles-and-clouds",
+          "from": "agent-skills/3d/ride-particles-and-clouds",
+          "area": "3D",
+          "use": "Use for forward motion through pollen, seeds or rain below moving 3D cloud layers."
+        },
+        {
+          "id": "rig-modular-characters",
+          "from": "agent-skills/3d/rig-modular-characters",
+          "area": "3D",
+          "use": "Turn an existing character design into a modular, animated 3D character with separate face and hair, fitted armor, a Blender control rig, baked hair and cloth, a Three.js viewer and a native 4K motion review."
+        },
+        {
+          "id": "scroll-3d-scene-tour",
+          "from": "agent-skills/3d/scroll-3d-scene-tour",
+          "area": "3D",
+          "use": "Turn any Three.js 3D scene into an editorial scroll-driven multi-chapter tour where scrolling smoothly glides the camera through distinct parts of the scene with per-chapter focal lengths, shallow-focus…"
+        },
+        {
+          "id": "scroll-fisheye-dolly-zoom",
+          "from": "agent-skills/3d/scroll-fisheye-dolly-zoom",
+          "area": "3D",
+          "use": "Use for a scroll or pinch camera that widens from a normal lens into a mild fisheye while the rider, vehicle or portrait stays framed."
+        },
+        {
+          "id": "sculpt-wax-seals",
+          "from": "agent-skills/3d/sculpt-wax-seals",
+          "area": "3D",
+          "use": "Make a floating, hand-pressed wax logo in Three.js with an incised mark, rolled edges, subtle morphs and thickness-dependent sunlight."
+        },
+        {
+          "id": "simulate-character-cloth",
+          "from": "agent-skills/3d/simulate-character-cloth",
+          "area": "3D",
+          "use": "Make a character's sash, scarf, cape or layered clothing feel like fabric in Blender and in a GLB viewer."
+        },
+        {
+          "id": "stage-3d-portraits",
+          "from": "agent-skills/3d/stage-3d-portraits",
+          "area": "3D",
+          "use": "Fit and light an interactive, shoulder-cropped 3D portrait in Blender and Three.js."
+        },
+        {
+          "id": "woodland-chapter-cameras",
+          "from": "agent-skills/3d/woodland-chapter-cameras",
+          "area": "3D",
+          "use": "Stage a live Three.js valley with a creek, instanced trees and layered fog across a hero, story chapter and footer using distinct scroll-driven camera poses."
+        },
+        {
+          "id": "illustration-bold-pop",
+          "from": "agent-skills/illustration/illustration-bold-pop",
+          "area": "Illustration",
+          "use": "Draws hand-authored SVG spot illustrations in a bold pop-geometric style for design and coding scenes."
+        },
+        {
+          "id": "illustration-flat",
+          "from": "agent-skills/illustration/illustration-flat",
+          "area": "Illustration",
+          "use": "Draws flat vector illustrations as SVG cards (480x360): slim, long-limbed people acting out one design or coding moment with one hero prop."
+        },
+        {
+          "id": "illustration-flat-with-black",
+          "from": "agent-skills/illustration/illustration-flat-with-black",
+          "area": "Illustration",
+          "use": "Draws flat vector spot illustrations of tall, long-legged people doing design and coding things, with solid black as a main colour."
+        },
+        {
+          "id": "illustration-framed-panel",
+          "from": "agent-skills/illustration/illustration-framed-panel",
+          "area": "Illustration",
+          "use": "Draws original design-and-coding scenes as SVG cards (480x360) in a framed-panel cartoon style."
+        },
+        {
+          "id": "illustration-grainy-gouache",
+          "from": "agent-skills/illustration/illustration-grainy-gouache",
+          "area": "Illustration",
+          "use": "Draws original cosy animal scenes as hand-authored SVG cards (480x360) in a grainy gouache, risograph-like style."
+        },
+        {
+          "id": "illustration-halftone-line",
+          "from": "agent-skills/illustration/illustration-halftone-line",
+          "area": "Illustration",
+          "use": "Draws hand-authored SVG spot illustrations in a halftone line style for design and coding scenes."
+        },
+        {
+          "id": "illustration-ink-sketch",
+          "from": "agent-skills/illustration/illustration-ink-sketch",
+          "area": "Illustration",
+          "use": "Draws hand-inked cartoon critters and living objects as SVG cards (480x360), each acting out a coding or design idea."
+        },
+        {
+          "id": "illustration-isometric-mono",
+          "from": "agent-skills/illustration/illustration-isometric-mono",
+          "area": "Illustration",
+          "use": "Draws true-isometric diorama illustrations of developer and design workspaces in one green ramp, generated as SVG with a bundled scene kit."
+        },
+        {
+          "id": "illustration-isometric-v2",
+          "from": "agent-skills/illustration/illustration-isometric-v2",
+          "area": "Illustration",
+          "use": "Draw original isometric technical cutaways of real mechanisms for articles, documentation and product explainers."
+        },
+        {
+          "id": "illustration-line-interior",
+          "from": "agent-skills/illustration/illustration-line-interior",
+          "area": "Illustration",
+          "use": "Draws original hand-written SVG spot scenes in the Line interior style, wide airy rooms or terraces where slim, realistic people do design and coding work."
+        },
+        {
+          "id": "illustration-one-line",
+          "from": "agent-skills/illustration/illustration-one-line",
+          "area": "Illustration",
+          "use": "Draws original hand-written SVG spot illustrations in the One-line style, joyful action figures doing design and coding work."
+        },
+        {
+          "id": "illustration-outlined-cartoon",
+          "from": "agent-skills/illustration/illustration-outlined-cartoon",
+          "area": "Illustration",
+          "use": "Draws original hand-authored SVG spot illustrations in an outlined cartoon style for design and coding subjects."
+        },
+        {
+          "id": "illustration-teal-spot",
+          "from": "agent-skills/illustration/illustration-teal-spot",
+          "area": "Illustration",
+          "use": "Draws original spot illustrations of one hero object as SVG cards (480x360) in a teal-on-white style."
+        },
+        {
+          "id": "illustration-two-colour-brush",
+          "from": "agent-skills/illustration/illustration-two-colour-brush",
+          "area": "Illustration",
+          "use": "Draws original design and coding scenes as hand-authored SVG cards (480x360) in a two-colour brush-marker style."
+        },
+        {
+          "id": "illustration-vintage-emblem",
+          "from": "agent-skills/illustration/illustration-vintage-emblem",
+          "area": "Illustration",
+          "use": "Draws original hand-authored SVG badge illustrations in a vintage emblem style for design and coding subjects."
+        },
+        {
+          "id": "animate-chrome-wordmarks",
+          "from": "agent-skills/procedural-film/animate-chrome-wordmarks",
+          "area": "Motion and film",
+          "use": "Animate a retro liquid-chrome logo or game trailer end card with shaders."
+        },
+        {
+          "id": "animate-human-and-robot-hands",
+          "from": "agent-skills/procedural-film/animate-human-and-robot-hands",
+          "area": "Motion and film",
+          "use": "Rig and repair believable first-person human, gloved and mechanical hand performances."
+        },
+        {
+          "id": "block-first-person-camera-motion",
+          "from": "agent-skills/procedural-film/block-first-person-camera-motion",
+          "area": "Motion and film",
+          "use": "Animate a first-person Three.js camera for motivated head turns, tabletop push-ins and precise landings."
+        },
+        {
+          "id": "design-motion-for-shot-transitions",
+          "from": "agent-skills/procedural-film/design-motion-for-shot-transitions",
+          "area": "Motion and film",
+          "use": "Design motion graphics and shot transitions driven by a prop, reflection, silhouette or gesture."
+        },
+        {
+          "id": "design-spatial-ar-readouts",
+          "from": "agent-skills/procedural-film/design-spatial-ar-readouts",
+          "area": "Motion and film",
+          "use": "Design augmented-reality typography, measurement brackets, reticles and status shapes for moving first-person footage."
+        },
+        {
+          "id": "direct-procedural-short-films",
+          "from": "agent-skills/procedural-film/direct-procedural-short-films",
+          "area": "Motion and film",
+          "use": "Plan and edit a code-rendered 3D short around character intent, visual motifs, shot order and sound."
+        },
+        {
+          "id": "light-photorealistic-threejs-sets",
+          "from": "agent-skills/procedural-film/light-photorealistic-threejs-sets",
+          "area": "Motion and film",
+          "use": "Bring a Three.js film set toward photographic realism through scale, geometry, material wear, grounding and lighting."
+        },
+        {
+          "id": "project-surface-dot-grids",
+          "from": "agent-skills/procedural-film/project-surface-dot-grids",
+          "area": "Motion and film",
+          "use": "Create perspective-correct dotted scans on windows, walls and floors in Three.js or tracked footage."
+        },
+        {
+          "id": "render-eyewear-and-lens-distortion",
+          "from": "agent-skills/procedural-film/render-eyewear-and-lens-distortion",
+          "area": "Motion and film",
+          "use": "Build and animate first-person spectacles, refractive glass and peripheral vision effects."
+        },
+        {
+          "id": "design-glass-game-hud",
+          "from": "agent-skills/game-development/design-glass-game-hud",
+          "area": "Game UI and effects",
+          "use": "Design translucent toolbars, anchored inspectors and upgrade menus over moving 3D gameplay."
+        },
+        {
+          "id": "build-wayfinder-hud",
+          "from": "agent-skills/game-development/build-wayfinder-hud",
+          "area": "Game UI and effects",
+          "use": "Design and implement a responsive fantasy game HUD with a compass minimap, character portrait and vitals, equipped skill icons and a transparent game logo."
+        },
+        {
+          "id": "animated-pixel-backgrounds",
+          "from": "agent-skills/game-development/animated-pixel-backgrounds",
+          "area": "Game UI and effects",
+          "use": "Make a painted, pixel-art or procedural 2D background come alive: parallax depth with a slow camera drift, clouds moving behind architecture through a mask cut from the painting, ivy, chains and grass swaying from…"
+        },
+        {
+          "id": "pixel-game-shaders",
+          "from": "agent-skills/game-development/pixel-game-shaders",
+          "area": "Game UI and effects",
+          "use": "Build a WebGL2 post-processing chain for 2D canvas games and pixel-art UIs: shockwave ripples from a hit or a menu choice (with a ripple history so rings overlap), lens bends around spells, chromatic aberration…"
+        },
+        {
+          "id": "build-lens-raindrops",
+          "from": "agent-skills/game-development/build-lens-raindrops",
+          "area": "Game UI and effects",
+          "use": "Add camera-space water drops, rain on glass and windshield beads that bend the live scene."
+        },
+        {
+          "id": "build-point-cloud-scan",
+          "from": "agent-skills/game-development/build-point-cloud-scan",
+          "area": "Game UI and effects",
+          "use": "Build animated 3D scans from actual mesh topology in Three.js or WebGL."
+        },
+        {
+          "id": "build-3d-character-selector",
+          "from": "agent-skills/game-development/build-3d-character-selector",
+          "area": "Game UI and effects",
+          "use": "Make an original 3D cast from identity and full-body references, prepare textured GLBs for the browser, and build a full-body character selection screen with rotation, material lighting and animated swaps."
+        },
+        {
+          "id": "texture-3d-game-landscapes",
+          "from": "agent-skills/game-development/texture-3d-game-landscapes",
+          "area": "Game UI and effects",
+          "use": "Texture navigable 3D landscapes with grounded transitions between meadow, gravel, rock, water margins and snow."
+        },
+        {
+          "id": "audit-reference-originality",
+          "from": "agent-skills/codex/audit-reference-originality",
+          "area": "Research and references",
+          "use": "Audit a website or digital experience against its supplied source references for originality and plagiarism risk."
+        },
+        {
+          "id": "build-daily-inspiration-sites",
+          "from": "agent-skills/codex/build-daily-inspiration-sites",
+          "area": "Research and references",
+          "use": "Turn a completed daily UI inspiration capture into exactly five original landing-page builds, one per separate Codex task, using Sites."
+        },
+        {
+          "id": "daily-ui-inspiration-capture",
+          "from": "agent-skills/codex/daily-ui-inspiration-capture",
+          "area": "Research and references",
+          "use": "Create a recurring daily UI inspiration capture."
+        },
+        {
+          "id": "generate-reference-inspired-brand-worlds",
+          "from": "agent-skills/codex/generate-reference-inspired-brand-worlds",
+          "area": "Research and references",
+          "use": "Generate multiple original brand campaign worlds from a supplied visual reference while controlling how close the new work feels without copying protected signature elements."
+        },
+        {
+          "id": "html-to-interaction-prompts",
+          "from": "agent-skills/codex/html-to-interaction-prompts",
+          "area": "Research and references",
+          "use": "Convert a supplied HTML page or generated HTML reference into a screenshot-backed article containing multiple reusable interaction prompts."
+        },
+        {
+          "id": "optimize-web-animations",
+          "from": "agent-skills/codex/optimize-web-animations",
+          "area": "Research and references",
+          "use": "Profile, audit, and optimize frontend page performance with emphasis on animation work, memory-leak risks, long-session slowdowns, CSS animations, canvas/WebGL requestAnimationFrame loops, marquees, skeletons,…"
+        },
+        {
+          "id": "stitched-full-page-capture",
+          "from": "agent-skills/codex/stitched-full-page-capture",
+          "area": "Research and references",
+          "use": "Capture or repair reliable full-page screenshots for lazy-loaded, scroll-animated, Framer, WebGL/canvas, or reveal-heavy web pages."
+        },
+        {
+          "id": "video-to-superprompt",
+          "from": "agent-skills/codex/video-to-superprompt",
+          "area": "Research and references",
+          "use": "Turn a reference video into a super detailed recreation or inspiration prompt."
+        },
+        {
+          "id": "web-technique-to-skill",
+          "from": "agent-skills/codex/web-technique-to-skill",
+          "area": "Research and references",
+          "use": "Turn a visual or interaction technique you already built into a reusable web-design skill, by isolating the one mechanism that makes it work while reproducing its approved reference exactly around that focus, and…"
+        },
+        {
+          "id": "workflow-score-to-target",
+          "from": "agent-skills/workflow/workflow-score-to-target",
+          "area": "Working method",
+          "use": "Score work out of 10 against a clear rubric, then improve it round by round until every item reaches the target score the user named (for example \"get it to 8 out of 10\", \"bring everything under 6 up to 6+\")."
+        },
+        {
+          "id": "workflow-progress-screenshots",
+          "from": "agent-skills/workflow/workflow-progress-screenshots",
+          "area": "Working method",
+          "use": "Show the user real screenshots of the work as it progresses, without being asked."
+        },
+        {
+          "id": "3d-realism-with-dream-loop",
+          "from": "agent-skills/mac-development/3d-realism-with-dream-loop",
+          "area": "3D in native apps",
+          "use": "Raise a three.js scene toward a realism target with a scored loop, the way Andon's 3D home was pushed toward \"8 out of 10 in terms of quality and realism\"."
+        },
+        {
+          "id": "build-mac-app-with-threejs",
+          "from": "agent-skills/mac-development/build-mac-app-with-threejs",
+          "area": "3D in native apps",
+          "use": "Build a native SwiftUI Mac app that hosts a three.js scene in a WKWebView, the way Andon (a Mac smart-home app that shows the whole home as a live 3D model) was built with Claude Code."
+        },
+        {
+          "id": "aura-asset-images",
+          "from": "agent-skills/media/aura-asset-images",
+          "area": "Images and motion assets",
+          "use": "Use when you need high-quality stock-style images from Aura Assets (aura.build/assets) similar to Unsplash for design mockups and marketing: backgrounds, abstract wallpapers, architecture, portraits, and headshots."
+        },
+        {
+          "id": "unsplash-asset-images",
+          "from": "agent-skills/media/unsplash-asset-images",
+          "area": "Images and motion assets",
+          "use": "Use when you need to pick high-quality Unsplash images for product/design assets (avatars, headshots, portraits, large website backgrounds, and abstract wallpapers) and output real Unsplash URLs plus practical…"
+        },
+        {
+          "id": "url-to-motion-design",
+          "from": "agent-skills/media/url-to-motion-design",
+          "area": "Images and motion assets",
+          "use": "Turn a launch film, product video or post at a URL (an X or Twitter post, YouTube, Vimeo, a direct video link) into Fil HTML motion scenes."
+        },
+        {
+          "id": "html-explainer-video",
+          "from": "agent-skills/media/html-explainer-video",
+          "area": "Images and motion assets",
+          "use": "Turn a product, a feature or an idea into a finished one-minute explainer video in any look: a script (hook, benefit, quick tutorial, try it), a voice whose words are the clock, HTML scenes drawn from that one clock…"
         }
       ],
       "exclude": [
         {
           "glob": "**/demo/**",
-          "reason": "Demo output with a preview screenshot whose images have no recorded source. Not needed to run the skill."
+          "reason": "Demos (a runnable page, its preview and its prompt) go to the Resplash references library instead, so installs stay small. 38 of the 160 are Neuform community designs synced into the repo (demo/source.json), not MengTo's own: those are credited and linked, and Resplash rebuilds its own demo from the skill to show the technique."
+        },
+        {
+          "glob": "**/sounds/**",
+          "reason": "Sound effects under a separate licence (Leon Lin, MIT). The skills run without them; they're fetched from the source when wanted."
+        },
+        {
+          "glob": "**/*.jpg",
+          "reason": "An image, video or sound with no recorded source. The skills describe what to make; none needs the file to run."
+        },
+        {
+          "glob": "**/*.jpeg",
+          "reason": "An image, video or sound with no recorded source. The skills describe what to make; none needs the file to run."
+        },
+        {
+          "glob": "**/*.png",
+          "reason": "An image, video or sound with no recorded source. The skills describe what to make; none needs the file to run."
+        },
+        {
+          "glob": "**/*.webp",
+          "reason": "An image, video or sound with no recorded source. The skills describe what to make; none needs the file to run."
+        },
+        {
+          "glob": "**/*.gif",
+          "reason": "An image, video or sound with no recorded source. The skills describe what to make; none needs the file to run."
+        },
+        {
+          "glob": "**/*.mp4",
+          "reason": "An image, video or sound with no recorded source. The skills describe what to make; none needs the file to run."
+        },
+        {
+          "glob": "**/*.mov",
+          "reason": "An image, video or sound with no recorded source. The skills describe what to make; none needs the file to run."
+        },
+        {
+          "glob": "**/*.mp3",
+          "reason": "An image, video or sound with no recorded source. The skills describe what to make; none needs the file to run."
+        },
+        {
+          "glob": "**/*.wav",
+          "reason": "An image, video or sound with no recorded source. The skills describe what to make; none needs the file to run."
+        },
+        {
+          "glob": "**/*.m4a",
+          "reason": "An image, video or sound with no recorded source. The skills describe what to make; none needs the file to run."
         }
       ],
       "obligations": [
         "Keep the copyright notice and the MIT licence text with every copy (LICENSE in each skill folder)."
       ],
       "notBundled": [
-        "The library's other skills (about 280: 3D, games, film, media, Mac and more). They are outside design quality, and some carry their own LICENSE files, including licences for sound files, which were not reviewed."
+        "Social video production (video-editing, 12 skills; media/html-reel): making Meng's own posts and channel films, not designing products.",
+        "Gameplay (game-combat, 7 skills; 38 of game-development's 46): combat, farming, fishing, levels and the like. The game HUD, shader, background and 3D-asset skills are bundled.",
+        "Personal likeness (media/create-ai-avatar, media/digital-twin): avatars and cloned voices of a real person.",
+        "Tools for one account or app (codex: write-like-meng-on-x, x-bookmark-quote-posts, elevenlabs-tts, codex-gpt-image-2-5-flare, browser-video-recording, publish-project-to-github; workflow: release-threeui-demo, workflow-ship-change, workflow-threads-manager; mac-development/reverse-engineer-devices-and-apps).",
+        "General agent method, not design (codex: article-prompts-to-skills, audit-verify-explain-grade-5, iterate-until-verified, implement-fog-of-war, performance-profiling)."
       ],
       "flags": [
-        "Scope: \"MengTo's skills\" is a library, not one skill. The four design-quality skills above were chosen; name any others to add."
+        "Scope (Felix, 18 Dec): bundle most of the library. 226 of the 301 skills at this commit are bundled, grouped by area; notBundled says why the rest aren't."
       ]
     },
     {
