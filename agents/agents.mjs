@@ -16,6 +16,11 @@
 import fs from "node:fs"
 
 export const CONNECTOR = { name: "resplash", url: "https://mcp.resplash.site/mcp" }
+/**
+ * Tells the connector which app is asking, so signing in can lead back to it. A header, never part of the address:
+ * Cursor and VS Code compare the address letter for letter while signing in. The ids are SOURCES in signin-from.ts.
+ */
+const from = (id) => ({ "Resplash-From": id })
 export const PUBLIC_REPO = "resplashlabs/resplash-app"
 const RAW = `https://raw.githubusercontent.com/${PUBLIC_REPO}/main`
 const BLOB = `https://github.com/${PUBLIC_REPO}/blob/main`
@@ -41,7 +46,7 @@ export const AGENTS = {
     rulesFile: "AGENTS.md",
     rulesTarget: "AGENTS.md",
     addConnector: `codex mcp add ${CONNECTOR.name} --url ${CONNECTOR.url}`,
-    config: { path: "~/.codex/config.toml", lang: "toml", text: `[mcp_servers.${CONNECTOR.name}]\nurl = "${CONNECTOR.url}"` },
+    config: { path: "~/.codex/config.toml", lang: "toml", text: `[mcp_servers.${CONNECTOR.name}]\nurl = "${CONNECTOR.url}"\nhttp_headers = { "Resplash-From" = "codex" }` },
     session: "session",
     loads: "The connector and skills load",
     opens: "(the review skill's step 8, or `canvas_open` without the plugin)",
@@ -54,9 +59,9 @@ export const AGENTS = {
     wholeFile: true,
     frontmatter: "---\ndescription: How to use Resplash Design in this project\nalwaysApply: true\n---",
     // https://cursor.com/docs/context/mcp: a remote server is a url entry under mcpServers.
-    config: { path: "~/.cursor/mcp.json", lang: "json", text: json({ mcpServers: { [CONNECTOR.name]: { url: CONNECTOR.url } } }) },
+    config: { path: "~/.cursor/mcp.json", lang: "json", text: json({ mcpServers: { [CONNECTOR.name]: { url: CONNECTOR.url, headers: from("cursor") } } }) },
     // Cursor's install link carries the server's config, base64-encoded, and asks the person to confirm.
-    installLink: `cursor://anysphere.cursor-deeplink/mcp/install?name=${CONNECTOR.name}&config=${Buffer.from(JSON.stringify({ url: CONNECTOR.url })).toString("base64")}`,
+    installLink: `cursor://anysphere.cursor-deeplink/mcp/install?name=${CONNECTOR.name}&config=${Buffer.from(JSON.stringify({ url: CONNECTOR.url, headers: from("cursor") })).toString("base64")}`,
     session: "chat",
     loads: "The connector and the rule load",
     opens: "(step 8 of the review playbook, which the rule points to)",
@@ -67,10 +72,10 @@ export const AGENTS = {
     rulesFile: "copilot-instructions.md",
     rulesTarget: ".github/copilot-instructions.md",
     // https://code.visualstudio.com/docs/copilot/customization/mcp-servers: --add-mcp takes the server as JSON.
-    addConnector: `code --add-mcp '${JSON.stringify({ name: CONNECTOR.name, type: "http", url: CONNECTOR.url })}'`,
+    addConnector: `code --add-mcp '${JSON.stringify({ name: CONNECTOR.name, type: "http", url: CONNECTOR.url, headers: from("vscode") })}'`,
     // Copilot's global config uses the portable mcpServers format; VS Code's own mcp.json uses "servers".
-    config: { path: "~/.copilot/mcp-config.json", lang: "json", text: json({ mcpServers: { [CONNECTOR.name]: { type: "http", url: CONNECTOR.url } } }) },
-    installLink: `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: CONNECTOR.name, type: "http", url: CONNECTOR.url }))}`,
+    config: { path: "~/.copilot/mcp-config.json", lang: "json", text: json({ mcpServers: { [CONNECTOR.name]: { type: "http", url: CONNECTOR.url, headers: from("vscode") } } }) },
+    installLink: `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: CONNECTOR.name, type: "http", url: CONNECTOR.url, headers: from("vscode") }))}`,
     session: "chat",
     loads: "The connector and the instructions load",
     opens: "(step 8 of the review playbook, which the instructions point to)",
@@ -85,7 +90,7 @@ export const AGENTS = {
     frontmatter: "---\ntrigger: always_on\ndescription: How to use Resplash Design in this project\n---",
     rulesLimit: 12000,
     // https://docs.windsurf.com/windsurf/cascade/mcp: a remote server is a serverUrl entry under mcpServers.
-    config: { path: "~/.config/devin/mcp_config.json", lang: "json", text: json({ mcpServers: { [CONNECTOR.name]: { serverUrl: CONNECTOR.url } } }) },
+    config: { path: "~/.config/devin/mcp_config.json", lang: "json", text: json({ mcpServers: { [CONNECTOR.name]: { serverUrl: CONNECTOR.url, headers: from("windsurf") } } }) },
     session: "chat",
     loads: "The connector and the rule load",
     opens: "(step 8 of the review playbook, which the rule points to)",

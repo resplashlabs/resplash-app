@@ -4,6 +4,7 @@ This project uses Resplash Design through the `resplash` MCP server (`{{url}}`).
 
 - To design a new screen, start from evidence with the design skill ({{raw}}/skills/design/SKILL.md): a DESIGN.md and references the person picks, then their goal and real copy. Read the playbook ({{raw}}/skills/playbook/SKILL.md) before you generate, and don't generate a screen from nothing.
 - To review, score or lint a screen, follow the review skill at {{raw}}/skills/review/SKILL.md. Show the score and the cuts first, and change nothing until the person accepts a cut. End every generated screen with this check.
+- Before you say UI work is done, score every page you built or changed, without being asked. Many at once: `pages_score` with public addresses or the pages' HTML, or, with no pasting, `npx github:resplashlabs/resplash-app score localhost:3000 localhost:3000/pricing` (addresses, .html files, folders or a sitemap; plugin 0.11 and later). Tell the person the scores. Fix what's below 70 in the pages you made yourself, shared cuts first; for pages you didn't make, show the cuts and ask.
 - To design a 3D element, follow {{raw}}/skills/3d/SKILL.md.
 - To check code against the design system in CI, follow {{raw}}/skills/ci/SKILL.md.
 - To build UI, or audit or polish a screen, follow {{raw}}/skills/quality/SKILL.md. Use the project's design system first, and invent no content or proof.

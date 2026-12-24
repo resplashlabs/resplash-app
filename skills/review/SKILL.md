@@ -24,7 +24,7 @@ Each computer keeps one Resplash workspace id in `~/.resplash/workspace`. It hol
 - If the file exists, use that id as `anonId` in every Resplash tool call.
 - If it doesn't, create a UUID v4, write `anon_<uuid>` to that file, and use it.
 
-Call `account_status` with that id. If the person is signed in, say so in one line. If not, carry on: an account is optional. When the person asks to sign in, call `account_sign_in` with an address they typed or confirmed, and tell them to open the link in the email.
+Call `account_status` with that id. If the person is signed in, say so in one line. If not, saving this review needs their Resplash account, so ask them to sign in the way this app offers it: in Claude Code, `/mcp`, then Resplash, then Authenticate; in Codex, `codex mcp login resplash`; in Claude, the Connect card that shows up. It takes an email address and a link, no password. When they'd rather not, score the page with `pages_score`, which saves nothing, and give them the cuts here.
 
 If the Resplash tools aren't available, the connector is missing. Tell the person to add it and start a new session: in Claude Code, `claude mcp add --transport http resplash https://mcp.resplash.site/mcp`; in Codex, `codex mcp add resplash --url https://mcp.resplash.site/mcp`.
 
@@ -48,6 +48,18 @@ Inline the page's stylesheets: fetch each `<link rel="stylesheet">` that the dev
 3. Send them together as `frame_put`'s `states`, each with its `name`, `width`, `html` and `metrics`. Add `notes` for behaviour a still can't show ("the total follows the plan you choose").
 
 `gate_run` then scores each state, names the worst one, and flags data views with no empty, error or loading state. If you can't drive a browser, send the one render as `html`, as before.
+
+## Several pages at once
+
+For more than one page, or a check at the end of a task, don't save each as a frame. Score them together:
+
+| The pages are | Do this |
+| --- | --- |
+| Public | `pages_score` with `urls`, up to 20 a call. The server reads each page and its stylesheets. |
+| On this computer, or a dev server | `npx github:resplashlabs/resplash-app score localhost:3000 localhost:3000/pricing`, or a folder of built pages, or a `sitemap.xml`. It reads them here, so nothing is pasted (plugin 0.11 and later; `--json` for the full answer). Before 0.11, or when it can't run, send `pages_score` the pages' HTML as `pages`. |
+| Behind a sign-in, or drawn in the browser | Capture each with `frame_capture_script` and send the HTML as `pages`. |
+
+Pass `projectId` so the design system counts. Nothing is saved. Show a line per page, lowest first, then the shared cuts: a cut on several pages is usually one fix in the layout, so offer those first. Use `frame_put` and `gate_run` instead for a screen the person wants to review, compare or keep a history of.
 
 ## 3. Connect the design system (first run per project)
 
@@ -101,6 +113,8 @@ Hierarchy 86 · Type 78 · Originality 52 · Proof 41 · System 92
 3. Three identical icon cards  +6
 ```
 
+Under the cuts, list `accessibility`: each fault with its WCAG criterion, who it stops and the fix, then the checks that need a person. Faults don't change the score, so say them even when the page passes, and never call a page accessible because nothing was found. Fix faults in the source like cuts, on the person's yes.
+
 Use the cut titles and points exactly as `gate_run` returns them. If it returned `references`, list them under the cuts (source and title, linked) and say which cut each one bears on. Then ask which cuts to accept.
 
 ## 5a. Map the flow and compare options
@@ -143,9 +157,9 @@ The end of setup on every surface, and how the person sees a project. Do it once
 1. **Pick the project.** Use `projectId` from `.resplash.json` at the repo root if that project is in `project_list`. Otherwise use the project named after this repository (its folder name). If there's none, make it with `project_create` under that name.
 2. **Look for the installed app.** On a Mac, list `~/Applications/Claude Apps`: the Resplash Design app is installed if it's there. Elsewhere, assume it isn't.
 3. **Call `canvas_open`** with the workspace id, the `projectId` and `installedApp`. It records the project as the one Resplash apps on this workspace switch to, and says where to open it. `open` is `app` only when a copy of the app that can switch projects has opened this same workspace, which means it's signed in to the same Resplash account. Otherwise it's `browser`, even when the agent is signed in: the app may have skipped sign-in or use another account.
-4. **Follow its `steps`.** Ask before you run the command that opens the app or the browser. If `say` isn't empty, tell the person in one line, in your own words. When `update` is true, the app on this computer is too old to switch projects: offer to update it as the steps say, and open the canvas meanwhile. Don't promise the app will show the project.
+4. **Follow its `steps`.** In an agent app with a browser beside the chat (Codex, Claude Code on desktop, Antigravity, Cursor), show `url` as a clickable link and run nothing: clicking it opens the canvas in a tab beside the chat, where the person is working. Elsewhere, ask before you run the command that opens the app or the browser. If `say` isn't empty, tell the person in one line, in your own words. When `update` is true, the app on this computer is too old to switch projects: offer to update it as the steps say, and open the canvas meanwhile. Don't promise the app will show the project.
 
-Sign-in happens in the app or the canvas, not here: it's offered there first, with Skip, and it never says an account is required. Don't ask for the person's email for it. The canvas link works once, for 10 minutes; call `canvas_open` again for a fresh one.
+The app and the canvas ask for a sign-in themselves when they need one. Don't ask for the person's email for it. The canvas link works once, for 10 minutes; call `canvas_open` again for a fresh one.
 
 ## 7. When something fails
 

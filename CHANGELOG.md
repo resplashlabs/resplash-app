@@ -2,6 +2,33 @@
 
 What changed in each version, newest first.
 
+## 0.11.0 (2026-12-24)
+
+- Resplash asks for an account before it saves work, and the terms and privacy policy are out
+- When two people use the same app, each sees only their own projects. Until now, the second one to sign in could see the first one's
+- A press on Back or Forward in the browser canvas always counts
+- A page is scored by the CSS it uses, in the theme it's showing
+- In a browser, each view has its own address, so Back, reload and bookmarks work
+- Your first sign-in creates your account, with a name and an email you can still change
+- Sign-in leads back to the app you came from
+- Accessibility checks beside every score, and fairer contrast scores for emails
+- Tabs in the app: keep several frames, places and projects open
+- Score up to 20 pages in one call, and from the command line without pasting
+- See and end where you're signed in, and get an email about new sign-ins
+- Teams that keep two versions of a system can switch, and each page is scored on its own
+- The app's titles follow one clear order of size, with even space around them
+- The app is easier to read and use at every window size
+- The app fits a phone: tabs for the places, sheets for the rest
+- A frame's inspector has tabs, and sign-off says what's still open
+- The app has five places: Inbox, Frames, Map, Decisions and Design system
+- The app: every view names itself, and DESIGN.md has its own header and inspector
+- Never pure white or black: tinted light surfaces and shadows, and gate.run flags pure surface tokens
+- The review skill shows the canvas as a link in agent apps with a browser beside the chat
+- When an agent opens Resplash, it lands in a tab beside the chat in Codex, Claude Code, Antigravity and Cursor
+- Agents can open a project on one frame, so the person lands right on the change to review
+- Use every Resplash Design tool from the command line: sign in once, call any tool from any agent, and open a project in the browser
+- Edit an agent's change right in the review: each edit re-scores as you go, and saving keeps the change with a note per edit
+
 ## 0.10.0 (2026-12-19)
 
 - Set up Resplash Design in Antigravity with one pasted request

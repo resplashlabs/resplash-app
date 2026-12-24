@@ -35,7 +35,7 @@ Or add it to `{{config.path}}` by hand:
 {{config.text}}
 ```
 
-If Codex asks to sign in to the connector, let the person finish that in their browser.
+When Codex asks to sign in to the connector, let the person finish that in their browser: it's their Resplash account, with a code or a link by email and no password. If it doesn't ask, have them run `codex mcp login resplash`.
 
 ### 3. Add the Resplash block to AGENTS.md
 

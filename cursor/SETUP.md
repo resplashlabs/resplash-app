@@ -19,7 +19,10 @@ Add the Resplash connector to `~/.cursor/mcp.json`, so it works in every project
 {
   "mcpServers": {
     "resplash": {
-      "url": "https://mcp.resplash.site/mcp"
+      "url": "https://mcp.resplash.site/mcp",
+      "headers": {
+        "Resplash-From": "cursor"
+      }
     }
   }
 }
@@ -28,7 +31,7 @@ Add the Resplash connector to `~/.cursor/mcp.json`, so it works in every project
 Or give the person this link instead. Cursor shows the connector and asks them to confirm before adding it:
 
 ```
-cursor://anysphere.cursor-deeplink/mcp/install?name=resplash&config=eyJ1cmwiOiJodHRwczovL21jcC5yZXNwbGFzaC5zaXRlL21jcCJ9
+cursor://anysphere.cursor-deeplink/mcp/install?name=resplash&config=eyJ1cmwiOiJodHRwczovL21jcC5yZXNwbGFzaC5zaXRlL21jcCIsImhlYWRlcnMiOnsiUmVzcGxhc2gtRnJvbSI6ImN1cnNvciJ9fQ==
 ```
 
 If Cursor asks to sign in to the connector, let the person finish that in their browser. The connector shows under Tools & MCP in Cursor's settings: if it's off there, ask them to turn it on.
@@ -45,10 +48,10 @@ The connector and the rule load in a new chat. Tell the person to start one and 
 Open Resplash Design for this project.
 ```
 
-In that chat, Cursor opens the Resplash Design app on the project when Resplash knows that copy is signed in to the same account and can switch projects, or the browser canvas otherwise (step 8 of the review playbook, which the rule points to). The app or canvas offers to sign in first, with Skip. Then they can try:
+In that chat, Cursor opens the Resplash Design app on the project when Resplash knows that copy is signed in to the same account and can switch projects, or the browser canvas otherwise (step 8 of the review playbook, which the rule points to). The app or canvas asks them to sign in first, with a link by email. Then they can try:
 
 ```
 Use Resplash Design to review the page I'm working on. Score it, check it against this project's design system if it has one, show me what to cut, and wait for me before changing anything.
 ```
 
-An account is optional. Never ask for a password, and never send secrets, `.env` files or unrelated source to Resplash.
+Saving work needs a Resplash account: an email address and a link, no password. Scoring a page works without one. Never ask for a password, and never send secrets, `.env` files or unrelated source to Resplash.

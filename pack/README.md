@@ -1,10 +1,10 @@
 # /resplash:pack: third-party design skills
 
-Felix's decision for RES-109: bundle under their licences what we can, and rebuild what we need to. Bundle a skill only where its licence at the pinned commit permits redistribution, carry every licence and notice it asks for, and leave out any file whose own terms differ or aren't recorded. Nothing here is Resplash's: each folder keeps its upstream licence, and the MIT licence of the rest of the plugin doesn't cover it.
+Design skills other people made, bundled with Resplash under their own licences. Bundle a skill only where its licence at the pinned commit permits redistribution, carry every licence and notice it asks for, and leave out any file whose own terms differ or aren't recorded. Nothing here is Resplash's: each folder keeps its upstream licence, and the MIT licence of the rest of the plugin doesn't cover it.
 
 Rebuild: Nothing needed a rebuild at these commits: the code and text of every skill may be redistributed. What was left out is fetched from its source when used (Taste Skill's Unsplash photographs and brand icons), or only costs a preview (Hallmark's theme pictures, the demos). Impeccable's unattributed copy of modern-screenshot isn't needed, because its engine embeds one. If a later version stops allowing redistribution, Resplash rebuilds the capability from the use notes here, without copying its text.
 
-Licences were read on 2026-12-11 from each repo at the pinned commit. The decisions live in pack.json; scripts/vendor-pack.mjs in the Resplash monorepo writes the skill folders, the notices and this file from it.
+Licences were read on 2026-12-11 from each repo at the pinned commit. pack.json records each decision, and the skill folders, the notices and this file are written from it.
 
 | Skill | Source | Licence | Decision |
 | --- | --- | --- | --- |

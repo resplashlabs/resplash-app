@@ -16,13 +16,13 @@ Set up Resplash Design for the person, then tell them what you did in a few line
 Add the Resplash connector to VS Code for every project:
 
 ```
-code --add-mcp '{"name":"resplash","type":"http","url":"https://mcp.resplash.site/mcp"}'
+code --add-mcp '{"name":"resplash","type":"http","url":"https://mcp.resplash.site/mcp","headers":{"Resplash-From":"vscode"}}'
 ```
 
 If the `code` command isn't on the path, give the person this link instead. VS Code shows the connector and asks them to confirm before adding it:
 
 ```
-vscode:mcp/install?%7B%22name%22%3A%22resplash%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.resplash.site%2Fmcp%22%7D
+vscode:mcp/install?%7B%22name%22%3A%22resplash%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.resplash.site%2Fmcp%22%2C%22headers%22%3A%7B%22Resplash-From%22%3A%22vscode%22%7D%7D
 ```
 
 Or add it to `~/.copilot/mcp-config.json` by hand, or to `$COPILOT_HOME/mcp-config.json` if you set `COPILOT_HOME`. If the file exists, add the `resplash` entry under `mcpServers` and leave the other servers as they are. Otherwise, create it with:
@@ -32,7 +32,10 @@ Or add it to `~/.copilot/mcp-config.json` by hand, or to `$COPILOT_HOME/mcp-conf
   "mcpServers": {
     "resplash": {
       "type": "http",
-      "url": "https://mcp.resplash.site/mcp"
+      "url": "https://mcp.resplash.site/mcp",
+      "headers": {
+        "Resplash-From": "vscode"
+      }
     }
   }
 }
@@ -60,10 +63,10 @@ The connector and the instructions load in a new chat. Tell the person to start 
 Open Resplash Design for this project.
 ```
 
-In that chat, VS Code opens the Resplash Design app on the project when Resplash knows that copy is signed in to the same account and can switch projects, or the browser canvas otherwise (step 8 of the review playbook, which the instructions point to). The app or canvas offers to sign in first, with Skip. Then they can try:
+In that chat, VS Code opens the Resplash Design app on the project when Resplash knows that copy is signed in to the same account and can switch projects, or the browser canvas otherwise (step 8 of the review playbook, which the instructions point to). The app or canvas asks them to sign in first, with a link by email. Then they can try:
 
 ```
 Use Resplash Design to review the page I'm working on. Score it, check it against this project's design system if it has one, show me what to cut, and wait for me before changing anything.
 ```
 
-An account is optional. Never ask for a password, and never send secrets, `.env` files or unrelated source to Resplash.
+Saving work needs a Resplash account: an email address and a link, no password. Scoring a page works without one. Never ask for a password, and never send secrets, `.env` files or unrelated source to Resplash.

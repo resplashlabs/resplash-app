@@ -13,7 +13,7 @@ Resplash Design scores a screen out of 100 against four gates (Hierarchy, Type, 
 The person needs the connector in their Claude account. If its tools (`hello`, `shell_get`, `gate_run` and the rest) are not in your tool list, tell them:
 
 1. In Claude, open Settings, then Connectors, and add a custom connector.
-2. Name it `Resplash` and use the URL `https://mcp.resplash.site/mcp`. It needs no sign-in.
+2. Name it `Resplash` and use the URL `https://mcp.resplash.site/mcp`.
 3. Start a new chat and ask again.
 
 The app also needs the ability to publish artifacts in their account. Installing as an app needs the Claude desktop app (Mac or Windows).
@@ -34,7 +34,8 @@ When the app shows Update Resplash Design, or the person asks to update it: call
 ## Fixes
 
 - **Connect Resplash, the connector is missing**: add it as above, then press Try again in the app.
-- **The sign-in email didn't arrive**: it comes from signin@mail.resplash.site within a minute. Check spam, or press Send again in the app. The link works once, for 30 minutes, and opening it shows a Finish signing in button.
+- **The sign-in email didn't arrive**: it comes from signin@mail.resplash.site within a minute. Check spam, or press Send again in the app. The link works once, for 30 minutes, and opening it shows a Sign in button.
+- **Signed in somewhere they don't recognise, or want to sign out elsewhere**: Account, at the foot of the sidebar, lists every app and device the account is signed in on, with End beside each. `account_sessions` and `account_session_end` do the same from here.
 - **Connect Resplash, not allowed**: the declared server name doesn't match the connector's name, or they declined the prompt. Declare again with the exact name, and ask them to choose Allow.
 - **Reconnect**: they reconnect Resplash in Settings, then Connectors.
 - **No Install as app**: it exists only in the Claude desktop app. In a browser, open the same artifact in the desktop app.
@@ -45,6 +46,6 @@ When the app shows Update Resplash Design, or the person asks to update it: call
 ## Rules
 
 - Publish only into the person's own account. Never share, send or link an artifact as a way to give someone the app: each person's Claude publishes their own copy from `shell_get`.
-- The app works with an anonymous workspace id. Signing in to a Resplash account is optional and happens in the app: the person types their email there. Never sign in for them, and never pass on an email address you found or guessed.
+- The app needs a Resplash account to save work. The person signs in inside the app: they type their email there, then the code we send, or open the link in the same email. Never sign in for them, and never pass on an email address you found or guessed.
 - Don't change the shell's code beyond the connector name. The server rejects shells it doesn't know and asks them to update.
 - Don't invent proof when fixing a frame: no made-up testimonials, logos, client names or numbers.
