@@ -24,7 +24,7 @@ Otherwise edit the file. If it exists, add the `{{connectorName}}` entry under `
 {{config.text}}
 ```
 
-Then ask the person to refresh the MCP servers (Customizations, then MCP Servers, in the app; `/mcp` in the CLI), or restart Antigravity. The connector works without signing in. If Antigravity offers to authenticate it, that signs it in to their Resplash account by email link, so its projects are the same as in their other agents: let them finish that in their browser.
+Then ask the person to refresh the MCP servers (Customizations, then MCP Servers, in the app; `/mcp` in the CLI), or restart Antigravity. When Antigravity offers to authenticate the connector, let them finish that in their browser: it's their Resplash account, a link by email with no password, and their projects are the same as in their other agents.
 
 ### 2. Add the Resplash rule
 

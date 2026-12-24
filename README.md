@@ -118,6 +118,22 @@ It reads `.resplash.json` (`{ "projectId": "p_…" }`). Ask Claude for a token w
 
 On a pull request, only the changed lines are checked. Findings show as annotations with a job summary, and errors fail the job. `resplash-ignore <rule>: <reason>` skips a line; the reason is required. Or run `/resplash:ci` in Claude Code, or `resplash:ci` in Codex, to set it all up.
 
+## Use Resplash from any agent, with no app open
+
+Any agent that can run a command can use every Resplash Design tool: projects, frames, scoring, reviews, references, the design system and DESIGN.md. Sign in once on the computer (a browser round trip with a code or a link by email), then call tools by name:
+
+```
+npx github:resplashlabs/resplash-app signin
+npx github:resplashlabs/resplash-app tools
+npx github:resplashlabs/resplash-app call project_list
+npx github:resplashlabs/resplash-app call gate_run '{"frameId":"f_…"}'
+npx github:resplashlabs/resplash-app open Checkout
+```
+
+`open` shows the project in the app: the review, edit mode, the map, references and DESIGN.md. From your terminal it opens your browser. When an agent runs it, the agent gets a link to show you instead: in Codex, Claude Code on desktop, Antigravity and Cursor, clicking it opens the app in the browser beside the chat. Add `--browser` to open your browser anyway.
+
+The sign-in acts in your account's home workspace, the same projects as the app. The tokens stay on this computer, readable by you only; `signout` forgets and revokes them.
+
 ## Let your agents reach your computer (Resplash team)
 
 For people who build Resplash with a dev MCP account (developers, admins and superadmins). Sign a computer in once, on Windows or a Mac, and the agents you connected to the dev MCP can work on it: list, read, search and edit files, run commands such as the tests, and start Codex (`codex exec`), Antigravity (`agy -p`) or Claude Code (`claude -p`) headless. An agent is only ever started on your computer when you set it to be, under "When it's given work" in Agents.

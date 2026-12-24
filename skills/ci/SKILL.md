@@ -48,6 +48,10 @@ Results show as annotations on those lines, with a job summary. The checks run o
 5. **DESIGN.md.** Offer to add one. Run `npx github:resplashlabs/resplash-app design-md` (or call `design_md_get` and write its `markdown` to `DESIGN.md`). It holds every token, component and rule of the connected system with the why from its source, so agents and people read the same thing. Tell the person how many tokens say why, and which say "No rationale": the fix is a description at the source (a DTCG `$description`, a Figma variable description, a comment above the CSS custom property, a Storybook docs description), never an edit to the file. Each edit saved to the system in Resplash saves a new DESIGN.md version; once the file is committed, `resplash check` fails until the repo has the newest, so run `design-md` again and commit it.
 6. **Run it locally once.** With `RESPLASH_TOKEN` set in the person's shell, run `npx github:resplashlabs/resplash-app check`. Every source file is checked; errors exit 1. Show the result. Then offer to fix the errors, one rule at a time, or to commit the setup as it is.
 
+## Built pages
+
+When the site builds to HTML files, offer a second step after the build: `npx github:resplashlabs/resplash-app score <folder> --min 70`. It exits 1 when a page is below the mark or has an accessibility fault. On a site that already has faults, start with `--allow-faults` at today's count and lower it as they're fixed. No faults found doesn't mean a page is accessible; a person still has to use it with a keyboard and a screen reader.
+
 ## Exceptions
 
 `resplash-ignore <rule>: <reason>` on the line, or on the line above, skips that rule there. The reason is required: an ignore without one is an error of its own. Suggest an ignore only where the person agrees the line is a real exception. For something the system lacks, record a gap with `system_gap` instead.

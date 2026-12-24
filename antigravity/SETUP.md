@@ -31,7 +31,7 @@ Otherwise edit the file. If it exists, add the `resplash` entry under `mcpServer
 }
 ```
 
-Then ask the person to refresh the MCP servers (Customizations, then MCP Servers, in the app; `/mcp` in the CLI), or restart Antigravity. The connector works without signing in. If Antigravity offers to authenticate it, that signs it in to their Resplash account by email link, so its projects are the same as in their other agents: let them finish that in their browser.
+Then ask the person to refresh the MCP servers (Customizations, then MCP Servers, in the app; `/mcp` in the CLI), or restart Antigravity. When Antigravity offers to authenticate the connector, let them finish that in their browser: it's their Resplash account, a link by email with no password, and their projects are the same as in their other agents.
 
 ### 2. Add the Resplash rule
 
@@ -45,10 +45,10 @@ The connector and the rule load in a new conversation. Tell the person to start 
 Open Resplash Design for this project.
 ```
 
-In that conversation, Antigravity opens the Resplash Design app on the project when Resplash knows that copy is signed in to the same account and can switch projects, or the browser canvas otherwise (step 8 of the review playbook, which the rule points to). The app or canvas offers to sign in first, with Skip. Then they can try:
+In that conversation, Antigravity opens the Resplash Design app on the project when Resplash knows that copy is signed in to the same account and can switch projects, or the browser canvas otherwise (step 8 of the review playbook, which the rule points to). The app or canvas asks them to sign in first, with a link by email. Then they can try:
 
 ```
 Use Resplash Design to review the page I'm working on. Score it, check it against this project's design system if it has one, show me what to cut, and wait for me before changing anything.
 ```
 
-An account is optional. Never ask for a password, and never send secrets, `.env` files or unrelated source to Resplash.
+Saving work needs a Resplash account: an email address and a link, no password. Scoring a page works without one. Never ask for a password, and never send secrets, `.env` files or unrelated source to Resplash.

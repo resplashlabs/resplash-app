@@ -77,6 +77,8 @@ And build these in from the start:
 - **Every width:** nothing scrolls sideways or gets cut off at 375, 768 or 1280.
 - **Motion that's safe:** see section 6.
 
+Score every page you built or changed before you say the work is done, without being asked: `pages_score` takes up to 20 at once (the review skill's "Several pages at once" says how for local ones). Report the scores with the work, including any still below 70 and why, and fix every accessibility fault in pages you made, whatever their score.
+
 With a connected system, check each file you changed with `system_check_code` before calling the work done, and record anything the system lacks with `system_gap` instead of making a look-alike.
 
 ## 4. Audit: find what to take away

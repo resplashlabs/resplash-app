@@ -10,9 +10,19 @@
  *   npx github:resplashlabs/resplash-app design-md                writes DESIGN.md for the connected system
  *   npx github:resplashlabs/resplash-app design-md --check        exits 1 when the committed DESIGN.md is stale
  *   npx github:resplashlabs/resplash-app init --project p_…       writes .resplash.json
+ *   npx github:resplashlabs/resplash-app score localhost:3000 localhost:3000/pricing   scores pages: addresses, .html files, folders or a sitemap.xml
+ *   npx github:resplashlabs/resplash-app score out --min 80 --json   a folder of built pages; exits 1 when one is below the mark or has an accessibility fault (--allow-faults 3 lets three through)
  *   npx github:resplashlabs/resplash-app claude-md                shows the Resplash block for CLAUDE.md and asks before adding it
  *   npx github:resplashlabs/resplash-app claude-md --yes          adds it without asking (for an agent the person already said yes to)
  *   npx github:resplashlabs/resplash-app claude-md --remove       takes it out again
+ *
+ * Resplash Design without the app: every connector tool, from any agent or harness (more in cli/design.mjs):
+ *
+ *   npx github:resplashlabs/resplash-app signin                   signs in with your email, once per computer
+ *   npx github:resplashlabs/resplash-app tools                    lists the tools (--json for their schemas)
+ *   npx github:resplashlabs/resplash-app open [project]           opens the app on a project in your browser
+ *   npx github:resplashlabs/resplash-app call <tool> [json]       calls one, e.g. call gate_run '{"frameId":"f_…"}'
+ *   npx github:resplashlabs/resplash-app signout
  *
  * Your computer, for your agents through the Resplash dev MCP (developers, admins and superadmins):
  *
@@ -55,6 +65,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { globRe } from "./glob.mjs"
+import { DESIGN_COMMANDS, designCommand } from "./design.mjs"
 import { MACHINE_COMMANDS, machineCommand } from "./machine.mjs"
 
 // The package's own version, so a release that bumps package.json can't leave this behind.
@@ -406,6 +417,7 @@ else if (cmd === "design-md") await designMd()
 else if (cmd === "init") init()
 else if (cmd === "pack") pack()
 else if (cmd === "claude-md") await claudeMd()
+else if (DESIGN_COMMANDS.includes(cmd)) await designCommand(cmd, argv, { server: SERVER, version: VERSION, opt, flag })
 else if (MACHINE_COMMANDS.includes(cmd)) await machineCommand(cmd, argv, { server: SERVER, version: VERSION, opt, flag })
 else if (cmd === "version" || flag("--version")) process.stdout.write(`${VERSION}\n`)
 else {
